@@ -1087,9 +1087,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.0.tgz",
-        "sha512": "0e8e81076c7395c73fa1d160f97118ca7780c784ff59fcb03bbd72c3d78f4b6b557d1b1fec9551e2651e10b69d21e1f38b19336c6e43a65ba21053e2d9619f61",
-        "dest": "flatpak-node/bun-cache/enhanced-resolve@5.27.0@@@1"
+        "url": "https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.1.tgz",
+        "sha512": "4274f78a85e6e3b8826d4678cb3f88d385d2b48354f61b25bddd17ba27c5aa9f558e410fded38086685f6d10a7e16e6e165a4fefa5eacc5878790f3044645631",
+        "dest": "flatpak-node/bun-cache/enhanced-resolve@5.27.1@@@1"
     },
     {
         "type": "archive",
@@ -1183,9 +1183,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/isbot/-/isbot-5.2.4.tgz",
-        "sha512": "a853d2cbcda79f1114ac774aa4840f569630b0626a2fff9519661560fe5cf1730ec9144f0d56f50b964cc262acde707812fb30feec745aa1c191fd9451ac02d4",
-        "dest": "flatpak-node/bun-cache/isbot@5.2.4@@@1"
+        "url": "https://registry.npmjs.org/isbot/-/isbot-5.2.5.tgz",
+        "sha512": "82ca4c6bf34b89162a8f08aa6efb6751da8d4e478446b10b6372fc666566a6a897d24dbccf2bbd9ab31834d40009b85484855a0f89159539a80886f4ffd15414",
+        "dest": "flatpak-node/bun-cache/isbot@5.2.5@@@1"
     },
     {
         "type": "archive",
@@ -1465,9 +1465,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/tailwind-merge/-/tailwind-merge-3.7.1.tgz",
-        "sha512": "bfbcb8055e055253bc7b18ffe0ce545ca7a8a300e2bae815520ded90c348c8e502387cb9c69f3ee5a5907970ad676e3dd6c515d583ec55e33d12f799ebfc6e65",
-        "dest": "flatpak-node/bun-cache/tailwind-merge@3.7.1@@@1"
+        "url": "https://registry.npmjs.org/tailwind-merge/-/tailwind-merge-3.7.2.tgz",
+        "sha512": "882844a442aa7e3a01497cafe46b245e027a29a5ea47278e4e99cfd94f8a8e3d893c4029db0e5529a1ed57657388774ebc52579c4a55d2b4e1fee32c67104082",
+        "dest": "flatpak-node/bun-cache/tailwind-merge@3.7.2@@@1"
     },
     {
         "type": "archive",
