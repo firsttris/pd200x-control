@@ -4,3 +4,5 @@
 #   sudo udevadm control --reload-rules && sudo udevadm trigger
 # then plug the microphone in again.
 KERNEL=="hidraw*", ATTRS{idVendor}=="352f", ATTRS{idProduct}=="0104", TAG+="uaccess"
+# Maono PD300X, experimental (same protocol expected, see issue #28)
+KERNEL=="hidraw*", ATTRS{idVendor}=="352f", ATTRS{idProduct}=="0008", TAG+="uaccess"

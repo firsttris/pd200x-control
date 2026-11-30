@@ -8,7 +8,7 @@ use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use crate::protocol::{Packet, PRODUCT_ID, VENDOR_ID};
+use crate::protocol::{Packet, PRODUCT_IDS, VENDOR_ID};
 use crate::{Error, Result};
 
 /// Moves packets to and from the device. Both ends work through `&self`, so
@@ -19,10 +19,15 @@ pub trait Transport: Send + Sync {
     fn recv(&self, timeout: Duration) -> io::Result<Option<Vec<u8>>>;
 }
 
-/// `HID_ID=0003:0000352F:00000104` in the uevent of the hidraw node's device.
+/// `HID_ID=0003:0000352F:00000104` in the uevent of the hidraw node's device, for one of the
+/// `PRODUCT_IDS`.
 fn is_pd200x(uevent: &str) -> bool {
-    let want = format!(":{VENDOR_ID:08X}:{PRODUCT_ID:08X}");
-    uevent.lines().any(|l| l.strip_prefix("HID_ID=").is_some_and(|id| id.to_ascii_uppercase().ends_with(&want)))
+    uevent.lines().any(|l| {
+        l.strip_prefix("HID_ID=").is_some_and(|id| {
+            let id = id.to_ascii_uppercase();
+            PRODUCT_IDS.iter().any(|pid| id.ends_with(&format!(":{VENDOR_ID:08X}:{pid:08X}")))
+        })
+    })
 }
 
 /// The microphone's device node, found through `<sys_class>/hidraw*/device/uevent`.
@@ -119,6 +124,13 @@ mod tests {
         node(tmp.path(), "hidraw0", "HID_ID=0003:00001462:00007C02\n");
         assert_eq!(find_hidraw(tmp.path(), Path::new("/dev")), None);
         assert_eq!(find_hidraw(&tmp.path().join("missing"), Path::new("/dev")), None);
+    }
+
+    #[test]
+    fn finds_the_pd300x_too() {
+        let tmp = tempfile::tempdir().unwrap();
+        node(tmp.path(), "hidraw2", "HID_ID=0003:0000352F:00000008\nHID_NAME=Maono Dynamic Microphone\n");
+        assert_eq!(find_hidraw(tmp.path(), Path::new("/dev")), Some(PathBuf::from("/dev/hidraw2")));
     }
 
     #[test]

@@ -133,6 +133,11 @@ More in [A quiet microphone](https://firsttris.github.io/pd200x-control/quiet-mi
 ### Does it work with the PD200XS?
 Yes. The PD200X and PD200XS have the same USB id (`352f:0104`) and the same settings.
 
+### Does it work with the PD300X?
+Experimentally. The app finds the PD300X (`352f:0008`) and talks to it like to the PD200X; whether
+every setting is the same is not confirmed yet. Tell us in
+[issue #28](https://github.com/firsttris/pd200x-control/issues/28) what works.
+
 ### Does the app have to keep running?
 No. The microphone stores its settings itself, and WirePlumber keeps the system volume.
 

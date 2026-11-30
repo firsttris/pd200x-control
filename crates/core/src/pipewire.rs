@@ -49,6 +49,13 @@ pub fn db_to_volume(db: f32) -> f32 {
     10f32.powf(db / 60.0)
 }
 
+/// A capture node of the microphone: Maono (its vendor id, or the name when the device reports
+/// one) and the model, from the product (`PD200X_Podcast_Microphone`) or, for the PD300X that
+/// calls itself "Maono Dynamic Microphone", from the serial (`PD300X…`).
+fn is_microphone(name: &str) -> bool {
+    (name.contains("352f") || name.contains("maono")) && (name.contains("pd200x") || name.contains("pd300x"))
+}
+
 /// The id of the microphone's capture node in `pw-dump` output.
 pub fn find_source(pw_dump: &str) -> Option<u32> {
     let objects: Vec<serde_json::Value> = serde_json::from_str(pw_dump).ok()?;
@@ -56,7 +63,7 @@ pub fn find_source(pw_dump: &str) -> Option<u32> {
         let props = o.pointer("/info/props")?;
         let class = props.get("media.class")?.as_str()?;
         let name = props.get("node.name")?.as_str()?.to_ascii_lowercase();
-        if class != "Audio/Source" || !name.contains("352f") || !name.contains("pd200x") {
+        if class != "Audio/Source" || !is_microphone(&name) {
             return None;
         }
         u32::try_from(o.get("id")?.as_u64()?).ok()
@@ -69,7 +76,7 @@ pub fn find_source_in_status(status: &str) -> Option<u32> {
     status.lines().find_map(|line| {
         let lower = line.to_ascii_lowercase();
         let name_at = lower.find("alsa_input.")?;
-        if !(lower[name_at..].contains("352f") && lower[name_at..].contains("pd200x")) {
+        if !is_microphone(&lower[name_at..]) {
             return None;
         }
         let before = line[..name_at].trim_end().strip_suffix('.')?;
@@ -221,6 +228,15 @@ mod tests {
         assert_eq!(find_source(DUMP), Some(105));
         assert_eq!(find_source("[]"), None);
         assert_eq!(find_source("not json"), None);
+    }
+
+    #[test]
+    fn finds_the_pd300x_source_by_its_serial() {
+        // The PD300X calls itself "Maono Dynamic Microphone"; the model is in its serial (#28)
+        let dump = r#"[{"id": 61, "info": {"props": {"media.class": "Audio/Source", "node.name": "alsa_input.usb-ShenZhen_Maono_Technology_Co.__Ltd._Maono_Dynamic_Microphone_PD300X0123-00.mono-fallback"}}}]"#;
+        assert_eq!(find_source(dump), Some(61));
+        // Another maker's microphone with a similar serial is not it
+        assert_eq!(find_source(&dump.replace("Maono", "Other")), None);
     }
 
     #[test]
