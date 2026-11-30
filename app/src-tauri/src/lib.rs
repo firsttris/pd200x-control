@@ -45,6 +45,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     use commands::*;
     use pd200x_core::model::{Lighting, Tone};
     tauri_specta::Builder::<tauri::Wry>::new()
+        // Failed commands as { status: "error" } as before rc.29, whose default throws instead
+        .error_handling(tauri_specta::ErrorHandlingMode::Result)
         .commands(pd200x_commands!())
         // Shared with the frontend and its mock backend, so neither repeats them.
         .constant("PRESETS", hub::presets_info())
