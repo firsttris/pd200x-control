@@ -7,18 +7,6 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@asamuzakjp/css-color/-/css-color-7.1.9.tgz",
-        "sha512": "bd9e89415abc22f833e9bfc806501ff74c19be25dd96e635ddc40e3cefa72476e65f01ab3e5d86729a9463b6b9e7ff1955d7ce357a4214ca518a338108736571",
-        "dest": "flatpak-node/bun-cache/@asamuzakjp/css-color@7.1.9@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/@asamuzakjp/dom-selector/-/dom-selector-10.0.5.tgz",
-        "sha512": "120989ee811a1901024e7dc7df09a7429132e21298eba56f33b5509ddc0f210a1bde9f3bec181bc8e504dc45f42e05d009c885d87f0a31d47e4739ea8cc34e2f",
-        "dest": "flatpak-node/bun-cache/@asamuzakjp/dom-selector@10.0.5@@@1"
-    },
-    {
-        "type": "archive",
         "url": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.7.tgz",
         "sha512": "02ea7b69439fa5b01483644e38937a230e5ff43301973bb4988926fe66a52d014dfd84203b8f300a3d0ac5adec10726f3d5160eec891faa4489f05dddaa8502b",
         "dest": "flatpak-node/bun-cache/@babel/code-frame@7.29.7@@@1"
@@ -85,12 +73,6 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@bramus/specificity/-/specificity-2.4.3.tgz",
-        "sha512": "d06133f2a256a2491455841846e9269121c814da011fc413ade787ac015bbf3d5715873763ea6e84cb3c3d0e71f0636e8220b69798ef0c15ca2db04807279207",
-        "dest": "flatpak-node/bun-cache/@bramus/specificity@2.4.3@@@1"
-    },
-    {
-        "type": "archive",
         "url": "https://registry.npmjs.org/@bytecodealliance/jco-node-fs-linux-arm64-gnu/-/jco-node-fs-linux-arm64-gnu-0.3.2.tgz",
         "sha512": "39a7d1b51bb7b5f38540045f9226bf2c312a4a8d91df200bd713f0cdfe117115ba26a90e63ba8a5ac512e7e2cf568fda15a4a4317ec5edb7451a914f99ca1926",
         "dest": "flatpak-node/bun-cache/@bytecodealliance/jco-node-fs-linux-arm64-gnu@0.3.2@@@1",
@@ -136,42 +118,6 @@
         "url": "https://registry.npmjs.org/@bytecodealliance/preview3-shim/-/preview3-shim-0.6.1.tgz",
         "sha512": "eb59847e37e01a666110c0341f7c1a6b03cabd8777cdaf72d2f27ba66433ffdcaf9b8151e847fe726aa19f10c4edecec334ecc6356ed3fddb29a682c805c319a",
         "dest": "flatpak-node/bun-cache/@bytecodealliance/preview3-shim@0.6.1@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/@csstools/color-helpers/-/color-helpers-6.1.2.tgz",
-        "sha512": "82b851cb738a9a789a004297323b9ae73fc43835f4312a811a3ba7c3cfa3ff71d08ce9da86cd801a1bc4388615516714e92700a5b84b855ad04d7f17aab32ba3",
-        "dest": "flatpak-node/bun-cache/@csstools/color-helpers@6.1.2@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/@csstools/css-calc/-/css-calc-3.4.3.tgz",
-        "sha512": "89ec76d1df021d5932be0e81ed4295eee1e723606aa3d83e1057d3f44d32f86bd3be167f0f038d27ef5a29bd5d96a9b46621ac2f94578e9d1f0a82589e47838c",
-        "dest": "flatpak-node/bun-cache/@csstools/css-calc@3.4.3@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/@csstools/css-color-parser/-/css-color-parser-4.2.7.tgz",
-        "sha512": "ce09bdca3433e62241e152fc47257077bd53581f10f3d152c6dfcdcd7a16a8f4a4101395b67f4beaf00fb5273d86929f074030a3f00bd952851e361eb412c51d",
-        "dest": "flatpak-node/bun-cache/@csstools/css-color-parser@4.2.7@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/@csstools/css-parser-algorithms/-/css-parser-algorithms-4.0.2.tgz",
-        "sha512": "e347122b232f2beb6ae2acfa030ae5c9ed961ae38ab771703e0b4683a2937db1ce58dc3e464d6bcdb02d66767a20186c638f751cb4670d7c28c810228e69882c",
-        "dest": "flatpak-node/bun-cache/@csstools/css-parser-algorithms@4.0.2@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/@csstools/css-syntax-patches-for-csstree/-/css-syntax-patches-for-csstree-1.1.16.tgz",
-        "sha512": "2ec0db24f3ff07c70f6ac509c930394bdf45ec2e06f779e05bc85496e5f3f0215e39a6919c13ed062225be070f614d07987373f025e0fb5bf016b201e05e8383",
-        "dest": "flatpak-node/bun-cache/@csstools/css-syntax-patches-for-csstree@1.1.16@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/@csstools/css-tokenizer/-/css-tokenizer-4.0.2.tgz",
-        "sha512": "3a82a84747fbe9d098ebae8995c6e19954ecd9dad88f51945d94d84dc6d48098e1f4dbf8d5a15f676d5b3d04c4466e7e2f97010e8e3ae8d96d076969952e4607",
-        "dest": "flatpak-node/bun-cache/@csstools/css-tokenizer@4.0.2@@@1"
     },
     {
         "type": "archive",
@@ -841,9 +787,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@testing-library/jest-dom/-/jest-dom-7.0.1.tgz",
-        "sha512": "a0c0d30b7a00fba09748ed89667bce23b080ea856e6fa9228f982093da21c327b9b259a4c316035dc3ce57180cc3f45096d89c8ed3b40b5459911f7b1e0ad633",
-        "dest": "flatpak-node/bun-cache/@testing-library/jest-dom@7.0.1@@@1"
+        "url": "https://registry.npmjs.org/@testing-library/jest-dom/-/jest-dom-8.0.0.tgz",
+        "sha512": "36ee3928478580fff2742322a678ac31b96ae981d58aa1058b77ca3746b8d2cfb374a0c30fbbc43c211abd2d22ee2e11c6672570420bf2ada8e36a6ef9680d82",
+        "dest": "flatpak-node/bun-cache/@testing-library/jest-dom@8.0.0@@@1"
     },
     {
         "type": "archive",
@@ -1015,9 +961,15 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/bidi-js/-/bidi-js-1.1.0.tgz",
-        "sha512": "7d7d4e9e4d2d7553c2ee86cf581e446c9d73ecd5612eae26db164bab6617064c7331720646934c53cf27d043e05ac78a975d89ef35eceeaac3c4f2b8b11b367e",
-        "dest": "flatpak-node/bun-cache/bidi-js@1.1.0@@@1"
+        "url": "https://registry.npmjs.org/bcp-47-match/-/bcp-47-match-2.0.3.tgz",
+        "sha512": "26d4decf36c089bbbc1b447da29f736f7bdc59977d245e8cd3139818f9f47cd09def03a9441d66536987f53f2068119b000c88215801d86ef11b418ff7cccc01",
+        "dest": "flatpak-node/bun-cache/bcp-47-match@2.0.3@@@1"
+    },
+    {
+        "type": "archive",
+        "url": "https://registry.npmjs.org/bcp-47/-/bcp-47-2.1.2.tgz",
+        "sha512": "c2cbfce94b8d16e3e756278a2f21024d3f823f55920077a8220e4fdf1bb6900f59fbb7d53e82adeddc7349e121b497a5d0023e356ddf216dcab532902940a782",
+        "dest": "flatpak-node/bun-cache/bcp-47@2.1.2@@@1"
     },
     {
         "type": "archive",
@@ -1066,12 +1018,6 @@
         "url": "https://registry.npmjs.org/cookie-es/-/cookie-es-3.1.1.tgz",
         "sha512": "51a5f1c0849824f4ebf61c10c4c15867b90d8525dba0c5cff99dd3457e9fd7f3726863dfb8d5193963f5a5411bef90761e37e494860b5517d6885649c82e8da6",
         "dest": "flatpak-node/bun-cache/cookie-es@3.1.1@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/css-tree/-/css-tree-3.2.1.tgz",
-        "sha512": "5fbb2343371e521bb5bbb63fca5ad1645536152e8b462155a7aaca2cf836df2df1ddcdc338a030b97183a7e3c01a387a0929c28d8780ba5f29713f1b025fa548",
-        "dest": "flatpak-node/bun-cache/css-tree@3.2.1@@@1"
     },
     {
         "type": "archive",
@@ -1135,9 +1081,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/entities/-/entities-8.1.0.tgz",
-        "sha512": "9312fb9ac21f7d2ba1f5a68500c0fbaf1008b9344c00731e06d8075b6c94756c3bdf664d87831e86417681d8efb5d9a29246883fd6c50c324e3e5b2f9bb6afac",
-        "dest": "flatpak-node/bun-cache/entities@8.1.0@@@1"
+        "url": "https://registry.npmjs.org/entities/-/entities-9.0.0.tgz",
+        "sha512": "a0914d0c98379133f0003d5c367dbe5a652ae30168a34f67a5cdd875fd43ec40f8b264625abb0a9da2f1ca4ad35a0c8611cbac73cecfe5dc650257a897d92992",
+        "dest": "flatpak-node/bun-cache/entities@9.0.0@@@1"
     },
     {
         "type": "archive",
@@ -1201,6 +1147,24 @@
     },
     {
         "type": "archive",
+        "url": "https://registry.npmjs.org/is-alphabetical/-/is-alphabetical-2.0.1.tgz",
+        "sha512": "156cb263ad0c79337279246990cd88af2d06f61a6befff640f8d260ff706404ba295c6584b8a24cfc48dd90eab2c227c81b0ade9f37eac2fbab4c192f7d2dac5",
+        "dest": "flatpak-node/bun-cache/is-alphabetical@2.0.1@@@1"
+    },
+    {
+        "type": "archive",
+        "url": "https://registry.npmjs.org/is-alphanumerical/-/is-alphanumerical-2.0.1.tgz",
+        "sha512": "8666d8857ffd314305e6e87bb4e5f22bf9f466f5a969de5c681035ec6b02eafcae0aa696962446e4ad6a4bd8a799484431a381216effc210274b0bde5bf2ed67",
+        "dest": "flatpak-node/bun-cache/is-alphanumerical@2.0.1@@@1"
+    },
+    {
+        "type": "archive",
+        "url": "https://registry.npmjs.org/is-decimal/-/is-decimal-2.0.1.tgz",
+        "sha512": "00007d862a2642ce435d6711075aeab31194b2d6d1ae814e3cf540a26364ff75c74792721190a13b24d67b6a1ac8a9ec4acaff91c1aa17ecfacae1fa1c7a4dd0",
+        "dest": "flatpak-node/bun-cache/is-decimal@2.0.1@@@1"
+    },
+    {
+        "type": "archive",
         "url": "https://registry.npmjs.org/is-potential-custom-element-name/-/is-potential-custom-element-name-1.0.1.tgz",
         "sha512": "6c261e440dab5626ca65dfacdbadb98069c617fb7b0d2a83b3874fec2acb0359bb8ca5b3ea9a6cd0ba582c937c43ae07b663ca27586b3779f33cd28510a39489",
         "dest": "flatpak-node/bun-cache/is-potential-custom-element-name@1.0.1@@@1"
@@ -1231,9 +1195,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/jsdom/-/jsdom-30.1.3.tgz",
-        "sha512": "8503143ef46037b2b1b1f232b434238bb6e29ae25e4506ba428e7e8ae899424e4269f791c4b200d74fdc1b96020453690fd44ede8a8888de023b5638e24c6a5e",
-        "dest": "flatpak-node/bun-cache/jsdom@30.1.3@@@1"
+        "url": "https://registry.npmjs.org/jsdom/-/jsdom-31.0.1.tgz",
+        "sha512": "09b8492fc65083778ab30c5266d87840ef6d5b48cf221991d2fb525d049b2927d66f0213ea1a11735ef07472154d0e37288d26755e624c9af7dbcd480e0559e6",
+        "dest": "flatpak-node/bun-cache/jsdom@31.0.1@@@1"
     },
     {
         "type": "archive",
@@ -1333,12 +1297,6 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/mdn-data/-/mdn-data-2.27.1.tgz",
-        "sha512": "f58b9b9edddef00d0e2b0c58497ca12f29865b8b02b9f70b1ba55d88375419590f869a8bc65bcfe6f975f7cde0423265deda9baccef7d668da65a3faf00828b1",
-        "dest": "flatpak-node/bun-cache/mdn-data@2.27.1@@@1"
-    },
-    {
-        "type": "archive",
         "url": "https://registry.npmjs.org/min-indent/-/min-indent-1.0.1.tgz",
         "sha512": "23d8f0327d3b4b2fc8c0e8f7cd59158a4d894ef8296b29036448a02fa471e8df4b6cccb0c1448cb71113fbb955a032cb7773b7217c09c2fbae9ecf1407f1de02",
         "dest": "flatpak-node/bun-cache/min-indent@1.0.1@@@1"
@@ -1363,9 +1321,15 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/parse5/-/parse5-8.0.1.tgz",
-        "sha512": "cf57bf1cc1bdd286d219e89d9658b7863edc6e8728bb4ff06b91da72f237012c77e0f79c36335079a1cda395886695a87cdf64824a95d6ae58bd77b71741683f",
-        "dest": "flatpak-node/bun-cache/parse5@8.0.1@@@1"
+        "url": "https://registry.npmjs.org/parse5-parser-stream/-/parse5-parser-stream-8.1.1.tgz",
+        "sha512": "84c7156db50971098ff2b511594758ad3d5f951881881563abf4581a0b89a435202174aa7582a51340b1b6199d316a1294102e2f96d405aef7834a6db52cbb1f",
+        "dest": "flatpak-node/bun-cache/parse5-parser-stream@8.1.1@@@1"
+    },
+    {
+        "type": "archive",
+        "url": "https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz",
+        "sha512": "11c47fe960dc53b6f6377bd04b12802c293d9571ad50c4315e2a34d3c38430113491abeeffb24b7c111e14fce2e379cca950d26c49f74022be04c09cf733bfff",
+        "dest": "flatpak-node/bun-cache/parse5@8.1.1@@@1"
     },
     {
         "type": "archive",
@@ -1456,12 +1420,6 @@
         "url": "https://registry.npmjs.org/redent/-/redent-3.0.0.tgz",
         "sha512": "ead0c0f20f7c59ed337741af55e313f5aac43a74f0f6a334dcbf5c2576828eb8a9d4e3bbeb844304b05fac1e1cc333460e3e4e0398a8ca60bd1a48b381624352",
         "dest": "flatpak-node/bun-cache/redent@3.0.0@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
-        "sha512": "5dfd2759ee91b1ece214cbbe029f5b8a251b9a996ae92f7fa7eef0ed85cffc904786b5030d48706bebc0372b9bbaa7d9593bde53ffc36151ac0c6ed128bfef13",
-        "dest": "flatpak-node/bun-cache/require-from-string@2.0.2@@@1"
     },
     {
         "type": "archive",
