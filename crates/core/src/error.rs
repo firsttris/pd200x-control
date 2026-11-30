@@ -47,7 +47,7 @@ impl Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::NotFound => write!(f, "No Maono PD200X (or PD300X) found. Is it plugged in over USB?"),
+            Error::NotFound => write!(f, "No Maono PD200X (or PD100X, PD300X) found. Is it plugged in over USB?"),
             Error::PermissionDenied(path) => write!(
                 f,
                 "No permission to open {path}. Install the udev rule (packaging/99-pd200x.rules) and plug the microphone in again."

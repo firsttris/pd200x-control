@@ -19,6 +19,15 @@ confirmed yet, so try reading first (`pd200x status`, the live level) before cha
 and tell us in [issue #28](https://github.com/firsttris/pd200x-control/issues/28) what works. The
 udev rule covers it.
 
+## Does it work with the PD100X?
+
+Experimentally, like the PD300X. The PD100X (`352f:0108`, and `352f:010c`, probably the PD100X
+RGB) speaks the same protocol: [rgbman](https://github.com/Gr0niec/rgbman) drives its light with
+the same packets and registers. Gain, monitoring, EQ and the level are not confirmed yet, and its
+light mode (static or pulse) may sit where the PD200X has *Light follows mute*. Try reading first and
+tell us in [issue #25](https://github.com/firsttris/pd200x-control/issues/25) what works. The udev
+rule covers both ids.
+
 ## Why is my microphone so quiet on Linux?
 
 Because it is a dynamic microphone; over USB it is quiet on every system, even at full gain. See

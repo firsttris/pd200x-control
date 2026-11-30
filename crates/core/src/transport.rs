@@ -127,6 +127,19 @@ mod tests {
     }
 
     #[test]
+    fn finds_both_pd100x_ids() {
+        for (pid, node) in [("00000108", "hidraw4"), ("0000010C", "hidraw5")] {
+            let tmp = tempfile::tempdir().unwrap();
+            node_with(tmp.path(), node, pid);
+            assert_eq!(find_hidraw(tmp.path(), Path::new("/dev")), Some(PathBuf::from(format!("/dev/{node}"))));
+        }
+    }
+
+    fn node_with(sys: &Path, name: &str, pid: &str) {
+        node(sys, name, &format!("HID_ID=0003:0000352F:{pid}\nHID_NAME=PD100X Podcast Microphone\n"));
+    }
+
+    #[test]
     fn finds_the_pd300x_too() {
         let tmp = tempfile::tempdir().unwrap();
         node(tmp.path(), "hidraw2", "HID_ID=0003:0000352F:00000008\nHID_NAME=Maono Dynamic Microphone\n");

@@ -138,6 +138,10 @@ Experimentally. The app finds the PD300X (`352f:0008`) and talks to it like to t
 every setting is the same is not confirmed yet. Tell us in
 [issue #28](https://github.com/firsttris/pd200x-control/issues/28) what works.
 
+### Does it work with the PD100X?
+Experimentally, the same way: it speaks the same protocol (`352f:0108` and `352f:010c`). Tell us in
+[issue #25](https://github.com/firsttris/pd200x-control/issues/25) what works.
+
 ### Does the app have to keep running?
 No. The microphone stores its settings itself, and WirePlumber keeps the system volume.
 

@@ -6,3 +6,6 @@
 KERNEL=="hidraw*", ATTRS{idVendor}=="352f", ATTRS{idProduct}=="0104", TAG+="uaccess"
 # Maono PD300X, experimental (same protocol expected, see issue #28)
 KERNEL=="hidraw*", ATTRS{idVendor}=="352f", ATTRS{idProduct}=="0008", TAG+="uaccess"
+# Maono PD100X and PD100X RGB, experimental (same protocol family, see issue #25)
+KERNEL=="hidraw*", ATTRS{idVendor}=="352f", ATTRS{idProduct}=="0108", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="352f", ATTRS{idProduct}=="010c", TAG+="uaccess"
