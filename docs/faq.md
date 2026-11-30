@@ -11,6 +11,14 @@ MAONO Link on Windows for that.
 
 Yes. The PD200X and PD200XS have the same USB id (`352f:0104`) and the same firmware interface.
 
+## Does it work with the PD300X?
+
+Experimentally. The PD300X (`352f:0008`) is from the same family, with the same HID interface;
+the app finds it and talks to it like to the PD200X. Whether every register means the same is not
+confirmed yet, so try reading first (`pd200x status`, the live level) before changing settings,
+and tell us in [issue #28](https://github.com/firsttris/pd200x-control/issues/28) what works. The
+udev rule covers it.
+
 ## Why is my microphone so quiet on Linux?
 
 Because it is a dynamic microphone; over USB it is quiet on every system, even at full gain. See

@@ -4,9 +4,11 @@
 //! (`src/protocol.rs`, `src/packet.rs`, MIT), which reverse-engineered it
 //! from USB captures of the MAONO Link app.
 
-/// USB vendor and product id of the PD200X and PD200XS (same firmware).
+/// USB vendor id of Maono.
 pub const VENDOR_ID: u16 = 0x352F;
-pub const PRODUCT_ID: u16 = 0x0104;
+/// Product ids this protocol is used with: the PD200X and PD200XS (same firmware), and the
+/// PD300X, which is experimental (#28): same vendor and HID endpoints, protocol not confirmed yet.
+pub const PRODUCT_IDS: &[u16] = &[0x0104, 0x0008];
 
 /// Register numbers. A command packet writes one, a query packet asks the
 /// device to answer with its value.
