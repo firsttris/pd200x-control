@@ -53,7 +53,8 @@ pub fn db_to_volume(db: f32) -> f32 {
 /// one) and the model, from the product (`PD200X_Podcast_Microphone`) or, for the PD300X that
 /// calls itself "Maono Dynamic Microphone", from the serial (`PD300X…`).
 fn is_microphone(name: &str) -> bool {
-    (name.contains("352f") || name.contains("maono")) && (name.contains("pd200x") || name.contains("pd300x"))
+    (name.contains("352f") || name.contains("maono"))
+        && ["pd100x", "pd200x", "pd300x"].iter().any(|model| name.contains(model))
 }
 
 /// The id of the microphone's capture node in `pw-dump` output.
@@ -228,6 +229,13 @@ mod tests {
         assert_eq!(find_source(DUMP), Some(105));
         assert_eq!(find_source("[]"), None);
         assert_eq!(find_source("not json"), None);
+    }
+
+    #[test]
+    fn finds_the_pd100x_source() {
+        // As in the hardware dump of vidhanio/vidhanix (#25)
+        let dump = r#"[{"id": 52, "info": {"props": {"media.class": "Audio/Source", "node.name": "alsa_input.usb-352f_PD100X_Podcast_Microphone_000000000000-00.mono-fallback"}}}]"#;
+        assert_eq!(find_source(dump), Some(52));
     }
 
     #[test]
