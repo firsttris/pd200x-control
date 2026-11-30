@@ -1,6 +1,6 @@
 [package]
 name = "pd200x-core"
-description = "Core library of pd200x-control: USB HID protocol of the Maono PD200X/PD200XS, live level, PipeWire boost, settings"
+description = "Core library of pd200x-control: USB HID protocol of the Maono PD200X/PD200XS (and PD100X, PD300X), live level, PipeWire boost, settings"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

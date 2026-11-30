@@ -1,6 +1,7 @@
 # pd200x-control documentation
 
-pd200x-control controls the **Maono PD200X and PD200XS** USB microphones on Linux. MAONO's own app,
+pd200x-control controls the **Maono PD200X and PD200XS** USB microphones on Linux, and
+experimentally the [PD100X and PD300X](faq.md#does-it-work-with-the-pd100x). MAONO's own app,
 MAONO Link, runs on Windows only; pd200x-control does the same on Linux and adds what Linux users
 need with a quiet dynamic microphone: a live level meter, a test recording that sounds like what
 others hear, and a level finder that sets the gain and the system's microphone volume for you.
