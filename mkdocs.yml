@@ -3,7 +3,7 @@
 # Locally: just docs (or pip install -r requirements-docs.txt && mkdocs serve)
 site_name: pd200x-control
 site_description: >-
-  Linux app for the Maono PD200X and PD200XS USB microphone: gain, headphone monitoring,
+  Linux app for the Maono PD200X and PD200XS USB microphone (experimentally PD100X and PD300X): gain, headphone monitoring,
   noise cancellation, EQ, compressor, limiter and the RGB ring light, a live level meter,
   a test recording and a level finder for quiet dynamic microphones. Desktop app and CLI,
   written in Rust.

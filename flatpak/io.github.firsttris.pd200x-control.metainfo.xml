@@ -12,7 +12,8 @@
     <p>
       pd200x-control sets everything MAONO Link sets on the Maono PD200X and PD200XS USB
       microphones, on Linux: gain, mute, headphone monitoring, noise cancellation, the EQ profiles,
-      a 7-band parametric EQ, compressor, limiter and the RGB ring light.
+      a 7-band parametric EQ, compressor, limiter and the RGB ring light. The PD100X and PD300X
+      speak the same protocol and work experimentally.
     </p>
     <ul>
       <li>A live level meter that shows where your voice peaks</li>

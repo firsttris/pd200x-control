@@ -3,6 +3,7 @@
 <img src="docs/banner.png" alt="pd200x-control: Linux app for the Maono PD200X and PD200XS USB microphone – gain, EQ, RGB light, live level and test recording" width="900">
 
 **The Maono PD200X and PD200XS on Linux – a MAONO Link alternative for gain, EQ and the RGB ring light.**<br>
+Experimentally also the PD100X and PD300X.<br>
 Set everything MAONO Link sets, see your live level, hear yourself as others hear you.<br>
 Finds the right level for a quiet dynamic microphone in five seconds. Free, open source, written in Rust.
 
@@ -12,6 +13,7 @@ Finds the right level for a quiet dynamic microphone in five seconds. Free, open
 [![Docs](https://img.shields.io/badge/docs-firsttris.github.io-16181c?logo=materialformkdocs&logoColor=white)](https://firsttris.github.io/pd200x-control/)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)<br>
 [![Microphone](https://img.shields.io/badge/microphone-PD200X%20%7C%20PD200XS-e8590c)](https://firsttris.github.io/pd200x-control/faq.html#does-it-work-with-the-pd200xs)
+[![Experimental](https://img.shields.io/badge/experimental-PD100X%20%7C%20PD300X-lightgrey)](https://firsttris.github.io/pd200x-control/faq.html#does-it-work-with-the-pd100x)
 [![Linux](https://img.shields.io/badge/Linux-PipeWire-4f46e5?logo=linux&logoColor=white)](https://firsttris.github.io/pd200x-control/installation.html)
 [![Rust](https://img.shields.io/badge/built%20with-Rust-dea584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Tauri](https://img.shields.io/badge/app-Tauri%202-24c8db?logo=tauri&logoColor=white)](https://tauri.app/)
@@ -32,7 +34,8 @@ Finds the right level for a quiet dynamic microphone in five seconds. Free, open
 ## 💡 Why pd200x-control?
 
 The PD200X and PD200XS are popular USB/XLR dynamic microphones, but MAONO Link, the app that sets
-their EQ, noise cancellation and RGB light, runs on Windows only. On Linux the microphone works, but
+their EQ, noise cancellation and RGB light, runs on Windows only. The PD100X and PD300X speak the same
+protocol and work experimentally (see the FAQ below). On Linux the microphone works, but
 it is quiet, and its settings are out of reach.
 
 - **Every setting, on Linux.** Gain, mute, headphone monitoring, noise cancellation, the eight EQ
@@ -177,7 +180,7 @@ releases: [Development](https://firsttris.github.io/pd200x-control/development.h
 
 ## 🤝 Contributing
 
-Issues and pull requests are welcome. For a bug, say which microphone (PD200X or PD200XS), the
+Issues and pull requests are welcome. For a bug, say which microphone (PD200X, PD200XS, PD100X or PD300X), the
 distribution and desktop, and add the output of `pd200x status`. Please run `just` before opening a
 pull request.
 

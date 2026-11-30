@@ -1,6 +1,6 @@
 [package]
 name = "pd200x-cli"
-description = "pd200x – control the Maono PD200X/PD200XS microphone from the command line on Linux"
+description = "pd200x – control the Maono PD200X/PD200XS (and PD100X, PD300X) microphone from the command line on Linux"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
