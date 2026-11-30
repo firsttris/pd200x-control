@@ -61,24 +61,24 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@biomejs/biome/-/biome-2.6.4.tgz",
-        "sha512": "f2c28ac1a356e28b76d9ac19de5063c162c79d41578179eb04f612da03650405d16c30befbb92a8cad87edd47f160083b4fbced717caa601212641b100a624c4",
-        "dest": "flatpak-node/bun-cache/@biomejs/biome@2.6.4@@@1"
+        "url": "https://registry.npmjs.org/@biomejs/biome/-/biome-2.6.9.tgz",
+        "sha512": "45e942043cd35eee03054f1cdf93f888cac33bcd125235b43a08c303b093d73dd470253921c9564d9d979cc7a52387eb40bfffc60d8ad8143102170e2b174f40",
+        "dest": "flatpak-node/bun-cache/@biomejs/biome@2.6.9@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@biomejs/cli-linux-arm64/-/cli-linux-arm64-2.6.4.tgz",
-        "sha512": "ebe6cad58fdebe6214889afb6ae7abb6e31b89a61589c261a80d5b6722f8ee508c5ae82ff25d201500aabd1fe0375bd9307626f87c284ca81e33174d142a104e",
-        "dest": "flatpak-node/bun-cache/@biomejs/cli-linux-arm64@2.6.4@@@1",
+        "url": "https://registry.npmjs.org/@biomejs/cli-linux-arm64/-/cli-linux-arm64-2.6.9.tgz",
+        "sha512": "c7bdcea504ae40bbaf35fcd75848dfd262bde4dc652505f8786fe39ae4ab1963b3fbf8dc2d413837fdb5c81bb79f45fec1af1b27736c58dbe635a70b9f273609",
+        "dest": "flatpak-node/bun-cache/@biomejs/cli-linux-arm64@2.6.9@@@1",
         "only-arches": [
             "aarch64"
         ]
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@biomejs/cli-linux-x64/-/cli-linux-x64-2.6.4.tgz",
-        "sha512": "b5b15931d2fa74fff0b3879d5f1606f5686f6956b5643ccbe06e43cda867596ecfb226fd1fe5537725385d7571a499398ff9d866ba126ef48dc989695b7c8223",
-        "dest": "flatpak-node/bun-cache/@biomejs/cli-linux-x64@2.6.4@@@1",
+        "url": "https://registry.npmjs.org/@biomejs/cli-linux-x64/-/cli-linux-x64-2.6.9.tgz",
+        "sha512": "b95aea4b41c38d1cc5971f3c6697e6959bc9fb12304d4fb5d74bee9f3ad8bd94393aa5e5ff5ba031336f02ceb585e8c7ee387b89eaae289c1a81155aaeb61c49",
+        "dest": "flatpak-node/bun-cache/@biomejs/cli-linux-x64@2.6.9@@@1",
         "only-arches": [
             "x86_64"
         ]
