@@ -28,6 +28,8 @@ describe("app shell", () => {
     await user.click(screen.getByRole("button", { name: "Menü" }));
     await user.click(await screen.findByRole("menuitem", { name: "Über pd200x-control" }));
     expect(await screen.findByText(/pd200x von advnpzn/)).toBeInTheDocument();
+    expect(screen.getByText(`Version ${__APP_VERSION__}`)).toBeInTheDocument();
+    expect(__APP_VERSION__).toMatch(/^\d+\.\d+\.\d+/);
   });
 
   it("navigates between the sections", async () => {

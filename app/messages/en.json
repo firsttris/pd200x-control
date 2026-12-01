@@ -11,6 +11,7 @@
   "menu_language": "Language",
   "menu_language_system": "Like the system",
   "menu_about": "About pd200x-control",
+  "about_version": "Version {version}",
   "about_text": "Controls the Maono PD200X and PD200XS on Linux: gain, monitoring, noise cancellation, EQ, compressor, limiter and the ring light, plus the system's microphone volume above 100 % (PipeWire).",
   "about_license": "License: GPL-3.0 · © Tristan Teufel and contributors. The USB protocol follows pd200x by advnpzn (MIT).",
   "about_trademark": "MAONO and PD200X are trademarks of their owner. This project is not affiliated with MAONO.",

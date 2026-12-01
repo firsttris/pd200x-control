@@ -11,6 +11,7 @@
   "menu_language": "Sprache",
   "menu_language_system": "Wie das System",
   "menu_about": "Über pd200x-control",
+  "about_version": "Version {version}",
   "about_text": "Steuert das Maono PD200X und PD200XS unter Linux: Gain, Mithören, Rauschunterdrückung, EQ, Kompressor, Limiter und den Leuchtring, dazu die Mikrofon-Lautstärke des Systems über 100 % (PipeWire).",
   "about_license": "Lizenz: GPL-3.0 · © Tristan Teufel und Mitwirkende. Das USB-Protokoll folgt pd200x von advnpzn (MIT).",
   "about_trademark": "MAONO und PD200X sind Marken ihres Inhabers. Dieses Projekt steht in keiner Verbindung zu MAONO.",

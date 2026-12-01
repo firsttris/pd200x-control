@@ -135,6 +135,7 @@ export function AppShell() {
       <Dialog open={about} onOpenChange={setAbout}>
         <DialogContent>
           <DialogTitle>pd200x-control</DialogTitle>
+          <p className="text-[13px] text-muted-foreground">{m.about_version({ version: __APP_VERSION__ })}</p>
           <DialogDescription>{m.about_text()}</DialogDescription>
           <p className="text-[13px] text-muted-foreground">
             {m.about_license()}
