@@ -58,10 +58,17 @@ pub fn validate(change: &Change) -> Result<()> {
 /// Like [`validate`], and rejects what `model` is not known to understand. On the PD100X,
 /// 0x2022 is not mute but "light off while muted" (Gr0niec/rgbman README), and writing gain to
 /// 0x2023 makes it drop off the bus and come back (#25); until a capture of MAONO Link shows
-/// its registers, both stay read-only there.
+/// its registers, both stay read-only there. The PD300X answers 2 for mute and 0 for gain while
+/// unmuted and at a working gain (register dump in #28), so its map differs too; the same holds
+/// there until its registers are mapped.
 pub fn validate_on(change: &Change, model: MicModel) -> Result<()> {
-    if model == MicModel::Pd100x && matches!(change, Change::Gain(_) | Change::Mute(_)) {
-        return Err(Error::Unsupported("gain and mute on the PD100X".into()));
+    let name = match model {
+        MicModel::Pd100x => "PD100X",
+        MicModel::Pd300x => "PD300X",
+        MicModel::Pd200x => return validate(change),
+    };
+    if matches!(change, Change::Gain(_) | Change::Mute(_)) {
+        return Err(Error::Unsupported(format!("gain and mute on the {name}")));
     }
     validate(change)
 }
@@ -215,10 +222,13 @@ mod tests {
     }
 
     #[test]
-    fn the_pd100x_gets_no_gain_or_mute() {
+    fn the_pd100x_and_pd300x_get_no_gain_or_mute() {
         assert!(matches!(validate_on(&Change::Gain(50), MicModel::Pd100x), Err(Error::Unsupported(_))));
         assert!(matches!(validate_on(&Change::Mute(true), MicModel::Pd100x), Err(Error::Unsupported(_))));
         assert!(validate_on(&Change::RgbColor(RgbColor::White), MicModel::Pd100x).is_ok());
+        assert!(matches!(validate_on(&Change::Gain(50), MicModel::Pd300x), Err(Error::Unsupported(_))));
+        assert!(matches!(validate_on(&Change::Mute(false), MicModel::Pd300x), Err(Error::Unsupported(_))));
+        assert!(validate_on(&Change::Headphone(40), MicModel::Pd300x).is_ok());
         assert!(validate_on(&Change::Gain(50), MicModel::Pd200x).is_ok());
         assert!(validate_on(&Change::Gain(101), MicModel::Pd200x).is_err());
     }

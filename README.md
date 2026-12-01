@@ -138,7 +138,8 @@ Yes. The PD200X and PD200XS have the same USB id (`352f:0104`) and the same sett
 
 ### Does it work with the PD300X?
 Experimentally. The app finds the PD300X (`352f:0008`) and talks to it like to the PD200X; whether
-every setting is the same is not confirmed yet. Tell us in
+every setting is the same is not confirmed yet, so the app leaves its gain and mute alone for now.
+Tell us in
 [issue #28](https://github.com/firsttris/pd200x-control/issues/28) what works.
 
 ### Does it work with the PD100X?

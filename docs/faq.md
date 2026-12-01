@@ -19,8 +19,9 @@ confirmed yet, so try reading first (`pd200x status`, the live level) before cha
 and tell us in [issue #28](https://github.com/firsttris/pd200x-control/issues/28) what works. Its
 answers come without the report id the PD200X sends; the app reads them (up to v0.1.9 it
 reported "The microphone did not answer"). A first register dump suggests some registers mean
-something else on the PD300X, and it does not send its level on its own, so the live meter stays
-silent. The udev rule covers it.
+something else on the PD300X (it reads mute 2 and gain 0), so, as on the PD100X, the app does not
+change gain or mute there yet; use the knob and the button on the microphone. It also does not send
+its level on its own, so the live meter stays silent. The udev rule covers it.
 
 ## Does it work with the PD100X?
 
