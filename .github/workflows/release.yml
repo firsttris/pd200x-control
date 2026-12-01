@@ -83,7 +83,7 @@ jobs:
           tar -czf "dist/pd200x-cli-${version}-x86_64-linux.tar.gz" -C target/release pd200x
           cp target/release/bundle/appimage/*.AppImage target/release/bundle/deb/*.deb \
             target/release/bundle/rpm/*.rpm dist/
-          cp packaging/99-pd200x.rules dist/
+          cp packaging/70-pd200x.rules dist/
           (cd dist && sha256sum -- * > SHA256SUMS)
           ls -l dist
       - uses: actions/upload-artifact@v7

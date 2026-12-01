@@ -53,7 +53,7 @@ impl fmt::Display for Error {
             Error::NotFound => write!(f, "No Maono PD200X (or PD100X, PD300X) found. Is it plugged in over USB?"),
             Error::PermissionDenied(path) => write!(
                 f,
-                "No permission to open {path}. Install the udev rule (packaging/99-pd200x.rules) and plug the microphone in again."
+                "No permission to open {path}. Install the udev rule (packaging/70-pd200x.rules) and plug the microphone in again."
             ),
             Error::Disconnected => write!(f, "The microphone was unplugged."),
             Error::Timeout(reg) => write!(f, "The microphone did not answer (register 0x{reg:04X})."),

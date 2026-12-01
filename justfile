@@ -76,7 +76,7 @@ install: build
     install -m 644 app/src-tauri/icons/icon.png {{icons_dir}}/pd200x-control.png
     sed "s|@BIN_DIR@|{{bin_dir}}|" packaging/pd200x-control.desktop > {{apps_dir}}/pd200x-control.desktop
     @echo "Installed pd200x and pd200x-control.AppImage to {{bin_dir}}"
-    @echo "The udev rule needs root once: sudo cp packaging/99-pd200x.rules /etc/udev/rules.d/"
+    @echo "The udev rule needs root once: sudo cp packaging/70-pd200x.rules /etc/udev/rules.d/"
 
 # Remove what `just install` put in place (settings stay).
 uninstall:

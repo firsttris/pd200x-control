@@ -1,8 +1,11 @@
 # Maono PD200X / PD200XS: lets the logged-in user open the microphone's hidraw
 # node (gain, EQ, lighting, level). Install with:
-#   sudo cp packaging/99-pd200x.rules /etc/udev/rules.d/
+#   sudo cp packaging/70-pd200x.rules /etc/udev/rules.d/
 #   sudo udevadm control --reload-rules && sudo udevadm trigger
 # then plug the microphone in again.
+# The number must stay below 73: TAG+="uaccess" only works when it is set before
+# 73-seat-late.rules runs the uaccess builtin (#38: as 99-pd200x.rules it did nothing
+# on Arch/CachyOS and AnduinOS).
 KERNEL=="hidraw*", ATTRS{idVendor}=="352f", ATTRS{idProduct}=="0104", TAG+="uaccess"
 # Maono PD300X, experimental (same protocol expected, see issue #28)
 KERNEL=="hidraw*", ATTRS{idVendor}=="352f", ATTRS{idProduct}=="0008", TAG+="uaccess"

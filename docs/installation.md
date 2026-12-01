@@ -57,13 +57,18 @@ The app talks to the microphone through its `/dev/hidraw*` device. Many systems 
 it. The rule gives the logged-in user access to the PD200X and nothing else:
 
 ```sh
-curl -LO https://raw.githubusercontent.com/firsttris/pd200x-control/main/packaging/99-pd200x.rules
-sudo cp 99-pd200x.rules /etc/udev/rules.d/
+curl -LO https://raw.githubusercontent.com/firsttris/pd200x-control/main/packaging/70-pd200x.rules
+sudo cp 70-pd200x.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
 Then unplug the microphone and plug it in again. Without the rule the app shows
 "No permission for the microphone" with these commands.
+
+The rule's number has to stay below 73: `TAG+="uaccess"` only takes effect when it is set before
+`73-seat-late.rules` grants the access. Up to v0.1.9 it was called `99-pd200x.rules`, which did
+nothing on some systems (Arch, CachyOS, Ubuntu-based ones); if you installed that one, replace it:
+`sudo rm /etc/udev/rules.d/99-pd200x.rules` and the commands above.
 
 ??? note "On immutable systems (Bazzite, Silverblue, Kinoite)"
     `/etc/udev/rules.d/` is writable on these systems too; the commands above work as they are.
@@ -100,4 +105,4 @@ and the CLI into `~/.local/bin` with a desktop entry.
 Delete the AppImage (or `sudo apt remove pd200x-control` / `sudo dnf remove pd200x-control` /
 `flatpak uninstall --delete-data io.github.firsttris.pd200x-control`), the settings in
 `~/.config/pd200x-control/` and, if you installed it by hand,
-`/etc/udev/rules.d/99-pd200x.rules`. The microphone keeps its settings.
+`/etc/udev/rules.d/70-pd200x.rules` (`99-pd200x.rules` up to v0.1.9). The microphone keeps its settings.

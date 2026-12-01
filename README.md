@@ -68,8 +68,8 @@ sudo apt install ./pd200x-control_*_amd64.deb
 sudo dnf install ./pd200x-control-*.x86_64.rpm
 
 # Any distribution: the Flatpak or the AppImage, plus the udev rule once
-curl -LO https://raw.githubusercontent.com/firsttris/pd200x-control/main/packaging/99-pd200x.rules
-sudo cp 99-pd200x.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules && sudo udevadm trigger
+curl -LO https://raw.githubusercontent.com/firsttris/pd200x-control/main/packaging/70-pd200x.rules
+sudo cp 70-pd200x.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules && sudo udevadm trigger
 flatpak install --user ./pd200x-control_*_x86_64.flatpak   # or: chmod +x and run the .AppImage
 ```
 
