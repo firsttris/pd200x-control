@@ -284,6 +284,19 @@ mod tests {
     }
 
     #[test]
+    fn reads_a_microphone_without_report_id() {
+        let sim = Simulator::new();
+        sim.without_report_id();
+        let dev = Device::with_model(Box::new(sim.clone()), MicModel::Pd300x);
+        sim.set(reg::GAIN, 64);
+        sim.set(reg::HEADPHONE_VOLUME, 30);
+        let s = dev.read_live().unwrap();
+        assert_eq!((s.gain, s.headphone), (64, 30));
+        sim.set(reg::GAIN, 65);
+        assert_eq!(dev.query(reg::GAIN).unwrap(), 65);
+    }
+
+    #[test]
     fn level_reports_reach_the_meter() {
         let (dev, sim) = open();
         sim.speak(-12.0);

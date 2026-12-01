@@ -44,6 +44,10 @@ microphone answers queries with the same layout. The checksum is the negated sum
 microphone also sends its level on its own, register `0x2034`, about 18 times a second; that is the
 live meter.
 
+The PD300X's HID report descriptor declares no report id, so its answers arrive without the leading
+`4B` (`C4 0B 00 00 04 <register> …`), each one twice; the app reads both forms. It does not send its
+level on its own.
+
 | Registers | Meaning | Encoding |
 |---|---|---|
 | `0x2022` | mute | 0/1 |

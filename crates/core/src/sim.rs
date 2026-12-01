@@ -21,6 +21,8 @@ struct State {
     next_level: Instant,
     plugged: bool,
     answering: bool,
+    /// `false`: packets without the leading report id, each answer twice, like the PD300X.
+    report_id: bool,
     sent: Vec<Packet>,
 }
 
@@ -46,6 +48,7 @@ impl Simulator {
                 next_level: Instant::now(),
                 plugged: true,
                 answering: true,
+                report_id: true,
                 sent: Vec::new(),
             })),
         }
@@ -89,14 +92,20 @@ impl Simulator {
         self.state.lock().unwrap().answering = on;
     }
 
+    /// Answers like the PD300X (#28): without the report id `0x4B` in front, and every answer twice.
+    pub fn without_report_id(&self) {
+        self.state.lock().unwrap().report_id = false;
+    }
+
     /// Every packet the host sent, oldest first.
     pub fn sent(&self) -> Vec<Packet> {
         self.state.lock().unwrap().sent.clone()
     }
 }
 
-fn report(register: u16, value: u16) -> Vec<u8> {
-    protocol::command(register, value)[..64].to_vec()
+fn report(register: u16, value: u16, report_id: bool) -> Vec<u8> {
+    let p = protocol::command(register, value);
+    if report_id { &p[..64] } else { &p[1..] }.to_vec()
 }
 
 fn u16_at(p: &[u8], at: usize) -> u16 {
@@ -115,7 +124,11 @@ impl Transport for Simulator {
                 let register = u16_at(packet, 6);
                 if s.answering {
                     let value = s.registers.get(&register).copied().unwrap_or(0);
-                    s.outbox.push_back(report(register, value));
+                    let answer = report(register, value, s.report_id);
+                    if !s.report_id {
+                        s.outbox.push_back(answer.clone());
+                    }
+                    s.outbox.push_back(answer);
                 }
             }
             (0x0B, 0x03) => {
@@ -148,7 +161,7 @@ impl Transport for Simulator {
                 let now = Instant::now();
                 if now >= s.next_level {
                     s.next_level = now + LEVEL_EVERY;
-                    return Ok(Some(report(reg::LEVEL, protocol::encode_db(s.level_db))));
+                    return Ok(Some(report(reg::LEVEL, protocol::encode_db(s.level_db), s.report_id)));
                 }
             }
             if Instant::now() >= deadline {

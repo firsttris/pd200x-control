@@ -16,8 +16,11 @@ Yes. The PD200X and PD200XS have the same USB id (`352f:0104`) and the same firm
 Experimentally. The PD300X (`352f:0008`) is from the same family, with the same HID interface;
 the app finds it and talks to it like to the PD200X. Whether every register means the same is not
 confirmed yet, so try reading first (`pd200x status`, the live level) before changing settings,
-and tell us in [issue #28](https://github.com/firsttris/pd200x-control/issues/28) what works. The
-udev rule covers it.
+and tell us in [issue #28](https://github.com/firsttris/pd200x-control/issues/28) what works. Its
+answers come without the report id the PD200X sends; the app reads them (up to v0.1.9 it
+reported "The microphone did not answer"). A first register dump suggests some registers mean
+something else on the PD300X, and it does not send its level on its own, so the live meter stays
+silent. The udev rule covers it.
 
 ## Does it work with the PD100X?
 

@@ -43,7 +43,7 @@ pub mod reg {
 
 /// The host sends 65 bytes; the first one is the HID report id.
 pub type Packet = [u8; 65];
-/// The device answers with 64 bytes (no report id echo).
+/// The device answers with 64 bytes; see [`parse`] for where the report id is.
 pub type Response = [u8; 64];
 
 /// `-sum(bytes[1..end]) & 0xFFFF`.
@@ -99,15 +99,23 @@ pub struct Report {
 
 /// Parses a packet from the device; `None` for anything that is not a
 /// well-formed register report.
+///
+/// The PD200X declares report id `0x4B`, so hidraw hands its packets over starting with `4B C4`.
+/// The PD300X's report descriptor has no report id, so its packets start at `C4` and every field
+/// sits one byte earlier (#28, usbmon capture of `pd200x status`); the checksum is the same.
 pub fn parse(raw: &[u8]) -> Option<Report> {
-    if raw.len() < 12 || raw[1] != 0xC4 {
+    let at = match raw {
+        [_, 0xC4, ..] => 1,
+        [0xC4, ..] => 0,
+        _ => return None,
+    };
+    let field = |i: usize| raw.get(at + i - 1..at + i + 1).map(|b| u16::from_le_bytes([b[0], b[1]]));
+    let stored = field(10)?;
+    let sum: u32 = raw[at..at + 9].iter().map(|&b| u32::from(b)).sum();
+    if stored != (!sum).wrapping_add(1) as u16 {
         return None;
     }
-    let stored = u16::from_le_bytes([raw[10], raw[11]]);
-    if stored != checksum(raw, 10) {
-        return None;
-    }
-    Some(Report { register: u16::from_le_bytes([raw[6], raw[7]]), value: u16::from_le_bytes([raw[8], raw[9]]) })
+    Some(Report { register: field(6)?, value: field(8)? })
 }
 
 /// Thresholds, EQ gains and the level all use `2000 + dB × 10`.
@@ -179,6 +187,21 @@ mod tests {
         magic[1] = 0;
         assert_eq!(parse(&magic), None);
         assert_eq!(parse(&raw[..8]), None);
+    }
+
+    #[test]
+    fn parse_reads_a_report_without_the_report_id() {
+        // A PD300X answer to a query of 0x2022, as captured with usbmon in #28.
+        let raw = [0xC4, 0x0B, 0x00, 0x00, 0x04, 0x22, 0x20, 0x02, 0x00, 0xE9, 0xFE, 0x00];
+        assert_eq!(parse(&raw), Some(Report { register: reg::MUTE, value: 2 }));
+        let thousands = [0xC4, 0x0B, 0x00, 0x00, 0x04, 0x58, 0x20, 0xF4, 0x01, 0xC0, 0xFD, 0x00];
+        assert_eq!(parse(&thousands), Some(Report { register: 0x2058, value: 500 }));
+
+        let mut bad = raw;
+        bad[9] ^= 0xFF;
+        assert_eq!(parse(&bad), None);
+        assert_eq!(parse(&raw[..10]), None);
+        assert_eq!(parse(&raw[..11]), Some(Report { register: reg::MUTE, value: 2 }));
     }
 
     #[test]
