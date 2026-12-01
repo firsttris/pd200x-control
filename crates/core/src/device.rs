@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use crate::changes::{self, Change, Step};
 use crate::level::{Level, LevelMeter};
-use crate::model::{Dynamics, EqBand, FilterType, Lighting, LiveState, RgbColor, Tone, EQ_BANDS};
+use crate::model::{Dynamics, EqBand, FilterType, Lighting, LiveState, MicModel, RgbColor, Tone, EQ_BANDS};
 use crate::protocol::{self, reg};
 use crate::transport::Transport;
 use crate::{Error, Result};
@@ -36,11 +36,17 @@ struct Shared {
 
 pub struct Device {
     shared: Arc<Shared>,
+    model: MicModel,
     reader: Option<JoinHandle<()>>,
 }
 
 impl Device {
+    /// A PD200X behind `transport`.
     pub fn new(transport: Box<dyn Transport>) -> Device {
+        Device::with_model(transport, MicModel::Pd200x)
+    }
+
+    pub fn with_model(transport: Box<dyn Transport>, model: MicModel) -> Device {
         let shared = Arc::new(Shared {
             transport,
             answers: Mutex::new(Answers::default()),
@@ -54,12 +60,17 @@ impl Device {
             let shared = shared.clone();
             thread::Builder::new().name("pd200x-reader".into()).spawn(move || read_loop(&shared)).ok()
         };
-        Device { shared, reader }
+        Device { shared, model, reader }
     }
 
     /// Opens the microphone on this system.
     pub fn open_system() -> Result<Device> {
-        Ok(Device::new(Box::new(crate::transport::Hidraw::open_system()?)))
+        let (hidraw, model) = crate::transport::Hidraw::open_system()?;
+        Ok(Device::with_model(Box::new(hidraw), model))
+    }
+
+    pub fn model(&self) -> MicModel {
+        self.model
     }
 
     /// `false` once the device was unplugged; the handle is useless then.
@@ -95,10 +106,10 @@ impl Device {
     }
 
     pub fn apply(&self, change: &Change) -> Result<()> {
-        changes::validate(change)?;
+        changes::validate_on(change, self.model)?;
         self.ensure_alive()?;
         let _guard = self.shared.write.lock().unwrap();
-        for step in changes::steps(change) {
+        for step in changes::steps_on(change, self.model) {
             match step {
                 Step::Send(p) => self.shared.transport.send(&p).map_err(|_| Error::Disconnected)?,
                 Step::Pause(d) => thread::sleep(d),
@@ -159,7 +170,7 @@ impl Device {
         Ok(Lighting {
             enabled: self.query(reg::RGB_ENABLE)? != 0,
             brightness: self.query(reg::RGB_BRIGHTNESS)?.min(100) as u8,
-            color: RgbColor::from_code(self.query(reg::RGB_COLOR)?),
+            color: RgbColor::from_code_on(self.model, self.query(reg::RGB_COLOR)?),
             linkage,
         })
     }
@@ -257,6 +268,19 @@ mod tests {
         assert_eq!(sim.get(reg::GAIN), 42);
         assert_eq!(sim.get(reg::RGB_COLOR), 5);
         assert!(dev.apply(&Change::Gain(150)).is_err());
+    }
+
+    #[test]
+    fn a_pd100x_gets_its_colour_numbers_and_no_gain() {
+        let sim = Simulator::new();
+        let dev = Device::with_model(Box::new(sim.clone()), MicModel::Pd100x);
+        dev.apply(&Change::RgbColor(RgbColor::White)).unwrap();
+        assert_eq!(sim.get(reg::RGB_COLOR), 8);
+        assert_eq!(dev.read_lighting(false).unwrap().color, RgbColor::White);
+        sim.set(reg::GAIN, 60);
+        assert!(matches!(dev.apply(&Change::Gain(20)), Err(Error::Unsupported(_))));
+        assert_eq!(sim.get(reg::GAIN), 60);
+        assert_eq!(dev.read_live().unwrap().gain, 60);
     }
 
     #[test]

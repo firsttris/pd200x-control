@@ -120,6 +120,7 @@
   "error_toolMissing": "wpctl or pw-dump is missing (PipeWire tools).",
   "error_noVoice": "No voice heard. Speak normally into the microphone while measuring.",
   "error_invalidValue": "Invalid value.",
+  "error_unsupported": "Your microphone does not support this setting in the app yet.",
   "error_other": "Something went wrong.",
   "recording_title": "Test recording",
   "recording_hint": "How others hear you: with the system's microphone volume, up to 30 seconds",

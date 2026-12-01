@@ -18,6 +18,7 @@ describe("i18n", () => {
       "toolMissing",
       "noVoice",
       "invalidValue",
+      "unsupported",
     ]) {
       expect(errorText(kind)).not.toBe(errorText("other"));
     }

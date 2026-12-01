@@ -5,7 +5,8 @@ use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
 use crate::model::{
-    Dynamics, EqBand, Lighting, RgbColor, Tone, COMPRESSOR_MIN_DB, EQ_BANDS, HPF_INDEX, LIMITER_MIN_DB, LPF_INDEX,
+    Dynamics, EqBand, Lighting, MicModel, RgbColor, Tone, COMPRESSOR_MIN_DB, EQ_BANDS, HPF_INDEX, LIMITER_MIN_DB,
+    LPF_INDEX,
 };
 use crate::protocol::{self, reg, Packet};
 use crate::{Error, Result};
@@ -54,7 +55,26 @@ pub fn validate(change: &Change) -> Result<()> {
     }
 }
 
-/// The packets for one change. Values are clamped to the firmware's ranges.
+/// Like [`validate`], and rejects what `model` is not known to understand. On the PD100X,
+/// 0x2022 is not mute but "light off while muted" (Gr0niec/rgbman README), and writing gain to
+/// 0x2023 makes it drop off the bus and come back (#25); until a capture of MAONO Link shows
+/// its registers, both stay read-only there.
+pub fn validate_on(change: &Change, model: MicModel) -> Result<()> {
+    if model == MicModel::Pd100x && matches!(change, Change::Gain(_) | Change::Mute(_)) {
+        return Err(Error::Unsupported("gain and mute on the PD100X".into()));
+    }
+    validate(change)
+}
+
+/// The packets for one change on `model`: [`steps`], with the colour numbered for it.
+pub fn steps_on(change: &Change, model: MicModel) -> Vec<Step> {
+    match *change {
+        Change::RgbColor(c) => vec![set(reg::RGB_COLOR, c.code_on(model))],
+        _ => steps(change),
+    }
+}
+
+/// The packets for one change on the PD200X. Values are clamped to the firmware's ranges.
 pub fn steps(change: &Change) -> Vec<Step> {
     match *change {
         Change::Mute(on) => vec![set(reg::MUTE, flag(on))],
@@ -192,6 +212,23 @@ mod tests {
         assert!(validate(&Change::NcStrength(41)).is_err());
         assert!(validate(&Change::EqBand { index: 7, band: presets::FLAT[0] }).is_err());
         assert!(validate(&Change::Gain(100)).is_ok());
+    }
+
+    #[test]
+    fn the_pd100x_gets_no_gain_or_mute() {
+        assert!(matches!(validate_on(&Change::Gain(50), MicModel::Pd100x), Err(Error::Unsupported(_))));
+        assert!(matches!(validate_on(&Change::Mute(true), MicModel::Pd100x), Err(Error::Unsupported(_))));
+        assert!(validate_on(&Change::RgbColor(RgbColor::White), MicModel::Pd100x).is_ok());
+        assert!(validate_on(&Change::Gain(50), MicModel::Pd200x).is_ok());
+        assert!(validate_on(&Change::Gain(101), MicModel::Pd200x).is_err());
+    }
+
+    #[test]
+    fn colours_are_numbered_for_the_model() {
+        assert_eq!(sent(&steps_on(&Change::RgbColor(RgbColor::White), MicModel::Pd100x)), [(reg::RGB_COLOR, 8)]);
+        assert_eq!(sent(&steps_on(&Change::RgbColor(RgbColor::Rainbow), MicModel::Pd100x)), [(reg::RGB_COLOR, 0)]);
+        assert_eq!(sent(&steps_on(&Change::RgbColor(RgbColor::White), MicModel::Pd200x)), [(reg::RGB_COLOR, 0)]);
+        assert_eq!(sent(&steps_on(&Change::Gain(80), MicModel::Pd300x)), [(reg::GAIN, 80)]);
     }
 
     #[test]

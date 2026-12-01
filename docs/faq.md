@@ -23,10 +23,14 @@ udev rule covers it.
 
 Experimentally, like the PD300X. The PD100X (`352f:0108`, and `352f:010c`, probably the PD100X
 RGB) speaks the same protocol: [rgbman](https://github.com/Gr0niec/rgbman) drives its light with
-the same packets and registers. Gain, monitoring, EQ and the level are not confirmed yet, and its
-light mode (static or pulse) may sit where the PD200X has *Light follows mute*. Try reading first and
-tell us in [issue #25](https://github.com/firsttris/pd200x-control/issues/25) what works. The udev
-rule covers both ids.
+the same packets and registers. Its colours are numbered differently at the ends (0 is rainbow,
+8 is white), and the app takes care of that. Changing the gain made a PD100X drop off USB and come
+back, and the register the PD200X uses for mute switches the PD100X's light off while muted, so the
+app does not change gain or mute on the PD100X yet; use the knob and the button on the microphone.
+Monitoring, EQ and the level are not confirmed yet, and its light mode (static or pulse) may sit
+where the PD200X has *Light follows mute*. Tell us in
+[issue #25](https://github.com/firsttris/pd200x-control/issues/25) what works; a USB capture of
+MAONO Link changing the gain would settle the rest. The udev rule covers both ids.
 
 ## Why is my microphone so quiet on Linux?
 

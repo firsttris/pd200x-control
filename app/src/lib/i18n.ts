@@ -73,6 +73,8 @@ export function errorText(kind: string): string {
       return m.error_noVoice();
     case "invalidValue":
       return m.error_invalidValue();
+    case "unsupported":
+      return m.error_unsupported();
     default:
       return m.error_other();
   }

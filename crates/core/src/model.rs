@@ -124,6 +124,46 @@ impl RgbColor {
     pub fn from_code(code: u16) -> RgbColor {
         RgbColor::ALL.get(usize::from(code)).copied().unwrap_or(RgbColor::White)
     }
+
+    /// The colour's number on `model`. The PD100X counts the other way round at the ends:
+    /// 0 is its built-in rainbow and 8 is white (Gr0niec/rgbman `MaonoDevice`: "0 is the mic's
+    /// built-in rainbow, 8 is white"; #25: white and rainbow came out swapped).
+    pub fn code_on(self, model: MicModel) -> u16 {
+        swap_ends(model, self.code())
+    }
+
+    pub fn from_code_on(model: MicModel, code: u16) -> RgbColor {
+        RgbColor::from_code(swap_ends(model, code))
+    }
+}
+
+fn swap_ends(model: MicModel, code: u16) -> u16 {
+    match (model, code) {
+        (MicModel::Pd100x, 0) => 8,
+        (MicModel::Pd100x, 8) => 0,
+        _ => code,
+    }
+}
+
+/// Which microphone of the family is plugged in. They share the protocol, but not every
+/// register means the same on each.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum MicModel {
+    /// PD200X and PD200XS, the models the protocol was captured from.
+    #[default]
+    Pd200x,
+    Pd300x,
+    Pd100x,
+}
+
+impl MicModel {
+    pub fn from_product_id(pid: u16) -> MicModel {
+        match pid {
+            0x0008 => MicModel::Pd300x,
+            0x0108 | 0x010C => MicModel::Pd100x,
+            _ => MicModel::Pd200x,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -251,6 +291,25 @@ mod tests {
         assert_eq!(RgbColor::Rainbow.code(), 8);
         assert_eq!(RgbColor::from_code(5), RgbColor::Cyan);
         assert_eq!(RgbColor::from_code(99), RgbColor::White);
+    }
+
+    #[test]
+    fn the_pd100x_has_white_and_rainbow_swapped() {
+        assert_eq!(RgbColor::White.code_on(MicModel::Pd100x), 8);
+        assert_eq!(RgbColor::Rainbow.code_on(MicModel::Pd100x), 0);
+        assert_eq!(RgbColor::Cyan.code_on(MicModel::Pd100x), 5);
+        assert_eq!(RgbColor::from_code_on(MicModel::Pd100x, 0), RgbColor::Rainbow);
+        assert_eq!(RgbColor::from_code_on(MicModel::Pd100x, 8), RgbColor::White);
+        assert_eq!(RgbColor::White.code_on(MicModel::Pd200x), 0);
+        assert_eq!(RgbColor::from_code_on(MicModel::Pd300x, 8), RgbColor::Rainbow);
+    }
+
+    #[test]
+    fn models_by_product_id() {
+        assert_eq!(MicModel::from_product_id(0x0104), MicModel::Pd200x);
+        assert_eq!(MicModel::from_product_id(0x0008), MicModel::Pd300x);
+        assert_eq!(MicModel::from_product_id(0x0108), MicModel::Pd100x);
+        assert_eq!(MicModel::from_product_id(0x010C), MicModel::Pd100x);
     }
 
     #[test]

@@ -120,6 +120,7 @@
   "error_toolMissing": "wpctl oder pw-dump fehlt (PipeWire-Werkzeuge).",
   "error_noVoice": "Keine Stimme gehört. Sprich beim Einmessen normal ins Mikrofon.",
   "error_invalidValue": "Ungültiger Wert.",
+  "error_unsupported": "Diese Einstellung kann die App bei deinem Mikrofon noch nicht ändern.",
   "error_other": "Etwas ist schiefgegangen.",
   "recording_title": "Probeaufnahme",
   "recording_hint": "So hören dich andere: mit der Mikrofon-Lautstärke des Systems, bis 30 Sekunden",

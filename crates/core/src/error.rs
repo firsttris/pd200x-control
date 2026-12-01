@@ -24,6 +24,8 @@ pub enum Error {
     InvalidValue(String),
     /// The level stayed near silence during the calibration.
     NoVoice,
+    /// The plugged-in model is not known to understand this setting yet.
+    Unsupported(String),
     Io(std::io::Error),
 }
 
@@ -39,6 +41,7 @@ impl Error {
             Error::ToolFailed { .. } => "toolFailed",
             Error::InvalidValue(_) => "invalidValue",
             Error::NoVoice => "noVoice",
+            Error::Unsupported(_) => "unsupported",
             Error::Io(_) => "io",
         }
     }
@@ -59,6 +62,7 @@ impl fmt::Display for Error {
             Error::ToolFailed { tool, message } => write!(f, "{tool} failed: {message}"),
             Error::InvalidValue(what) => write!(f, "Invalid value: {what}"),
             Error::NoVoice => write!(f, "No voice heard. Speak normally into the microphone while measuring."),
+            Error::Unsupported(what) => write!(f, "Not supported yet: {what}."),
             Error::Io(e) => write!(f, "{e}"),
         }
     }

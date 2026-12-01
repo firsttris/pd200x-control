@@ -8,6 +8,7 @@ use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use crate::model::MicModel;
 use crate::protocol::{Packet, PRODUCT_IDS, VENDOR_ID};
 use crate::{Error, Result};
 
@@ -19,30 +20,28 @@ pub trait Transport: Send + Sync {
     fn recv(&self, timeout: Duration) -> io::Result<Option<Vec<u8>>>;
 }
 
-/// `HID_ID=0003:0000352F:00000104` in the uevent of the hidraw node's device, for one of the
-/// `PRODUCT_IDS`.
-fn is_pd200x(uevent: &str) -> bool {
-    uevent.lines().any(|l| {
-        l.strip_prefix("HID_ID=").is_some_and(|id| {
-            let id = id.to_ascii_uppercase();
-            PRODUCT_IDS.iter().any(|pid| id.ends_with(&format!(":{VENDOR_ID:08X}:{pid:08X}")))
-        })
+/// The product id from `HID_ID=0003:0000352F:00000104` in the uevent of the hidraw node's
+/// device, if it is one of the `PRODUCT_IDS`.
+fn product_id(uevent: &str) -> Option<u16> {
+    uevent.lines().find_map(|l| {
+        let id = l.strip_prefix("HID_ID=")?.to_ascii_uppercase();
+        PRODUCT_IDS.iter().copied().find(|pid| id.ends_with(&format!(":{VENDOR_ID:08X}:{pid:08X}")))
     })
 }
 
-/// The microphone's device node, found through `<sys_class>/hidraw*/device/uevent`.
-pub fn find_hidraw(sys_class: &Path, dev: &Path) -> Option<PathBuf> {
+/// The microphone's device node and model, found through `<sys_class>/hidraw*/device/uevent`.
+pub fn find_hidraw(sys_class: &Path, dev: &Path) -> Option<(PathBuf, MicModel)> {
     let mut nodes: Vec<_> = fs::read_dir(sys_class).ok()?.flatten().map(|e| e.path()).collect();
     nodes.sort();
     nodes.into_iter().find_map(|node| {
         let uevent = fs::read_to_string(node.join("device/uevent")).ok()?;
         let name = node.file_name()?;
-        is_pd200x(&uevent).then(|| dev.join(name))
+        product_id(&uevent).map(|pid| (dev.join(name), MicModel::from_product_id(pid)))
     })
 }
 
 /// The microphone on this system.
-pub fn find_system_hidraw() -> Option<PathBuf> {
+pub fn find_system_hidraw() -> Option<(PathBuf, MicModel)> {
     find_hidraw(Path::new("/sys/class/hidraw"), Path::new("/dev"))
 }
 
@@ -63,8 +62,9 @@ impl Hidraw {
     }
 
     /// Opens the microphone if it is plugged in.
-    pub fn open_system() -> Result<Hidraw> {
-        Hidraw::open(&find_system_hidraw().ok_or(Error::NotFound)?)
+    pub fn open_system() -> Result<(Hidraw, MicModel)> {
+        let (path, model) = find_system_hidraw().ok_or(Error::NotFound)?;
+        Ok((Hidraw::open(&path)?, model))
     }
 }
 
@@ -115,7 +115,7 @@ mod tests {
             "hidraw8",
             "DRIVER=hid-generic\nHID_ID=0003:0000352F:00000104\nHID_NAME=PD200X Podcast Microphone\n",
         );
-        assert_eq!(find_hidraw(tmp.path(), Path::new("/dev")), Some(PathBuf::from("/dev/hidraw8")));
+        assert_eq!(find_hidraw(tmp.path(), Path::new("/dev")), Some((PathBuf::from("/dev/hidraw8"), MicModel::Pd200x)));
     }
 
     #[test]
@@ -131,7 +131,10 @@ mod tests {
         for (pid, node) in [("00000108", "hidraw4"), ("0000010C", "hidraw5")] {
             let tmp = tempfile::tempdir().unwrap();
             node_with(tmp.path(), node, pid);
-            assert_eq!(find_hidraw(tmp.path(), Path::new("/dev")), Some(PathBuf::from(format!("/dev/{node}"))));
+            assert_eq!(
+                find_hidraw(tmp.path(), Path::new("/dev")),
+                Some((PathBuf::from(format!("/dev/{node}")), MicModel::Pd100x))
+            );
         }
     }
 
@@ -143,13 +146,13 @@ mod tests {
     fn finds_the_pd300x_too() {
         let tmp = tempfile::tempdir().unwrap();
         node(tmp.path(), "hidraw2", "HID_ID=0003:0000352F:00000008\nHID_NAME=Maono Dynamic Microphone\n");
-        assert_eq!(find_hidraw(tmp.path(), Path::new("/dev")), Some(PathBuf::from("/dev/hidraw2")));
+        assert_eq!(find_hidraw(tmp.path(), Path::new("/dev")), Some((PathBuf::from("/dev/hidraw2"), MicModel::Pd300x)));
     }
 
     #[test]
     fn lowercase_ids_match_too() {
-        assert!(is_pd200x("HID_ID=0003:0000352f:00000104"));
-        assert!(!is_pd200x("HID_NAME=PD200X"));
+        assert_eq!(product_id("HID_ID=0003:0000352f:0000010c"), Some(0x010C));
+        assert_eq!(product_id("HID_NAME=PD200X"), None);
     }
 
     #[test]
