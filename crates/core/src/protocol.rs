@@ -8,8 +8,10 @@
 pub const VENDOR_ID: u16 = 0x352F;
 /// Product ids this protocol is used with: the PD200X and PD200XS (same firmware), and,
 /// experimentally, the PD300X (#28: same vendor and HID endpoints) and the PD100X (#25: 0x0108
-/// in a hardware dump of vidhanio/vidhanix, 0x010C in Gr0niec/rgbman, which drives its light with
-/// the same packets and the same registers 0x2036–0x2038; probably the PD100X and the PD100X RGB).
+/// in a hardware dump of vidhanio/vidhanix, 0x010C in Gr0niec/rgbman; probably the PD100X and the
+/// PD100X RGB). A USB capture of MAONO Link with a 0x010C (#25) shows the same packets and the
+/// same registers for mute, gain, light on, colour and linkage (0x2022, 0x2023, 0x2036, 0x2038,
+/// 0x2039).
 pub const PRODUCT_IDS: &[u16] = &[0x0104, 0x0008, 0x0108, 0x010C];
 
 /// Register numbers. A command packet writes one, a query packet asks the

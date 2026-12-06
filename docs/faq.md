@@ -19,7 +19,7 @@ confirmed yet, so try reading first (`pd200x status`, the live level) before cha
 and tell us in [issue #28](https://github.com/firsttris/pd200x-control/issues/28) what works. Its
 answers come without the report id the PD200X sends; the app reads them (up to v0.1.9 it
 reported "The microphone did not answer"). A first register dump suggests some registers mean
-something else on the PD300X (it reads mute 2 and gain 0), so, as on the PD100X, the app does not
+something else on the PD300X (it reads mute 2 and gain 0), so the app does not
 change gain or mute there yet; use the knob and the button on the microphone. It also does not send
 its level on its own, so the live meter stays silent. The udev rule covers it.
 
@@ -28,13 +28,12 @@ its level on its own, so the live meter stays silent. The udev rule covers it.
 Experimentally, like the PD300X. The PD100X (`352f:0108`, and `352f:010c`, probably the PD100X
 RGB) speaks the same protocol: [rgbman](https://github.com/Gr0niec/rgbman) drives its light with
 the same packets and registers. Its colours are numbered differently at the ends (0 is rainbow,
-8 is white), and the app takes care of that. Changing the gain made a PD100X drop off USB and come
-back, and the register the PD200X uses for mute switches the PD100X's light off while muted, so the
-app does not change gain or mute on the PD100X yet; use the knob and the button on the microphone.
-Monitoring, EQ and the level are not confirmed yet, and its light mode (static or pulse) may sit
-where the PD200X has *Light follows mute*. Tell us in
-[issue #25](https://github.com/firsttris/pd200x-control/issues/25) what works; a USB capture of
-MAONO Link changing the gain would settle the rest. The udev rule covers both ids.
+8 is white), and the app takes care of that. A USB capture of MAONO Link (thanks to the tester in
+[issue #25](https://github.com/firsttris/pd200x-control/issues/25)) shows it writing mute, gain
+(0–100), light on/off, the colour and *Light follows mute* with the same packets and registers as
+on the PD200X, so the app changes gain and mute on the PD100X again (it held back from v0.1.9 on).
+Monitoring, EQ and the level are not confirmed yet. Tell us in issue #25 what works. The udev rule
+covers both ids.
 
 ## Why is my microphone so quiet on Linux?
 

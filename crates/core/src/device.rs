@@ -271,16 +271,16 @@ mod tests {
     }
 
     #[test]
-    fn a_pd100x_gets_its_colour_numbers_and_no_gain() {
+    fn a_pd100x_gets_its_colour_numbers_and_gain() {
         let sim = Simulator::new();
         let dev = Device::with_model(Box::new(sim.clone()), MicModel::Pd100x);
         dev.apply(&Change::RgbColor(RgbColor::White)).unwrap();
         assert_eq!(sim.get(reg::RGB_COLOR), 8);
         assert_eq!(dev.read_lighting(false).unwrap().color, RgbColor::White);
-        sim.set(reg::GAIN, 60);
-        assert!(matches!(dev.apply(&Change::Gain(20)), Err(Error::Unsupported(_))));
-        assert_eq!(sim.get(reg::GAIN), 60);
-        assert_eq!(dev.read_live().unwrap().gain, 60);
+        dev.apply(&Change::Gain(20)).unwrap();
+        dev.apply(&Change::Mute(true)).unwrap();
+        assert_eq!((sim.get(reg::GAIN), sim.get(reg::MUTE)), (20, 1));
+        assert_eq!(dev.read_live().unwrap().gain, 20);
     }
 
     #[test]

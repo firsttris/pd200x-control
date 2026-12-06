@@ -55,20 +55,14 @@ pub fn validate(change: &Change) -> Result<()> {
     }
 }
 
-/// Like [`validate`], and rejects what `model` is not known to understand. On the PD100X,
-/// 0x2022 is not mute but "light off while muted" (Gr0niec/rgbman README), and writing gain to
-/// 0x2023 makes it drop off the bus and come back (#25); until a capture of MAONO Link shows
-/// its registers, both stay read-only there. The PD300X answers 2 for mute and 0 for gain while
-/// unmuted and at a working gain (register dump in #28), so its map differs too; the same holds
-/// there until its registers are mapped.
+/// Like [`validate`], and rejects what `model` is not known to understand. The PD300X answers 2
+/// for mute and 0 for gain while unmuted and at a working gain (register dump in #28), so its map
+/// differs; gain and mute stay read-only there until its registers are mapped. The PD100X takes
+/// them like the PD200X: a USB capture of MAONO Link (#25) shows it writing mute to 0x2022 (1/0)
+/// and gain to 0x2023 (0–100) with the same packets.
 pub fn validate_on(change: &Change, model: MicModel) -> Result<()> {
-    let name = match model {
-        MicModel::Pd100x => "PD100X",
-        MicModel::Pd300x => "PD300X",
-        MicModel::Pd200x => return validate(change),
-    };
-    if matches!(change, Change::Gain(_) | Change::Mute(_)) {
-        return Err(Error::Unsupported(format!("gain and mute on the {name}")));
+    if model == MicModel::Pd300x && matches!(change, Change::Gain(_) | Change::Mute(_)) {
+        return Err(Error::Unsupported("gain and mute on the PD300X".into()));
     }
     validate(change)
 }
@@ -222,9 +216,10 @@ mod tests {
     }
 
     #[test]
-    fn the_pd100x_and_pd300x_get_no_gain_or_mute() {
-        assert!(matches!(validate_on(&Change::Gain(50), MicModel::Pd100x), Err(Error::Unsupported(_))));
-        assert!(matches!(validate_on(&Change::Mute(true), MicModel::Pd100x), Err(Error::Unsupported(_))));
+    fn only_the_pd300x_gets_no_gain_or_mute() {
+        assert!(validate_on(&Change::Gain(50), MicModel::Pd100x).is_ok());
+        assert!(validate_on(&Change::Mute(true), MicModel::Pd100x).is_ok());
+        assert!(validate_on(&Change::Gain(101), MicModel::Pd100x).is_err());
         assert!(validate_on(&Change::RgbColor(RgbColor::White), MicModel::Pd100x).is_ok());
         assert!(matches!(validate_on(&Change::Gain(50), MicModel::Pd300x), Err(Error::Unsupported(_))));
         assert!(matches!(validate_on(&Change::Mute(false), MicModel::Pd300x), Err(Error::Unsupported(_))));
@@ -239,6 +234,24 @@ mod tests {
         assert_eq!(sent(&steps_on(&Change::RgbColor(RgbColor::Rainbow), MicModel::Pd100x)), [(reg::RGB_COLOR, 0)]);
         assert_eq!(sent(&steps_on(&Change::RgbColor(RgbColor::White), MicModel::Pd200x)), [(reg::RGB_COLOR, 0)]);
         assert_eq!(sent(&steps_on(&Change::Gain(80), MicModel::Pd300x)), [(reg::GAIN, 80)]);
+    }
+
+    /// The packets MAONO Link sent to a PD100X (352f:010c) in the USB capture attached to #25.
+    #[test]
+    fn the_pd100x_gets_the_packets_maono_link_sends() {
+        let packet = |c: &Change| match steps_on(c, MicModel::Pd100x).as_slice() {
+            [Step::Send(p)] => p[..12].to_vec(),
+            other => panic!("expected one packet, got {}", other.len()),
+        };
+        let captured = |hex: &str| hex.split(' ').map(|b| u8::from_str_radix(b, 16).unwrap()).collect::<Vec<_>>();
+        assert_eq!(packet(&Change::Mute(true)), captured("4b c4 0b 00 00 03 22 20 01 00 eb fe"));
+        assert_eq!(packet(&Change::Mute(false)), captured("4b c4 0b 00 00 03 22 20 00 00 ec fe"));
+        assert_eq!(packet(&Change::Gain(100)), captured("4b c4 0b 00 00 03 23 20 64 00 87 fe"));
+        assert_eq!(packet(&Change::Gain(0)), captured("4b c4 0b 00 00 03 23 20 00 00 eb fe"));
+        assert_eq!(packet(&Change::RgbEnabled(true)), captured("4b c4 0b 00 00 03 36 20 01 00 d7 fe"));
+        assert_eq!(packet(&Change::RgbColor(RgbColor::White)), captured("4b c4 0b 00 00 03 38 20 08 00 ce fe"));
+        assert_eq!(packet(&Change::RgbColor(RgbColor::Purple)), captured("4b c4 0b 00 00 03 38 20 07 00 cf fe"));
+        assert_eq!(packet(&Change::Linkage(true)), captured("4b c4 0b 00 00 03 39 20 01 00 d4 fe"));
     }
 
     #[test]
