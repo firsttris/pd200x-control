@@ -1,8 +1,13 @@
 # The app
 
 Three pages, switched at the top: **Basics**, **Sound** and **Light**. The chip next to the name says
-whether the microphone is connected. Plug it in at any time; the app finds it within a second and
+which model is connected. Plug it in at any time; the app finds it within a second and
 reads its settings.
+
+On a model whose register for a setting is not known yet (on the PD300X: monitoring, noise
+cancellation, EQ, compressor, limiter and the light), that control is switched off with a short note
+instead of showing a value that means something else; see the
+[FAQ](faq.md#does-it-work-with-the-pd300x).
 
 Changes go to the microphone at once, and it keeps them itself, also without the app and after
 unplugging.

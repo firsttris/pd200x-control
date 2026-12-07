@@ -21,6 +21,7 @@ import {
   TARGET_PEAK_DB,
   type Tone,
 } from "../bindings";
+import { ALL_FEATURES, featureOf } from "../features";
 import { toneOf, withChange } from "../snapshot";
 
 type Args = Record<string, unknown>;
@@ -100,6 +101,7 @@ export function initialState(): MockState {
   return {
     snapshot: {
       live: { mute: false, gain: 100, monitor: true, headphone: 41, noiseCancellation: false, ncStrength: 21 },
+      device: { model: "PD200X", features: { ...ALL_FEATURES } },
       problem: null,
       boostDb: 0,
       protected: false,
@@ -135,16 +137,19 @@ export function createMockBackend(state: MockState = initialState()) {
   const handlers: Record<string, (args: Args) => unknown> = {
     snapshot: () => {
       const s = structuredClone(state.snapshot);
-      return state.problem ? { ...s, live: null, tone: null, lighting: null, problem: state.problem } : s;
+      return state.problem ? { ...s, live: null, device: null, tone: null, lighting: null, problem: state.problem } : s;
     },
     level,
     apply_change: ({ change }) => {
       needDevice();
+      const device = state.snapshot.device;
+      if (device && !device.features[featureOf(change as Change)]) fail("unsupported");
       state.snapshot = withChange(state.snapshot, change as Change);
       return null;
     },
     apply_eq: ({ id }) => {
       needDevice();
+      if (state.snapshot.device && !state.snapshot.device.features.eq) fail("unsupported");
       const eq: EqBand[] | undefined =
         (PRESETS.find((p) => p.id === id)?.eq as unknown as EqBand[] | undefined) ??
         settings().profiles?.find((p) => p.id === id)?.eq;

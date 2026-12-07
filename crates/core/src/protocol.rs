@@ -129,6 +129,15 @@ pub fn decode_db(raw: u16) -> f32 {
     (f32::from(raw) - 2000.0) / 10.0
 }
 
+/// The PD300X's level: a linear amplitude on a 0–32767 scale (#28: 100–230 in silence, 8944
+/// while counting out loud, where `pw-record` of the same source peaked at about −11 dBFS).
+pub fn decode_amplitude(raw: u16) -> f32 {
+    if raw == 0 {
+        return crate::level::FLOOR_DB;
+    }
+    (20.0 * (f32::from(raw) / 32768.0).log10()).clamp(crate::level::FLOOR_DB, 0.0)
+}
+
 pub fn encode_q(q: f32) -> u16 {
     (q * 100.0).round().clamp(0.0, f32::from(u16::MAX)) as u16
 }
@@ -224,6 +233,15 @@ mod tests {
         for s in 0..=40 {
             assert_eq!(decode_nc_strength(encode_nc_strength(s)), s);
         }
+    }
+
+    #[test]
+    fn amplitude_in_dbfs() {
+        assert_eq!(decode_amplitude(0), crate::level::FLOOR_DB);
+        assert_eq!(decode_amplitude(10), crate::level::FLOOR_DB);
+        assert!((decode_amplitude(8944) - -11.28).abs() < 0.01);
+        assert!((decode_amplitude(16384) - -6.02).abs() < 0.01);
+        assert_eq!(decode_amplitude(u16::MAX), 0.0);
     }
 
     #[test]

@@ -3,6 +3,7 @@ import { Card, CardTitle, Value } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import type { RgbColor } from "@/lib/bindings";
+import { featuresOf, modelOf } from "@/lib/features";
 import { useApply, useDraft, useSnapshot } from "@/lib/queries";
 import { lightingOf } from "@/lib/snapshot";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,9 @@ const RAINBOW = "conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,
 export function LightPage() {
   const { data } = useSnapshot();
   const apply = useApply();
-  const connected = !!data?.live;
+  const model = modelOf(data);
+  const known = featuresOf(data).lighting;
+  const connected = !!data?.live && known;
   const light = lightingOf(data);
   const brightness = useDraft(light.brightness, (v) => apply.mutate({ kind: "rgbBrightness", value: v }));
   const lit = light.enabled && !(light.linkage && data?.live?.mute);
@@ -107,7 +110,7 @@ export function LightPage() {
           <p className="leading-relaxed text-muted-foreground">{m.light_linkage_hint()}</p>
         </Card>
         <p className="rounded-2xl border border-dashed p-4 text-[13px] leading-relaxed text-muted-foreground">
-          {m.light_note()}
+          {data?.live && !known ? m.unsupported_page({ model }) : m.light_note()}
         </p>
       </div>
     </main>

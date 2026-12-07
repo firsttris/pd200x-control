@@ -14,6 +14,7 @@ pub mod pipewire;
 pub mod presets;
 pub mod protocol;
 pub mod recording;
+pub mod registers;
 pub mod sim;
 pub mod store;
 pub mod transport;

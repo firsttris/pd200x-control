@@ -6,17 +6,18 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use anyhow::{anyhow, bail, Context, Result};
-use pd200x_core::changes::{lighting_changes, tone_changes};
+use pd200x_core::changes::{lighting_changes, supported_on, tone_changes};
 use pd200x_core::model::{Dynamics, Lighting, RgbColor, Settings, Tone, COMPRESSOR_MIN_DB, LIMITER_MIN_DB};
 use pd200x_core::pipewire::{self, SystemRunner};
+use pd200x_core::registers::{self, Features, Setting};
 use pd200x_core::{calibrate, flatpak, presets, sim, store, Change, Device};
 
 use crate::{ui, Cmd, Toggle};
 
-/// `PD200X_SIMULATOR=1` uses a simulated microphone (tests, trying without hardware).
+/// `PD200X_SIMULATOR=1` (or `=pd300x`) uses a simulated microphone (tests, trying without hardware).
 fn open_device() -> Result<Device> {
-    if std::env::var("PD200X_SIMULATOR").is_ok_and(|v| v == "1") {
-        return Ok(Device::new(Box::new(sim::Simulator::with_defaults())));
+    if let Some((sim, model)) = sim::Simulator::from_env() {
+        return Ok(Device::with_model(Box::new(sim), model));
     }
     Ok(Device::open_system()?)
 }
@@ -33,13 +34,24 @@ fn update_settings(f: impl FnOnce(&mut Settings)) -> Result<Settings> {
     Ok(s)
 }
 
+/// Fails before anything is saved when the model is not known to have `setting`.
+fn require(device: &Device, setting: Setting) -> Result<()> {
+    if !registers::supports(device.model(), setting) {
+        bail!("not supported yet on the {}: {setting:?}", device.model().name());
+    }
+    Ok(())
+}
+
 fn apply_and_save_tone(device: &Device, change: impl FnOnce(&mut Tone)) -> Result<()> {
+    require(device, Setting::Eq)?;
+    require(device, Setting::Compressor)?;
     let s = update_settings(|s| change(s.tone.get_or_insert_with(Tone::default)))?;
     device.apply_all(&tone_changes(s.tone.as_ref().expect("just set")))?;
     Ok(())
 }
 
 fn apply_and_save_light(device: &Device, change: impl FnOnce(&mut Lighting)) -> Result<()> {
+    require(device, Setting::Lighting)?;
     let s = update_settings(|s| change(s.lighting.get_or_insert_with(Lighting::default)))?;
     device.apply_all(&lighting_changes(s.lighting.as_ref().expect("just set")))?;
     Ok(())
@@ -166,6 +178,7 @@ fn restore(device: &Device) -> Result<()> {
     if let Some(l) = &s.lighting {
         changes.extend(lighting_changes(l));
     }
+    changes.retain(|c| supported_on(c, device.model()));
     if changes.is_empty() {
         println!("Nothing saved yet.");
         return Ok(());
@@ -184,17 +197,34 @@ pub fn run(cmd: Cmd) -> Result<()> {
             let mut settings = store::load(&config_dir()?)?;
             // Show what the microphone has, not only what was saved.
             if let Ok(d) = &device {
-                let mut tone = d.read_tone()?;
-                tone.source = presets::detect(&tone.eq, &settings);
-                let linkage = settings.lighting.is_some_and(|l| l.linkage);
-                settings.lighting = Some(d.read_lighting(linkage)?);
-                settings.tone = Some(tone);
+                let features = Features::of(d.model());
+                if features.eq && features.dynamics {
+                    let mut tone = d.read_tone()?;
+                    tone.source = presets::detect(&tone.eq, &settings);
+                    settings.tone = Some(tone);
+                }
+                if features.lighting {
+                    let linkage = settings.lighting.is_some_and(|l| l.linkage);
+                    settings.lighting = Some(d.read_lighting(linkage)?);
+                }
             }
+            let model = device.as_ref().ok().map(|d| d.model());
             if json {
-                let v = serde_json::json!({ "live": live, "boostDb": boost, "settings": settings });
+                let v = serde_json::json!({
+                    "model": model.map(|m| m.name()),
+                    "features": model.map(Features::of),
+                    "live": live,
+                    "boostDb": boost,
+                    "settings": settings,
+                });
                 println!("{}", serde_json::to_string_pretty(&v)?);
             } else {
-                println!("{}", ui::status(live.as_ref(), boost, &settings));
+                let connected = model.zip(live.as_ref()).map(|(m, live)| ui::Connected {
+                    model: m.name(),
+                    features: Features::of(m),
+                    live,
+                });
+                println!("{}", ui::status(connected.as_ref(), boost, &settings));
             }
             Ok(())
         }

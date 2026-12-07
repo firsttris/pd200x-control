@@ -142,5 +142,7 @@
   "protect_confirm_restart": "Beim Umschalten setzt der Ton kurz aus. Starte danach laufende Browser und Call-Apps (Teams, Slack, Discord …) einmal neu, sonst finden sie das Mikrofon nicht.",
   "protect_confirm_restart_flatpak": "Die Flatpak-App kann pipewire-pulse nicht selbst neu starten. Führe danach diesen Befehl in einem Terminal aus (oder melde dich neu an); dabei setzt der Ton kurz aus. Starte dann laufende Browser und Call-Apps (Teams, Slack, Discord …) einmal neu, sonst finden sie das Mikrofon nicht.",
   "protect_switch_on": "Einschalten",
-  "protect_switch_off": "Ausschalten"
+  "protect_switch_off": "Ausschalten",
+  "unsupported_note": "Beim {model} noch nicht unterstützt: das Register ist noch nicht bekannt.",
+  "unsupported_page": "Der {model} speichert diese Einstellungen in anderen Registern, die noch nicht bekannt sind, deshalb sind sie aus. Ein USB-Mitschnitt von MAONO Link würde helfen; siehe Dokumentation."
 }

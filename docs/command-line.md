@@ -64,4 +64,6 @@ pd200x status --json | jq '.live.gain'
 ## Without hardware
 
 `PD200X_SIMULATOR=1 pd200x status` runs against a simulated microphone, for trying it out and for the
-tests.
+tests; `PD200X_SIMULATOR=pd300x` simulates a PD300X. On a PD300X, `pd200x status` names it and shows
+*unknown on this model* for what is not mapped there yet, and commands for those settings fail
+without changing anything.

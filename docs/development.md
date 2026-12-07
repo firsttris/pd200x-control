@@ -23,7 +23,7 @@ libayatana-appindicator3-dev pipewire-bin`.
 | Recipe | |
 |---|---|
 | `just dev` | the desktop app with hot reload, against the real microphone |
-| `just dev-sim` | the same against a simulated microphone (`PD200X_SIMULATOR=1`) |
+| `just dev-sim` | the same against a simulated microphone (`PD200X_SIMULATOR=1`; `=pd300x` for a PD300X) |
 | `just dev-mock` | only the frontend in the browser, against the in-memory mock backend |
 | `just lint` | `cargo fmt --check`, clippy with `-D warnings`, Biome, TypeScript |
 | `just test` | Rust tests, Vitest with coverage, Playwright |
@@ -133,3 +133,20 @@ WirePlumber 0.5.18 (works) and 0.4.17 (the volume does not change).
 **Actions → Bump version** raises the version in `Cargo.toml` and `app/package.json`, tags `vX.Y.Z`
 and starts `release.yml`, which builds the CLI, the AppImage, the `.deb`, the `.rpm` and the
 Flatpak bundle and creates the GitHub release with checksums.
+
+## A USB capture of MAONO Link
+
+The quickest way to map a model's registers is a capture of MAONO Link on Windows. For the PD300X,
+monitoring, noise cancellation, EQ, compressor, limiter and the light are still open
+([#28](https://github.com/firsttris/pd200x-control/issues/28)).
+
+1. Install [Wireshark](https://www.wireshark.org/) with USBPcap and start a capture on the USB hub
+   the microphone is plugged into.
+2. In MAONO Link, change **one setting at a time** (gain 50 → 60, mute on and off, one light colour,
+   one EQ band) and write down the time of each change.
+3. Filter on the microphone's device address, save as `pcapng` and attach it to the issue together
+   with the list of changes.
+
+One setting per change makes the packets easy to tell apart. On Linux, a read-only register sweep
+before and after using a control on the microphone shows the same for what the microphone itself can
+change.

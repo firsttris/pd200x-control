@@ -9,6 +9,7 @@ use crate::model::{
     LPF_INDEX,
 };
 use crate::protocol::{self, reg, Packet};
+use crate::registers::{self, Setting};
 use crate::{Error, Result};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -55,21 +56,50 @@ pub fn validate(change: &Change) -> Result<()> {
     }
 }
 
-/// Like [`validate`], and rejects what `model` is not known to understand. The PD300X answers 2
-/// for mute and 0 for gain while unmuted and at a working gain (register dump in #28), so its map
-/// differs; gain and mute stay read-only there until its registers are mapped. The PD100X takes
-/// them like the PD200X: a USB capture of MAONO Link (#25) shows it writing mute to 0x2022 (1/0)
-/// and gain to 0x2023 (0–100) with the same packets.
+/// The setting a change writes.
+pub fn setting(change: &Change) -> Setting {
+    match change {
+        Change::Mute(_) => Setting::Mute,
+        Change::Gain(_) => Setting::Gain,
+        Change::Monitor(_) => Setting::Monitor,
+        Change::Headphone(_) => Setting::Headphone,
+        Change::NoiseCancellation(_) | Change::NcStrength(_) => Setting::NoiseCancellation,
+        Change::EqBand { .. } => Setting::Eq,
+        Change::Compressor(_) => Setting::Compressor,
+        Change::Limiter(_) => Setting::Limiter,
+        Change::RgbEnabled(_) | Change::RgbBrightness(_) | Change::RgbColor(_) | Change::Linkage(_) => {
+            Setting::Lighting
+        }
+    }
+}
+
+/// Whether `model` is known to understand `change` ([`registers::register`]).
+pub fn supported_on(change: &Change, model: MicModel) -> bool {
+    registers::supports(model, setting(change))
+}
+
+/// Like [`validate`], and rejects what `model` is not known to understand: on the PD300X only
+/// mute, gain and the headphone volume are mapped (#28). The PD100X takes everything like the
+/// PD200X: a USB capture of MAONO Link (#25) shows it writing mute to 0x2022 (1/0) and gain to
+/// 0x2023 (0–100) with the same packets.
 pub fn validate_on(change: &Change, model: MicModel) -> Result<()> {
-    if model == MicModel::Pd300x && matches!(change, Change::Gain(_) | Change::Mute(_)) {
-        return Err(Error::Unsupported("gain and mute on the PD300X".into()));
+    if !supported_on(change, model) {
+        return Err(Error::Unsupported(format!("{:?} on the {}", setting(change), model.name())));
     }
     validate(change)
 }
 
-/// The packets for one change on `model`: [`steps`], with the colour numbered for it.
+/// The packets for one change on `model`: [`steps`], with the colour numbered for it and the
+/// single-register settings at the model's register. Call [`validate_on`] first.
 pub fn steps_on(change: &Change, model: MicModel) -> Vec<Step> {
+    let at = |s: Setting, value: u16| match registers::register(model, s) {
+        Some(r) => vec![set(r, value)],
+        None => Vec::new(),
+    };
     match *change {
+        Change::Mute(on) => at(Setting::Mute, flag(on)),
+        Change::Gain(v) => at(Setting::Gain, u16::from(v.min(100))),
+        Change::Headphone(v) => at(Setting::Headphone, u16::from(v.min(100))),
         Change::RgbColor(c) => vec![set(reg::RGB_COLOR, c.code_on(model))],
         _ => steps(change),
     }
@@ -216,16 +246,39 @@ mod tests {
     }
 
     #[test]
-    fn only_the_pd300x_gets_no_gain_or_mute() {
+    fn the_pd300x_takes_only_its_mapped_settings() {
         assert!(validate_on(&Change::Gain(50), MicModel::Pd100x).is_ok());
         assert!(validate_on(&Change::Mute(true), MicModel::Pd100x).is_ok());
         assert!(validate_on(&Change::Gain(101), MicModel::Pd100x).is_err());
         assert!(validate_on(&Change::RgbColor(RgbColor::White), MicModel::Pd100x).is_ok());
-        assert!(matches!(validate_on(&Change::Gain(50), MicModel::Pd300x), Err(Error::Unsupported(_))));
-        assert!(matches!(validate_on(&Change::Mute(false), MicModel::Pd300x), Err(Error::Unsupported(_))));
+        assert!(validate_on(&Change::Gain(50), MicModel::Pd300x).is_ok());
+        assert!(validate_on(&Change::Mute(false), MicModel::Pd300x).is_ok());
         assert!(validate_on(&Change::Headphone(40), MicModel::Pd300x).is_ok());
+        assert!(validate_on(&Change::Gain(101), MicModel::Pd300x).is_err());
+        for c in [
+            Change::Monitor(true),
+            Change::NoiseCancellation(true),
+            Change::NcStrength(10),
+            Change::EqBand { index: 0, band: presets::FLAT[0] },
+            Change::Compressor(Dynamics { enabled: true, threshold_db: -9.0 }),
+            Change::Limiter(Dynamics { enabled: true, threshold_db: -3.0 }),
+            Change::RgbEnabled(true),
+            Change::RgbColor(RgbColor::Cyan),
+        ] {
+            assert!(matches!(validate_on(&c, MicModel::Pd300x), Err(Error::Unsupported(_))), "{c:?}");
+            assert!(!supported_on(&c, MicModel::Pd300x));
+        }
         assert!(validate_on(&Change::Gain(50), MicModel::Pd200x).is_ok());
         assert!(validate_on(&Change::Gain(101), MicModel::Pd200x).is_err());
+    }
+
+    #[test]
+    fn the_pd300x_gets_its_registers() {
+        let on = |c: &Change| sent(&steps_on(c, MicModel::Pd300x));
+        assert_eq!(on(&Change::Mute(true)), [(0x2025, 1)]);
+        assert_eq!(on(&Change::Gain(80)), [(0x2026, 80)]);
+        assert_eq!(on(&Change::Headphone(30)), [(0x202C, 30)]);
+        assert_eq!(on(&Change::Gain(250)), [(0x2026, 100)]);
     }
 
     #[test]
@@ -233,7 +286,7 @@ mod tests {
         assert_eq!(sent(&steps_on(&Change::RgbColor(RgbColor::White), MicModel::Pd100x)), [(reg::RGB_COLOR, 8)]);
         assert_eq!(sent(&steps_on(&Change::RgbColor(RgbColor::Rainbow), MicModel::Pd100x)), [(reg::RGB_COLOR, 0)]);
         assert_eq!(sent(&steps_on(&Change::RgbColor(RgbColor::White), MicModel::Pd200x)), [(reg::RGB_COLOR, 0)]);
-        assert_eq!(sent(&steps_on(&Change::Gain(80), MicModel::Pd300x)), [(reg::GAIN, 80)]);
+        assert_eq!(sent(&steps_on(&Change::Gain(80), MicModel::Pd200x)), [(reg::GAIN, 80)]);
     }
 
     /// The packets MAONO Link sent to a PD100X (352f:010c) in the USB capture attached to #25.

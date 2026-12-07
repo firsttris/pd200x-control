@@ -13,15 +13,19 @@ Yes. The PD200X and PD200XS have the same USB id (`352f:0104`) and the same firm
 
 ## Does it work with the PD300X?
 
-Experimentally. The PD300X (`352f:0008`) is from the same family, with the same HID interface;
-the app finds it and talks to it like to the PD200X. Whether every register means the same is not
-confirmed yet, so try reading first (`pd200x status`, the live level) before changing settings,
-and tell us in [issue #28](https://github.com/firsttris/pd200x-control/issues/28) what works. Its
-answers come without the report id the PD200X sends; the app reads them (up to v0.1.9 it
-reported "The microphone did not answer"). A first register dump suggests some registers mean
-something else on the PD300X (it reads mute 2 and gain 0), so the app does not
-change gain or mute there yet; use the knob and the button on the microphone. It also does not send
-its level on its own, so the live meter stays silent. The udev rule covers it.
+Partly, experimentally. The PD300X (`352f:0008`) is from the same family, with the same HID
+interface and packets, but it keeps its settings in other registers. Read-only register sweeps
+before and after using the knob and tap-to-mute (thanks to the tester in
+[issue #28](https://github.com/firsttris/pd200x-control/issues/28)) mapped **mute, gain and the
+headphone volume**, and the app reads and changes those at the PD300X's registers. Its **live level**
+is not sent on its own, so the app asks for it ten times a second; *Find my level* works with it.
+
+Monitoring, noise cancellation, EQ, compressor, limiter and the light are not mapped yet, so the app
+shows them switched off on the PD300X (and `pd200x status` says *unknown on this model*) instead of
+showing values that mean something else. The EQ looks like it is stored as computed filter
+coefficients rather than as bands. If you have a PD300X and Windows, a
+[USB capture of MAONO Link](development.md#a-usb-capture-of-maono-link) would settle the rest. The
+udev rule covers it.
 
 ## Does it work with the PD100X?
 

@@ -1,5 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { asPd300x } from "@/test/pd300x";
 import { lastChange, renderApp } from "@/test/render";
 
 describe("Licht", () => {
@@ -26,5 +27,16 @@ describe("Licht", () => {
     slider.focus();
     await user.keyboard("{ArrowLeft}");
     await waitFor(() => expect(lastChange(backend)).toEqual({ kind: "rgbBrightness", value: 69 }));
+  });
+});
+
+describe("Licht on a PD300X", () => {
+  it("is off, with the reason", async () => {
+    await renderApp("/light", asPd300x);
+    expect(
+      await screen.findByText(/Der PD300X speichert diese Einstellungen in anderen Registern/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Leuchtring" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Blau" })).toBeDisabled();
   });
 });
