@@ -68,11 +68,10 @@ pub fn export_bindings(path: &std::path::Path) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
-/// `PD200X_SIMULATOR=1` runs the app against a simulated microphone.
+/// `PD200X_SIMULATOR=1` (or `=pd300x`) runs the app against a simulated microphone.
 fn opener() -> hub::Opener {
-    if std::env::var("PD200X_SIMULATOR").is_ok_and(|v| v == "1") {
-        let sim = sim::Simulator::with_defaults();
-        return Box::new(move || Ok(Device::new(Box::new(sim.clone()))));
+    if let Some((sim, model)) = sim::Simulator::from_env() {
+        return Box::new(move || Ok(Device::with_model(Box::new(sim.clone()), model)));
     }
     Box::new(Device::open_system)
 }

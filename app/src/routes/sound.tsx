@@ -9,6 +9,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { type Dynamics, type EqBand, type FilterType, PRESETS, type Profile } from "@/lib/bindings";
 import { HPF_INDEX, LPF_INDEX } from "@/lib/eq";
+import { featuresOf, modelOf } from "@/lib/features";
 import { formatDb, formatHz, formatNumber } from "@/lib/format";
 import { useApply, useApplyEq, useDeleteProfile, useDraft, useSnapshot } from "@/lib/queries";
 import { toneOf } from "@/lib/snapshot";
@@ -300,6 +301,10 @@ export function SoundPage() {
   const applyEq = useApplyEq();
   const [selected, setSelected] = useState(2);
   const connected = !!data?.live;
+  const f = featuresOf(data);
+  const model = modelOf(data);
+  const eqOff = !connected || !f.eq;
+  const dynamicsOff = !connected || !f.dynamics;
   const tone = toneOf(data);
   const profiles = data?.settings.profiles ?? [];
   const source = tone.source;
@@ -308,6 +313,14 @@ export function SoundPage() {
 
   return (
     <main className="flex h-full flex-col gap-3 overflow-auto p-4 sm:px-6">
+      {connected && !(f.eq && f.dynamics) && (
+        <p
+          role="note"
+          className="rounded-2xl border border-dashed p-4 text-[13px] leading-relaxed text-muted-foreground"
+        >
+          {m.unsupported_page({ model })}
+        </p>
+      )}
       <section className="flex flex-col gap-2.5" aria-labelledby="profiles-title">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="profiles-title" className="text-base font-semibold">
@@ -316,7 +329,7 @@ export function SoundPage() {
           <span className="text-xs text-muted-foreground">{m.sound_profiles_hint()}</span>
           <ProfileDialog
             trigger={
-              <Button variant="outline" size="sm" className="ml-auto" disabled={!connected}>
+              <Button variant="outline" size="sm" className="ml-auto" disabled={eqOff}>
                 <Plus aria-hidden />
                 {m.sound_profile_new()}
               </Button>
@@ -330,12 +343,12 @@ export function SoundPage() {
               name={presetName(p.id)}
               bands={p.eq}
               active={source === p.id}
-              disabled={!connected}
+              disabled={eqOff}
               onPick={() => applyEq.mutate(p.id)}
             />
           ))}
           {profiles.map((p) => (
-            <ProfileTile key={p.id} profile={p} active={source === p.id} disabled={!connected} />
+            <ProfileTile key={p.id} profile={p} active={source === p.id} disabled={eqOff} />
           ))}
         </div>
       </section>
@@ -348,7 +361,7 @@ export function SoundPage() {
           <Button
             variant="ghost"
             size="sm"
-            disabled={!connected}
+            disabled={eqOff}
             onClick={() => applyEq.mutate(source ?? "flat")}
             title={m.sound_eq_reset()}
           >
@@ -356,13 +369,7 @@ export function SoundPage() {
             {m.sound_eq_reset()}
           </Button>
         </div>
-        <EqGraph
-          bands={tone.eq}
-          selected={selected}
-          disabled={!connected}
-          onSelect={setSelected}
-          onChange={changeBand}
-        />
+        <EqGraph bands={tone.eq} selected={selected} disabled={eqOff} onSelect={setSelected} onChange={changeBand} />
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={m.sound_bands()}>
           {tone.eq.map((band, i) => (
             <button
@@ -386,7 +393,7 @@ export function SoundPage() {
         <BandEditor
           index={selected}
           band={tone.eq[selected]}
-          disabled={!connected}
+          disabled={eqOff}
           onChange={(band) => changeBand(selected, band)}
         />
       </Card>
@@ -399,7 +406,7 @@ export function SoundPage() {
           scale={m.sound_threshold()}
           value={tone.compressor}
           min={-40}
-          disabled={!connected}
+          disabled={dynamicsOff}
           onSend={(d) => apply.mutate({ kind: "compressor", value: d })}
         />
         <DynamicsCard
@@ -409,7 +416,7 @@ export function SoundPage() {
           scale={m.sound_ceiling()}
           value={tone.limiter}
           min={-80}
-          disabled={!connected}
+          disabled={dynamicsOff}
           onSend={(d) => apply.mutate({ kind: "limiter", value: d })}
         />
       </div>

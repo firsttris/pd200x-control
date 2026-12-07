@@ -11,11 +11,12 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use pd200x_core::calibrate::{self, Proposal};
-use pd200x_core::changes::{lighting_changes, tone_changes};
+use pd200x_core::changes::{lighting_changes, supported_on, tone_changes};
 use pd200x_core::level::Level;
 use pd200x_core::model::{Lighting, LiveState, Profile, Settings, Tone, EQ_BANDS};
 use pd200x_core::pipewire::{self, Runner};
 use pd200x_core::recording::{self, Process, RecordingInfo, Spawner};
+use pd200x_core::registers::Features;
 use pd200x_core::{flatpak, presets, store, Change, Device, Error};
 
 /// Error as the frontend sees it: a stable kind it translates, plus the
@@ -40,16 +41,30 @@ impl CmdError {
 
 pub type CmdResult<T> = Result<T, CmdError>;
 
+/// The plugged-in model and what the app knows how to change on it.
+#[derive(Debug, Clone, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct DeviceInfo {
+    /// `PD200X`, `PD300X` or `PD100X`.
+    pub model: String,
+    pub features: Features,
+}
+
 /// What the window shows; polled about once a second.
 #[derive(Debug, Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
     /// `None` while no microphone is open.
     pub live: Option<LiveState>,
+    /// `None` while no microphone is open.
+    pub device: Option<DeviceInfo>,
     /// Why there is no microphone (an error kind), `None` when connected.
     pub problem: Option<String>,
     /// The software boost in dB; `None` when PipeWire has no source for it.
     pub boost_db: Option<f32>,
+    /// PipeWire's capture node failed, mostly because another program holds the microphone:
+    /// recordings and what apps hear stay silent.
+    pub source_failed: bool,
     /// Apps (Teams, Slack, browsers) may not change the microphone volume.
     pub protected: bool,
     /// The app runs in the Flatpak sandbox: the user restarts pipewire-pulse
@@ -122,6 +137,7 @@ pub struct Hub {
     problem: Mutex<Option<String>>,
     settings: Mutex<Settings>,
     boost: Mutex<Option<f32>>,
+    source_failed: Mutex<bool>,
     /// Tone and lighting on the device: read on connect, kept up to date by `apply`.
     onboard: Mutex<Option<(Tone, Lighting)>>,
     config_dir: PathBuf,
@@ -149,6 +165,7 @@ impl Hub {
             problem: Mutex::new(None),
             settings: Mutex::new(settings),
             boost: Mutex::new(None),
+            source_failed: Mutex::new(false),
             onboard: Mutex::new(None),
             config_dir,
             host,
@@ -174,8 +191,10 @@ impl Hub {
             Ok(d) => {
                 let settings = self.settings.lock().unwrap().clone();
                 if settings.restore_on_connect {
+                    let changes: Vec<Change> =
+                        saved_changes(&settings).into_iter().filter(|c| supported_on(c, d.model())).collect();
                     // A failed restore is not worth losing the connection over.
-                    let _ = d.apply_all(&saved_changes(&settings));
+                    let _ = d.apply_all(&changes);
                 }
                 let linkage = settings.lighting.is_some_and(|l| l.linkage);
                 let onboard = d.read_tone().and_then(|mut tone| {
@@ -190,10 +209,12 @@ impl Hub {
         }
     }
 
-    /// Reads the boost from PipeWire again (it can change in KDE's settings too).
+    /// Reads the boost from PipeWire again (it can change in KDE's settings too), and whether the
+    /// capture node failed.
     pub fn refresh_boost(&self) {
         let boost = pipewire::get_boost(self.runner.as_ref()).ok();
         *self.boost.lock().unwrap() = boost;
+        *self.source_failed.lock().unwrap() = pipewire::is_source_failed(self.runner.as_ref());
     }
 
     /// The open microphone; the lock is released right away, so a long
@@ -225,9 +246,16 @@ impl Hub {
 
     pub fn snapshot(&self) -> Snapshot {
         let live = self.with_device(Device::read_live).ok();
+        let device = self
+            .current()
+            .ok()
+            .filter(|_| live.is_some())
+            .map(|d| DeviceInfo { model: d.model().name().to_string(), features: Features::of(d.model()) });
         let onboard = self.onboard.lock().unwrap().clone();
         Snapshot {
             live,
+            device,
+            source_failed: *self.source_failed.lock().unwrap(),
             problem: self.problem.lock().unwrap().clone(),
             boost_db: *self.boost.lock().unwrap(),
             protected: self.host.config_home.as_deref().is_some_and(pipewire::is_protected),
@@ -559,7 +587,7 @@ fn unique_id(name: &str, profiles: &[Profile]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use pd200x_core::model::{Dynamics, RgbColor};
+    use pd200x_core::model::{Dynamics, MicModel, RgbColor};
     use pd200x_core::protocol::reg;
     use pd200x_core::sim::Simulator;
 
@@ -796,6 +824,60 @@ mod tests {
         assert_eq!(hub.snapshot().lighting.unwrap().color, RgbColor::Red);
         hub.apply_eq("deep").unwrap();
         assert_eq!(hub.snapshot().tone.unwrap().source.as_deref(), Some("deep"));
+    }
+
+    #[test]
+    fn a_pd300x_shows_its_model_and_features() {
+        let tmp = tempfile::tempdir().unwrap();
+        let mut settings = Settings { restore_on_connect: true, ..Settings::default() };
+        remember(&mut settings, &Change::RgbColor(RgbColor::Green));
+        store::save(tmp.path(), &settings).unwrap();
+        let sim = Simulator::pd300x_with_defaults();
+        let s2 = sim.clone();
+        let hub = Hub::new(
+            tmp.path().to_path_buf(),
+            native(),
+            Box::new(FakePipeWire),
+            Box::new(FakeSpawner),
+            Box::new(move || Ok(Device::with_model(Box::new(s2.clone()), MicModel::Pd300x))),
+        );
+        hub.connect();
+        let snap = hub.snapshot();
+        let device = snap.device.unwrap();
+        assert_eq!(device.model, "PD300X");
+        assert!(device.features.gain && !device.features.eq && !device.features.lighting);
+        assert_eq!(snap.live.unwrap().gain, 45);
+        assert!(snap.tone.is_none() && snap.lighting.is_none());
+        // The saved light was not sent: the PD300X's light registers are not mapped.
+        assert!(sim.sent().iter().all(|p| p[5] != 0x03));
+        hub.apply(Change::Gain(60)).unwrap();
+        assert_eq!(sim.get(0x2026), 60);
+        assert_eq!(hub.apply(Change::Monitor(true)).unwrap_err().kind, "unsupported");
+    }
+
+    #[test]
+    fn a_failed_source_shows_in_the_snapshot() {
+        struct Busy;
+        impl Runner for Busy {
+            fn run(&self, program: &str, _: &[&str]) -> std::io::Result<pipewire::Output> {
+                let stdout = if program == "pw-dump" {
+                    r#"[{"id": 105, "info": {"state": "error", "error": "Device or resource busy", "props": {"media.class": "Audio/Source", "node.name": "alsa_input.usb-352f_PD200X"}}}]"#
+                } else {
+                    "Volume: 1.0"
+                };
+                Ok(pipewire::Output { success: true, stdout: stdout.into(), stderr: String::new() })
+            }
+        }
+        let tmp = tempfile::tempdir().unwrap();
+        let open: Opener = Box::new(|| Ok(Device::new(Box::new(Simulator::new()))));
+        let hub = Hub::new(tmp.path().to_path_buf(), native(), Box::new(Busy), Box::new(FakeSpawner), open);
+        assert!(!hub.snapshot().source_failed);
+        hub.refresh_boost();
+        assert!(hub.snapshot().source_failed);
+        let open: Opener = Box::new(|| Ok(Device::new(Box::new(Simulator::new()))));
+        let fine = Hub::new(tmp.path().to_path_buf(), native(), Box::new(FakePipeWire), Box::new(FakeSpawner), open);
+        fine.refresh_boost();
+        assert!(!fine.snapshot().source_failed);
     }
 
     #[test]

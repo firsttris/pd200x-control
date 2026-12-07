@@ -45,8 +45,8 @@ microphone also sends its level on its own, register `0x2034`, about 18 times a 
 live meter.
 
 The PD300X's HID report descriptor declares no report id, so its answers arrive without the leading
-`4B` (`C4 0B 00 00 04 <register> …`), each one twice; the app reads both forms. It does not send its
-level on its own.
+`4B` (`C4 0B 00 00 04 <register> …`), each one twice; the app reads both forms. It keeps its settings
+in other registers (see below) and does not send its level on its own.
 
 | Registers | Meaning | Encoding |
 |---|---|---|
@@ -61,6 +61,26 @@ level on its own.
 | `0x203A`, `0x203B` | noise cancellation on, strength | 0/1, `(s + 120) × 10` |
 | `0x204D`… | 7 EQ bands × (on, type, Hz, gain, Q) | gain `2000 + dB × 10`, Q × 100 |
 
+### The PD300X's registers
+
+Which register holds which setting is a table per model in `crates/core/src/registers.rs`; a setting
+that is not mapped on a model is neither read nor written there, and the app shows it switched off.
+For the PD300X, read-only sweeps of `0x2000`–`0x20FF` before and after using the knob and
+tap-to-mute ([#28](https://github.com/firsttris/pd200x-control/issues/28)) showed:
+
+| Register | Meaning | Encoding |
+|---|---|---|
+| `0x2025` | mute (tap) | 0/1 |
+| `0x2026` | gain (knob) | 0–100 |
+| `0x2029` | level, only when asked; the app asks ten times a second | linear amplitude 0–32767 |
+| `0x202C` | headphone volume (knob in headphone mode) | 0–100 |
+| `0x2035` | knob mode | 0 = gain, 1 = headphone, 2 seen after muting |
+
+`0x2022` and `0x2023` (mute and gain on the PD200X) read 2 and 0 and never change there. From
+`0x2098` on the registers look like float32 biquad coefficients (high word first), so the PD300X
+probably keeps its EQ as computed filters rather than as bands. Monitoring, noise cancellation, EQ,
+compressor, limiter and light are not mapped yet.
+
 The packet layout, the registers and the eight EQ presets were worked out by
 [pd200x](https://github.com/advnpzn/pd200x) (advnpzn, MIT) from USB captures of MAONO Link.
 pd200x-control adds reading back the EQ, dynamics and light (the microphone answers those queries
@@ -73,6 +93,10 @@ The PipeWire source of the microphone is found with `pw-dump` (or `wpctl status 
 is missing) by its name, `alsa_input.usb-352f_PD200X…`. `wpctl set-volume <id> <volume>` sets it.
 PipeWire volumes are cubic: 1.75 means an amplitude of 1.75³ ≈ 5.36, that is +14.6 dB, which the
 desktops show as 175 %. WirePlumber keeps it across restarts.
+
+When another program opens the microphone's ALSA device directly, PipeWire's node for it goes to
+the `error` state ("Device or resource busy") and records silence. The app reads the node's state
+from `pw-dump` every few seconds and then says that another program is using the microphone.
 
 ### Protection from apps
 

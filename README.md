@@ -158,9 +158,11 @@ Yes. The PD200X and PD200XS have the same USB id (`352f:0104`) and the same sett
 <details>
 <summary><b>Does it work with the PD300X?</b></summary>
 
-Experimentally. The app finds the PD300X (`352f:0008`) and talks to it like to the PD200X; whether every setting is the
-same is not confirmed yet, so the app leaves its gain and mute alone for now. Tell us in
-[issue #28](https://github.com/firsttris/pd200x-control/issues/28) what works.
+Partly, experimentally. The PD300X (`352f:0008`) keeps its settings in other registers: mute, gain, the headphone
+volume and the live level are mapped and work; monitoring, noise cancellation, EQ, compressor, limiter and the light
+are not mapped yet and show as switched off. A USB capture of MAONO Link with a PD300X would help, see the
+[FAQ](https://firsttris.github.io/pd200x-control/faq/#does-it-work-with-the-pd300x) and
+[issue #28](https://github.com/firsttris/pd200x-control/issues/28).
 </details>
 
 <details>

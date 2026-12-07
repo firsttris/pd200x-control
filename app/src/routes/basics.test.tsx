@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { asPd300x } from "@/test/pd300x";
 import { lastChange, renderApp } from "@/test/render";
 
 describe("Grundlagen", () => {
@@ -93,5 +94,27 @@ describe("protection from apps", () => {
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("systemctl --user restart pipewire-pulse")).toBeInTheDocument();
     expect(within(dialog).queryByText(/Beim Umschalten setzt der Ton kurz aus/)).not.toBeInTheDocument();
+  });
+});
+
+describe("PD300X", () => {
+  it("keeps gain, mute and headphone volume, and turns off what is not known", async () => {
+    const { backend, user } = await renderApp("/", asPd300x);
+    expect(await screen.findByText("PD300X")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Mithören" })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: "Rauschunterdrückung" })).toBeDisabled();
+    expect(screen.getAllByText(/Beim PD300X noch nicht unterstützt/)).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Pegel einmessen" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Stummschalten" }));
+    expect(lastChange(backend)).toEqual({ kind: "mute", value: true });
+  });
+});
+
+describe("source failed", () => {
+  it("says that another program holds the microphone", async () => {
+    await renderApp("/", (b) => {
+      b.state.snapshot.sourceFailed = true;
+    });
+    expect(await screen.findByText("Ein anderes Programm benutzt das Mikrofon")).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 //! A simulated microphone behind the [`Transport`] trait: it keeps registers,
 //! answers queries and sends level reports like the real device. Used by the
-//! tests and by `PD200X_SIMULATOR=1` (CLI and app without hardware).
+//! tests and by `PD200X_SIMULATOR=1` (CLI and app without hardware; `=pd300x` simulates a PD300X).
 
 use std::collections::{HashMap, VecDeque};
 use std::io;
@@ -8,7 +8,9 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use crate::model::MicModel;
 use crate::protocol::{self, reg, Packet};
+use crate::registers::pd300x;
 use crate::transport::Transport;
 
 /// The device reports its level about every 55 ms.
@@ -23,6 +25,8 @@ struct State {
     answering: bool,
     /// `false`: packets without the leading report id, each answer twice, like the PD300X.
     report_id: bool,
+    /// `true`: the level is never sent, only answered at [`pd300x::LEVEL`] as an amplitude (PD300X).
+    polled_level: bool,
     sent: Vec<Packet>,
 }
 
@@ -49,6 +53,7 @@ impl Simulator {
                 plugged: true,
                 answering: true,
                 report_id: true,
+                polled_level: false,
                 sent: Vec::new(),
             })),
         }
@@ -68,6 +73,36 @@ impl Simulator {
         }
         sim.speak(-24.0);
         sim
+    }
+
+    /// A PD300X (#28): answers without the report id, each twice, and its level only when asked.
+    pub fn pd300x() -> Simulator {
+        let sim = Simulator::new();
+        {
+            let mut s = sim.state.lock().unwrap();
+            s.report_id = false;
+            s.polled_level = true;
+        }
+        sim
+    }
+
+    /// A PD300X with the values its read-only sweep in #28 showed.
+    pub fn pd300x_with_defaults() -> Simulator {
+        let sim = Simulator::pd300x();
+        for (r, v) in [(0x2022, 2), (pd300x::GAIN, 45), (pd300x::HEADPHONE_VOLUME, 66), (0x202F, 48_000)] {
+            sim.set(r, v);
+        }
+        sim.speak(-24.0);
+        sim
+    }
+
+    /// `PD200X_SIMULATOR`: `1` for a PD200X, `pd300x` for a PD300X; `None` for the real microphone.
+    pub fn from_env() -> Option<(Simulator, MicModel)> {
+        match std::env::var("PD200X_SIMULATOR").ok()?.as_str() {
+            "1" => Some((Simulator::with_defaults(), MicModel::Pd200x)),
+            "pd300x" => Some((Simulator::pd300x_with_defaults(), MicModel::Pd300x)),
+            _ => None,
+        }
     }
 
     pub fn set(&self, register: u16, value: u16) {
@@ -108,6 +143,10 @@ fn report(register: u16, value: u16, report_id: bool) -> Vec<u8> {
     if report_id { &p[..64] } else { &p[1..] }.to_vec()
 }
 
+fn amplitude(db: f32) -> u16 {
+    (32768.0 * 10f32.powf(db / 20.0)).round().min(32767.0) as u16
+}
+
 fn u16_at(p: &[u8], at: usize) -> u16 {
     u16::from_le_bytes([p[at], p[at + 1]])
 }
@@ -123,7 +162,11 @@ impl Transport for Simulator {
             (0x09, 0x04) => {
                 let register = u16_at(packet, 6);
                 if s.answering {
-                    let value = s.registers.get(&register).copied().unwrap_or(0);
+                    let value = if s.polled_level && register == pd300x::LEVEL {
+                        amplitude(s.level_db)
+                    } else {
+                        s.registers.get(&register).copied().unwrap_or(0)
+                    };
                     let answer = report(register, value, s.report_id);
                     if !s.report_id {
                         s.outbox.push_back(answer.clone());
@@ -159,7 +202,7 @@ impl Transport for Simulator {
                     return Ok(Some(p));
                 }
                 let now = Instant::now();
-                if now >= s.next_level {
+                if !s.polled_level && now >= s.next_level {
                     s.next_level = now + LEVEL_EVERY;
                     return Ok(Some(report(reg::LEVEL, protocol::encode_db(s.level_db), s.report_id)));
                 }

@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { asPd300x } from "@/test/pd300x";
 import { lastChange, renderApp } from "@/test/render";
 
 describe("Klang", () => {
@@ -72,5 +73,14 @@ describe("Klang", () => {
     const { backend, user } = await renderApp("/sound");
     await user.click(await screen.findByRole("switch", { name: "Kompressor" }));
     expect(lastChange(backend)).toEqual({ kind: "compressor", value: { enabled: true, thresholdDb: -20 } });
+  });
+});
+
+describe("Klang on a PD300X", () => {
+  it("leaves EQ and dynamics alone and says why", async () => {
+    await renderApp("/sound", asPd300x);
+    expect(await screen.findByRole("note")).toHaveTextContent("Der PD300X speichert diese Einstellungen");
+    expect(screen.getByRole("button", { name: "Natürlich" })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: "Kompressor" })).toBeDisabled();
   });
 });

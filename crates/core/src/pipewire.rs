@@ -57,18 +57,31 @@ fn is_microphone(name: &str) -> bool {
         && ["pd100x", "pd200x", "pd300x"].iter().any(|model| name.contains(model))
 }
 
+/// The microphone's capture node in `pw-dump` output.
+fn find_source_node(pw_dump: &str) -> Option<serde_json::Value> {
+    let objects: Vec<serde_json::Value> = serde_json::from_str(pw_dump).ok()?;
+    objects.into_iter().find(|o| {
+        let props = o.pointer("/info/props");
+        let class = props.and_then(|p| p.get("media.class")).and_then(|c| c.as_str());
+        let name = props.and_then(|p| p.get("node.name")).and_then(|n| n.as_str()).map(str::to_ascii_lowercase);
+        class == Some("Audio/Source") && name.is_some_and(|n| is_microphone(&n))
+    })
+}
+
 /// The id of the microphone's capture node in `pw-dump` output.
 pub fn find_source(pw_dump: &str) -> Option<u32> {
-    let objects: Vec<serde_json::Value> = serde_json::from_str(pw_dump).ok()?;
-    objects.iter().find_map(|o| {
-        let props = o.pointer("/info/props")?;
-        let class = props.get("media.class")?.as_str()?;
-        let name = props.get("node.name")?.as_str()?.to_ascii_lowercase();
-        if class != "Audio/Source" || !is_microphone(&name) {
-            return None;
-        }
-        u32::try_from(o.get("id")?.as_u64()?).ok()
-    })
+    u32::try_from(find_source_node(pw_dump)?.get("id")?.as_u64()?).ok()
+}
+
+/// The capture node is in the `error` state, as when another program opened the ALSA device
+/// directly ("Device or resource busy", #40): recordings and the system level stay empty then.
+pub fn source_failed(pw_dump: &str) -> bool {
+    find_source_node(pw_dump).is_some_and(|o| o.pointer("/info/state").and_then(|s| s.as_str()) == Some("error"))
+}
+
+/// Whether the microphone's capture node failed; `false` without `pw-dump` or without the node.
+pub fn is_source_failed(runner: &dyn Runner) -> bool {
+    run(runner, "pw-dump", &[]).is_ok_and(|dump| source_failed(&dump))
 }
 
 /// The id from `wpctl status -n`, for systems without `pw-dump`:
@@ -245,6 +258,18 @@ mod tests {
         assert_eq!(find_source(dump), Some(61));
         // Another maker's microphone with a similar serial is not it
         assert_eq!(find_source(&dump.replace("Maono", "Other")), None);
+    }
+
+    #[test]
+    fn notices_a_failed_source() {
+        assert!(!source_failed(DUMP));
+        assert!(!is_source_failed(&fake("Volume: 1.00")));
+        // As pw-dump showed it while another program held the ALSA device (#40)
+        let busy = r#"[{"id": 61, "info": {"state": "error", "error": "Device or resource busy", "props": {"media.class": "Audio/Source", "node.name": "alsa_input.usb-352f_PD200X_Podcast_Microphone-00.mono-fallback"}}}]"#;
+        assert!(source_failed(busy));
+        assert_eq!(find_source(busy), Some(61));
+        assert!(!source_failed(&busy.replace("PD200X", "Other")));
+        assert!(!source_failed("not json"));
     }
 
     #[test]

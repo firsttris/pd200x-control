@@ -53,6 +53,13 @@ export type CmdError = {
 	message: string,
 };
 
+/**  The plugged-in model and what the app knows how to change on it. */
+export type DeviceInfo = {
+	/**  `PD200X`, `PD300X` or `PD100X`. */
+	model: string,
+	features: Features,
+};
+
 /**  Compressor or limiter. */
 export type Dynamics = {
 	enabled: boolean,
@@ -72,6 +79,19 @@ export type EqBand = {
 	gainDb: number | null,
 	/**  0.1 – 10. */
 	q: number | null,
+};
+
+/**  What the app shows for the plugged-in model; a control whose flag is `false` is not known on it. */
+export type Features = {
+	mute: boolean,
+	gain: boolean,
+	monitor: boolean,
+	headphone: boolean,
+	noiseCancellation: boolean,
+	eq: boolean,
+	/**  Compressor and limiter. */
+	dynamics: boolean,
+	lighting: boolean,
 };
 
 /**  Shape of an EQ band. The numbers are the firmware's. */
@@ -209,10 +229,17 @@ export type Snapshot = Snapshot_Serialize | Snapshot_Deserialize;
 export type Snapshot_Deserialize = {
 	/**  `None` while no microphone is open. */
 	live?: LiveState | null,
+	/**  `None` while no microphone is open. */
+	device?: DeviceInfo | null,
 	/**  Why there is no microphone (an error kind), `None` when connected. */
 	problem?: string | null,
 	/**  The software boost in dB; `None` when PipeWire has no source for it. */
 	boostDb?: number | null,
+	/**
+	 *  PipeWire's capture node failed, mostly because another program holds the microphone:
+	 *  recordings and what apps hear stay silent.
+	 */
+	sourceFailed: boolean,
 	/**  Apps (Teams, Slack, browsers) may not change the microphone volume. */
 	protected: boolean,
 	/**
@@ -231,10 +258,17 @@ export type Snapshot_Deserialize = {
 export type Snapshot_Serialize = {
 	/**  `None` while no microphone is open. */
 	live: LiveState | null,
+	/**  `None` while no microphone is open. */
+	device: DeviceInfo | null,
 	/**  Why there is no microphone (an error kind), `None` when connected. */
 	problem: string | null,
 	/**  The software boost in dB; `None` when PipeWire has no source for it. */
 	boostDb: number | null,
+	/**
+	 *  PipeWire's capture node failed, mostly because another program holds the microphone:
+	 *  recordings and what apps hear stay silent.
+	 */
+	sourceFailed: boolean,
 	/**  Apps (Teams, Slack, browsers) may not change the microphone volume. */
 	protected: boolean,
 	/**

@@ -81,8 +81,9 @@ that fails without it.
 ## pd200x-control specifics
 
 - Hardware: Maono PD200X / PD200XS, USB `352f:0104`, one hidraw node; experimentally the PD300X
-  (`352f:0008`) and PD100X (`352f:0108`, `352f:010c`), found by `protocol::PRODUCT_IDS`. The microphone sends its level
-  (`0x2034`) on its own; queries for every register are answered, but the linkage register
+  (`352f:0008`) and PD100X (`352f:0108`, `352f:010c`), found by `protocol::PRODUCT_IDS`. Which register holds which
+  setting is a table per model (`registers.rs`); the PD300X has its own, partly mapped. The PD200X sends its level
+  (`0x2034`) on its own, the PD300X's (`0x2029`) is polled; queries for every register are answered, but the linkage register
   (`0x2039`) reads back values that do not match what was written, so the app keeps it in the
   settings. The monitor change writes `0x2031` and `0x2070` with pauses, as MAONO Link does.
 - "Microphone volume (system)" is the PipeWire source volume (cubic: 175 % = +14.6 dB), the same

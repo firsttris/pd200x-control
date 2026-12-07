@@ -3,11 +3,12 @@ import { Check, Menu, Mic } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { modelOf } from "@/lib/features";
 import { LANGS, setLang, storedLang } from "@/lib/i18n";
 import { useRestoreOnConnect, useSnapshot } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
-import { ConnectionBanner } from "./connection-banner";
+import { ConnectionBanner, SourceFailedBanner } from "./connection-banner";
 
 const TABS = [
   { to: "/", label: () => m.nav_basics() },
@@ -87,7 +88,7 @@ function DeviceChip() {
   return (
     <div className="flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-[13px] text-muted-foreground">
       <span className={cn("size-2 rounded-full", connected ? "bg-success" : "bg-danger")} aria-hidden />
-      <span className="font-medium text-foreground">PD200X</span>
+      <span className="font-medium text-foreground">{modelOf(data)}</span>
       <span className="max-sm:hidden">{connected ? m.device_connected() : m.device_disconnected()}</span>
     </div>
   );
@@ -127,6 +128,11 @@ export function AppShell() {
       {data?.problem && (
         <div className="px-5 pt-4 sm:px-7">
           <ConnectionBanner problem={data.problem} />
+        </div>
+      )}
+      {!data?.problem && data?.sourceFailed && (
+        <div className="px-5 pt-4 sm:px-7">
+          <SourceFailedBanner />
         </div>
       )}
       <div className="min-h-0 flex-1">

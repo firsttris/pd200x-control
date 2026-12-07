@@ -8,13 +8,15 @@ import { Card, CardTitle, Value } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+import { UnsupportedNote } from "@/components/unsupported-note";
 import { MAX_BOOST_DB } from "@/lib/bindings";
+import { featuresOf, modelOf } from "@/lib/features";
 import { dbToPercent, formatDb, formatNumber, percentToDb } from "@/lib/format";
 import { useApply, useDraft, useLevel, useSetBoost, useSetProtected, useSnapshot } from "@/lib/queries";
 import { cn, num } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
-function LevelPanel({ muted, connected, onMute }: { muted: boolean; connected: boolean; onMute: () => void }) {
+function LevelPanel({ muted, canMute, onMute }: { muted: boolean; canMute: boolean; onMute: () => void }) {
   const level = useLevel();
   const peak = num(level.peakDb, -60);
   const inTarget = peak >= -12 && peak <= -6;
@@ -55,7 +57,7 @@ function LevelPanel({ muted, connected, onMute }: { muted: boolean; connected: b
         size="lg"
         variant={muted ? "destructive" : "outline"}
         aria-pressed={muted}
-        disabled={!connected}
+        disabled={!canMute}
         onClick={onMute}
         className={cn("w-full whitespace-normal", muted && "border border-danger/50")}
       >
@@ -223,20 +225,22 @@ export function BasicsPage() {
   const live = data?.live;
   const connected = !!live;
   const gain = live?.gain ?? 0;
+  const f = featuresOf(data);
+  const model = modelOf(data);
   return (
     // The page scrolls as a whole, so the level column ends where the cards end.
     <div className="h-full overflow-auto">
       <div className="flex flex-col lg:flex-row">
         <LevelPanel
           muted={!!live?.mute}
-          connected={connected}
+          canMute={connected && f.mute}
           onMute={() => apply.mutate({ kind: "mute", value: !live?.mute })}
         />
         <main className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:px-6">
           <Card>
             <div className="flex items-center gap-3">
               <CardTitle>{m.basics_volume()}</CardTitle>
-              <CalibrateDialog disabled={!connected} />
+              <CalibrateDialog disabled={!connected || !f.gain} />
             </div>
             <div className="flex flex-col gap-1.5">
               <SliderRow
@@ -245,15 +249,16 @@ export function BasicsPage() {
                 hint={m.basics_gain_hint()}
                 value={gain}
                 max={100}
-                disabled={!connected}
+                disabled={!connected || !f.gain}
                 onSend={(v) => apply.mutate({ kind: "gain", value: v })}
               />
+              {connected && !f.gain && <UnsupportedNote model={model} />}
               <div className="grid grid-cols-3 text-center text-[11px] text-muted-foreground">
                 <span>0–10 cm</span>
                 <span>11–30 cm</span>
                 <span>31–50 cm</span>
               </div>
-              {connected && gain >= 100 && (
+              {connected && f.gain && gain >= 100 && (
                 <p className="flex items-center gap-1.5 text-xs text-warning">
                   <CircleAlert className="size-3.5" aria-hidden />
                   {m.basics_gain_max()}
@@ -275,7 +280,7 @@ export function BasicsPage() {
                 <Switch
                   id="monitor"
                   checked={!!live?.monitor}
-                  disabled={!connected}
+                  disabled={!connected || !f.monitor}
                   onCheckedChange={(on) => apply.mutate({ kind: "monitor", value: on })}
                 />
                 <label htmlFor="monitor" className="font-medium">
@@ -283,12 +288,13 @@ export function BasicsPage() {
                 </label>
                 <span className="text-xs text-muted-foreground">{m.basics_monitor_hint()}</span>
               </div>
+              {connected && !f.monitor && <UnsupportedNote model={model} />}
               <SliderRow
                 id="headphone"
                 label={m.basics_headphone_volume()}
                 value={live?.headphone ?? 0}
                 max={100}
-                disabled={!connected}
+                disabled={!connected || !f.headphone}
                 onSend={(v) => apply.mutate({ kind: "headphone", value: v })}
               />
             </Card>
@@ -299,7 +305,7 @@ export function BasicsPage() {
                 <Switch
                   id="nc"
                   checked={!!live?.noiseCancellation}
-                  disabled={!connected}
+                  disabled={!connected || !f.noiseCancellation}
                   onCheckedChange={(on) => apply.mutate({ kind: "noiseCancellation", value: on })}
                 />
                 <label htmlFor="nc" className="font-medium">
@@ -312,9 +318,10 @@ export function BasicsPage() {
                 value={live?.ncStrength ?? 0}
                 max={40}
                 suffix=" / 40"
-                disabled={!connected || !live?.noiseCancellation}
+                disabled={!connected || !f.noiseCancellation || !live?.noiseCancellation}
                 onSend={(v) => apply.mutate({ kind: "ncStrength", value: v })}
               />
+              {connected && !f.noiseCancellation && <UnsupportedNote model={model} />}
             </Card>
           </div>
 

@@ -1,6 +1,7 @@
 //! An open microphone: a reader thread takes every packet from the device,
 //! feeds level reports into the [`LevelMeter`] and hands answers to waiting
-//! queries; writes go straight to the transport.
+//! queries; writes go straight to the transport. For a model that does not
+//! send its level on its own (PD300X), a second thread asks for it.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -12,11 +13,14 @@ use crate::changes::{self, Change, Step};
 use crate::level::{Level, LevelMeter};
 use crate::model::{Dynamics, EqBand, FilterType, Lighting, LiveState, MicModel, RgbColor, Tone, EQ_BANDS};
 use crate::protocol::{self, reg};
+use crate::registers::{self, LevelReport, Setting};
 use crate::transport::Transport;
 use crate::{Error, Result};
 
 const QUERY_TIMEOUT: Duration = Duration::from_millis(1000);
 const POLL: Duration = Duration::from_millis(100);
+/// How often the level is asked for where it is not sent (10 Hz, as tried on the PD300X in #28).
+const LEVEL_POLL: Duration = Duration::from_millis(100);
 
 #[derive(Default)]
 struct Answers {
@@ -28,6 +32,7 @@ struct Shared {
     answers: Mutex<Answers>,
     answered: Condvar,
     meter: Mutex<LevelMeter>,
+    level: LevelReport,
     alive: AtomicBool,
     stop: AtomicBool,
     /// Keeps the packets of one change together (the monitor needs two writes).
@@ -37,7 +42,7 @@ struct Shared {
 pub struct Device {
     shared: Arc<Shared>,
     model: MicModel,
-    reader: Option<JoinHandle<()>>,
+    threads: Vec<JoinHandle<()>>,
 }
 
 impl Device {
@@ -52,15 +57,21 @@ impl Device {
             answers: Mutex::new(Answers::default()),
             answered: Condvar::new(),
             meter: Mutex::new(LevelMeter::default()),
+            level: registers::level_report(model),
             alive: AtomicBool::new(true),
             stop: AtomicBool::new(false),
             write: Mutex::new(()),
         });
-        let reader = {
-            let shared = shared.clone();
-            thread::Builder::new().name("pd200x-reader".into()).spawn(move || read_loop(&shared)).ok()
-        };
-        Device { shared, model, reader }
+        let mut threads = Vec::new();
+        let reader = shared.clone();
+        threads.extend(thread::Builder::new().name("pd200x-reader".into()).spawn(move || read_loop(&reader)).ok());
+        if let LevelReport::Polled { register } = shared.level {
+            let poller = shared.clone();
+            threads.extend(
+                thread::Builder::new().name("pd200x-level".into()).spawn(move || poll_level(&poller, register)).ok(),
+            );
+        }
+        Device { shared, model, threads }
     }
 
     /// Opens the microphone on this system.
@@ -122,21 +133,43 @@ impl Device {
         changes.iter().try_for_each(|c| self.apply(c))
     }
 
-    /// Everything the device can be asked for.
+    /// The value of `setting`'s register, `None` where the model's map does not know it.
+    fn read(&self, setting: Setting) -> Result<Option<u16>> {
+        registers::register(self.model, setting).map(|r| self.query(r)).transpose()
+    }
+
+    fn ensure_supported(&self, setting: Setting) -> Result<()> {
+        if registers::supports(self.model, setting) {
+            Ok(())
+        } else {
+            Err(Error::Unsupported(format!("{setting:?} on the {}", self.model.name())))
+        }
+    }
+
+    /// Everything the device can be asked for. What the model's map does not know reads as off / 0;
+    /// [`registers::Features`] tells which values are real.
     pub fn read_live(&self) -> Result<LiveState> {
+        let nc = self.read(Setting::NoiseCancellation)?;
+        let nc_strength = match nc {
+            Some(_) => protocol::decode_nc_strength(self.query(reg::NC_STRENGTH)?),
+            None => 0,
+        };
         Ok(LiveState {
-            mute: self.query(reg::MUTE)? != 0,
-            gain: self.query(reg::GAIN)?.min(100) as u8,
-            monitor: self.query(reg::MONITOR)? == 0,
-            headphone: self.query(reg::HEADPHONE_VOLUME)?.min(100) as u8,
-            noise_cancellation: self.query(reg::NC_ENABLE)? != 0,
-            nc_strength: protocol::decode_nc_strength(self.query(reg::NC_STRENGTH)?),
+            mute: self.read(Setting::Mute)?.is_some_and(|v| v != 0),
+            gain: self.read(Setting::Gain)?.unwrap_or(0).min(100) as u8,
+            monitor: self.read(Setting::Monitor)? == Some(0),
+            headphone: self.read(Setting::Headphone)?.unwrap_or(0).min(100) as u8,
+            noise_cancellation: nc.is_some_and(|v| v != 0),
+            nc_strength,
         })
     }
 
     /// EQ, compressor and limiter as the device has them. Which preset they
     /// came from is not stored on the device (`source` stays `None`).
     pub fn read_tone(&self) -> Result<Tone> {
+        for s in [Setting::Eq, Setting::Compressor, Setting::Limiter] {
+            self.ensure_supported(s)?;
+        }
         let eq = (0..EQ_BANDS)
             .map(|i| {
                 let base = reg::EQ_BASE + (i as u16) * 5;
@@ -167,6 +200,7 @@ impl Device {
     /// with values that do not match what was written (16 after writing 0),
     /// so `linkage` is passed in from the settings.
     pub fn read_lighting(&self, linkage: bool) -> Result<Lighting> {
+        self.ensure_supported(Setting::Lighting)?;
         Ok(Lighting {
             enabled: self.query(reg::RGB_ENABLE)? != 0,
             brightness: self.query(reg::RGB_BRIGHTNESS)?.min(100) as u8,
@@ -196,8 +230,8 @@ impl Device {
 impl Drop for Device {
     fn drop(&mut self) {
         self.shared.stop.store(true, Ordering::SeqCst);
-        if let Some(r) = self.reader.take() {
-            let _ = r.join();
+        for t in self.threads.drain(..) {
+            let _ = t.join();
         }
     }
 }
@@ -207,8 +241,17 @@ fn read_loop(shared: &Shared) {
         match shared.transport.recv(POLL) {
             Ok(Some(raw)) => {
                 let Some(report) = protocol::parse(&raw) else { continue };
-                if report.register == reg::LEVEL {
-                    shared.meter.lock().unwrap().push(protocol::decode_db(report.value), Instant::now());
+                let level = match shared.level {
+                    LevelReport::Pushed { register } if register == report.register => {
+                        Some(protocol::decode_db(report.value))
+                    }
+                    LevelReport::Polled { register } if register == report.register => {
+                        Some(protocol::decode_amplitude(report.value))
+                    }
+                    _ => None,
+                };
+                if let Some(db) = level {
+                    shared.meter.lock().unwrap().push(db, Instant::now());
                 } else {
                     shared.answers.lock().unwrap().values.insert(report.register, report.value);
                     shared.answered.notify_all();
@@ -221,6 +264,17 @@ fn read_loop(shared: &Shared) {
                 return;
             }
         }
+    }
+}
+
+/// Asks for the level until the device is dropped or unplugged; the reader takes the answers.
+fn poll_level(shared: &Shared, register: u16) {
+    let query = protocol::query(register);
+    while !shared.stop.load(Ordering::SeqCst) && shared.alive.load(Ordering::SeqCst) {
+        if shared.transport.send(&query).is_err() {
+            return;
+        }
+        thread::sleep(LEVEL_POLL);
     }
 }
 
@@ -287,13 +341,48 @@ mod tests {
     fn reads_a_microphone_without_report_id() {
         let sim = Simulator::new();
         sim.without_report_id();
-        let dev = Device::with_model(Box::new(sim.clone()), MicModel::Pd300x);
+        let dev = Device::new(Box::new(sim.clone()));
         sim.set(reg::GAIN, 64);
         sim.set(reg::HEADPHONE_VOLUME, 30);
         let s = dev.read_live().unwrap();
         assert_eq!((s.gain, s.headphone), (64, 30));
         sim.set(reg::GAIN, 65);
         assert_eq!(dev.query(reg::GAIN).unwrap(), 65);
+    }
+
+    fn pd300x() -> (Device, Simulator) {
+        let sim = Simulator::pd300x();
+        (Device::with_model(Box::new(sim.clone()), MicModel::Pd300x), sim)
+    }
+
+    /// Values from the register sweeps in #28: mute and gain at 0x2025/0x2026, the headphone volume
+    /// at 0x202C, while 0x2022 (2) and 0x2023 (0) mean something else there.
+    #[test]
+    fn the_pd300x_is_read_and_written_at_its_registers() {
+        let (dev, sim) = pd300x();
+        for (r, v) in [(0x2022, 2), (0x2023, 0), (0x2025, 0), (0x2026, 45), (0x202C, 66)] {
+            sim.set(r, v);
+        }
+        let s = dev.read_live().unwrap();
+        assert_eq!((s.mute, s.gain, s.headphone, s.monitor, s.noise_cancellation), (false, 45, 66, false, false));
+        dev.apply(&Change::Gain(60)).unwrap();
+        dev.apply(&Change::Mute(true)).unwrap();
+        dev.apply(&Change::Headphone(20)).unwrap();
+        assert_eq!((sim.get(0x2026), sim.get(0x2025), sim.get(0x202C)), (60, 1, 20));
+        assert_eq!((sim.get(0x2022), sim.get(0x2023)), (2, 0));
+        assert!(matches!(dev.apply(&Change::Monitor(true)), Err(Error::Unsupported(_))));
+        assert!(matches!(dev.read_tone(), Err(Error::Unsupported(_))));
+        assert!(matches!(dev.read_lighting(false), Err(Error::Unsupported(_))));
+    }
+
+    #[test]
+    fn the_pd300x_level_is_polled() {
+        let (dev, sim) = pd300x();
+        sim.speak(-12.0);
+        thread::sleep(Duration::from_millis(400));
+        let l = dev.level();
+        assert!((l.peak_db - -12.0).abs() < 0.1, "{l:?}");
+        assert!(sim.sent().iter().filter(|p| p[5] == 0x04 && u16::from_le_bytes([p[6], p[7]]) == 0x2029).count() >= 2);
     }
 
     #[test]

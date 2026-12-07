@@ -115,3 +115,37 @@ fn protect_in_the_flatpak_writes_the_hosts_drop_in_and_names_the_restart() {
     assert!(host.path().join("pipewire/pipewire-pulse.conf.d/90-pd200x-control.conf").exists());
     assert!(!sandbox.path().join("pipewire").exists());
 }
+
+fn pd300x(config: &Path) -> Command {
+    let mut cmd = pd200x(config);
+    cmd.env("PD200X_SIMULATOR", "pd300x");
+    cmd
+}
+
+#[test]
+fn status_of_a_pd300x_shows_its_registers() {
+    let tmp = tempfile::tempdir().unwrap();
+    pd300x(tmp.path())
+        .arg("status")
+        .assert()
+        .success()
+        .stdout(contains("PD300X  connected"))
+        .stdout(contains("Gain          45 / 100"))
+        .stdout(contains("Headphone     66 / 100"))
+        .stdout(contains("Monitor       unknown on this model"))
+        .stdout(contains("Tone          unknown on this model"));
+    let out = pd300x(tmp.path()).args(["status", "--json"]).assert().success().get_output().stdout.clone();
+    let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(v["model"], "PD300X");
+    assert_eq!(v["features"]["gain"], true);
+    assert_eq!(v["features"]["eq"], false);
+}
+
+#[test]
+fn a_pd300x_refuses_what_is_not_mapped_without_saving_it() {
+    let tmp = tempfile::tempdir().unwrap();
+    pd300x(tmp.path()).args(["gain", "60"]).assert().success();
+    pd300x(tmp.path()).args(["monitor", "on"]).assert().failure().stderr(contains("Not supported yet"));
+    pd300x(tmp.path()).args(["eq", "natural"]).assert().failure().stderr(contains("not supported yet on the PD300X"));
+    assert!(!tmp.path().join("pd200x-control/settings.json").exists());
+}

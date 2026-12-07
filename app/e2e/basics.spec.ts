@@ -1,4 +1,4 @@
-import { expect, mockState, test } from "./fixtures";
+import { expect, mock, mockState, test } from "./fixtures";
 
 test("the level meter moves and mute stops it", async ({ app }) => {
   const meter = app.getByRole("meter");
@@ -31,4 +31,17 @@ test("dragging the gain slider sends the new value", async ({ app }) => {
   await app.mouse.move(box.x - width * 0.3, y, { steps: 8 });
   await app.mouse.up();
   await expect.poll(() => mockState<number>(app, "snapshot.live.gain")).toBeLessThan(60);
+});
+
+test("a PD300X shows its name and only the controls it is known to have", async ({ app }) => {
+  await mock(
+    app,
+    `state.snapshot.device = { model: "PD300X", features: { mute: true, gain: true, monitor: false, headphone: true,
+      noiseCancellation: false, eq: false, dynamics: false, lighting: false } }`,
+  );
+  await expect(app.getByText("PD300X", { exact: true })).toBeVisible();
+  await expect(app.getByRole("switch", { name: "Mithören" })).toBeDisabled();
+  await expect(app.getByRole("slider", { name: "Mikrofon-Gain" })).not.toHaveAttribute("data-disabled");
+  await app.getByRole("link", { name: "Klang" }).click();
+  await expect(app.getByRole("button", { name: "Natürlich" })).toBeDisabled();
 });

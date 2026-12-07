@@ -142,5 +142,9 @@
   "protect_confirm_restart": "Sound stops for a moment when switching. Restart running browsers and call apps (Teams, Slack, Discord …) once afterwards, or they will not find the microphone.",
   "protect_confirm_restart_flatpak": "The Flatpak cannot restart pipewire-pulse itself. Run this command in a terminal afterwards (or log in again); sound stops for a moment. Then restart running browsers and call apps (Teams, Slack, Discord …) once, or they will not find the microphone.",
   "protect_switch_on": "Switch on",
-  "protect_switch_off": "Switch off"
+  "protect_switch_off": "Switch off",
+  "unsupported_note": "Not supported on the {model} yet: its register is not known.",
+  "unsupported_page": "The {model} keeps these settings in other registers that are not known yet, so they are off. A USB capture of MAONO Link would help; see the documentation.",
+  "source_failed_title": "Another program is using the microphone",
+  "source_failed_text": "PipeWire cannot open the microphone's audio right now, mostly because another program opened it directly. Test recordings and calls stay silent until that program lets go of it."
 }

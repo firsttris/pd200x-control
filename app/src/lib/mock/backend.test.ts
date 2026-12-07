@@ -1,9 +1,23 @@
 import { describe, expect, it, vi } from "vitest";
+import { PD300X_FEATURES } from "../features";
 import { createMockBackend, propose, uniqueId } from "./backend";
 
 const backend = () => createMockBackend();
 
 describe("mock backend", () => {
+  it("refuses what the plugged-in model does not know, like hub.rs", async () => {
+    const b = backend();
+    b.state.latency = 0;
+    b.state.snapshot.device = { model: "PD300X", features: { ...PD300X_FEATURES } };
+    await b.invoke("apply_change", { change: { kind: "gain", value: 50 } });
+    await expect(b.invoke("apply_change", { change: { kind: "monitor", value: true } })).rejects.toMatchObject({
+      kind: "unsupported",
+    });
+    await expect(b.invoke("apply_eq", { id: "natural" })).rejects.toMatchObject({ kind: "unsupported" });
+    b.state.problem = "notFound";
+    expect(((await b.invoke("snapshot", {})) as { device: unknown }).device).toBeNull();
+  });
+
   it("applies changes and reports them in the snapshot", async () => {
     const b = backend();
     b.state.latency = 0;

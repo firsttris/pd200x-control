@@ -164,6 +164,14 @@ impl MicModel {
             _ => MicModel::Pd200x,
         }
     }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            MicModel::Pd200x => "PD200X",
+            MicModel::Pd300x => "PD300X",
+            MicModel::Pd100x => "PD100X",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]

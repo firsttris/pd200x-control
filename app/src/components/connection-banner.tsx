@@ -1,4 +1,4 @@
-import { PlugZap, ShieldAlert } from "lucide-react";
+import { MicOff, PlugZap, ShieldAlert } from "lucide-react";
 import { m } from "@/paraglide/messages";
 
 const UDEV = `curl -LO https://raw.githubusercontent.com/firsttris/pd200x-control/main/packaging/70-pd200x.rules
@@ -25,6 +25,19 @@ export function ConnectionBanner({ problem }: { problem: string }) {
       <div>
         <p className="font-semibold">{m.banner_notFound_title()}</p>
         <p className="text-muted-foreground">{m.banner_notFound_text()}</p>
+      </div>
+    </div>
+  );
+}
+
+/** PipeWire's capture node failed: another program holds the microphone (#40). */
+export function SourceFailedBanner() {
+  return (
+    <div role="alert" className="flex gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4">
+      <MicOff className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="font-semibold">{m.source_failed_title()}</p>
+        <p className="text-muted-foreground">{m.source_failed_text()}</p>
       </div>
     </div>
   );
