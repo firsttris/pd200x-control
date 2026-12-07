@@ -9,6 +9,9 @@ cancellation, EQ, compressor, limiter and the light), that control is switched o
 instead of showing a value that means something else; see the
 [FAQ](faq.md#does-it-work-with-the-pd300x).
 
+When another program holds the microphone, PipeWire cannot record from it and calls and test
+recordings stay silent; a note at the top says so until that program lets go of it.
+
 Changes go to the microphone at once, and it keeps them itself, also without the app and after
 unplugging.
 

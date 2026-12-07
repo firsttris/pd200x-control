@@ -235,6 +235,11 @@ export type Snapshot_Deserialize = {
 	problem?: string | null,
 	/**  The software boost in dB; `None` when PipeWire has no source for it. */
 	boostDb?: number | null,
+	/**
+	 *  PipeWire's capture node failed, mostly because another program holds the microphone:
+	 *  recordings and what apps hear stay silent.
+	 */
+	sourceFailed: boolean,
 	/**  Apps (Teams, Slack, browsers) may not change the microphone volume. */
 	protected: boolean,
 	/**
@@ -259,6 +264,11 @@ export type Snapshot_Serialize = {
 	problem: string | null,
 	/**  The software boost in dB; `None` when PipeWire has no source for it. */
 	boostDb: number | null,
+	/**
+	 *  PipeWire's capture node failed, mostly because another program holds the microphone:
+	 *  recordings and what apps hear stay silent.
+	 */
+	sourceFailed: boolean,
 	/**  Apps (Teams, Slack, browsers) may not change the microphone volume. */
 	protected: boolean,
 	/**

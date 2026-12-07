@@ -62,6 +62,9 @@ pub struct Snapshot {
     pub problem: Option<String>,
     /// The software boost in dB; `None` when PipeWire has no source for it.
     pub boost_db: Option<f32>,
+    /// PipeWire's capture node failed, mostly because another program holds the microphone:
+    /// recordings and what apps hear stay silent.
+    pub source_failed: bool,
     /// Apps (Teams, Slack, browsers) may not change the microphone volume.
     pub protected: bool,
     /// The app runs in the Flatpak sandbox: the user restarts pipewire-pulse
@@ -134,6 +137,7 @@ pub struct Hub {
     problem: Mutex<Option<String>>,
     settings: Mutex<Settings>,
     boost: Mutex<Option<f32>>,
+    source_failed: Mutex<bool>,
     /// Tone and lighting on the device: read on connect, kept up to date by `apply`.
     onboard: Mutex<Option<(Tone, Lighting)>>,
     config_dir: PathBuf,
@@ -161,6 +165,7 @@ impl Hub {
             problem: Mutex::new(None),
             settings: Mutex::new(settings),
             boost: Mutex::new(None),
+            source_failed: Mutex::new(false),
             onboard: Mutex::new(None),
             config_dir,
             host,
@@ -204,10 +209,12 @@ impl Hub {
         }
     }
 
-    /// Reads the boost from PipeWire again (it can change in KDE's settings too).
+    /// Reads the boost from PipeWire again (it can change in KDE's settings too), and whether the
+    /// capture node failed.
     pub fn refresh_boost(&self) {
         let boost = pipewire::get_boost(self.runner.as_ref()).ok();
         *self.boost.lock().unwrap() = boost;
+        *self.source_failed.lock().unwrap() = pipewire::is_source_failed(self.runner.as_ref());
     }
 
     /// The open microphone; the lock is released right away, so a long
@@ -248,6 +255,7 @@ impl Hub {
         Snapshot {
             live,
             device,
+            source_failed: *self.source_failed.lock().unwrap(),
             problem: self.problem.lock().unwrap().clone(),
             boost_db: *self.boost.lock().unwrap(),
             protected: self.host.config_home.as_deref().is_some_and(pipewire::is_protected),
@@ -845,6 +853,31 @@ mod tests {
         hub.apply(Change::Gain(60)).unwrap();
         assert_eq!(sim.get(0x2026), 60);
         assert_eq!(hub.apply(Change::Monitor(true)).unwrap_err().kind, "unsupported");
+    }
+
+    #[test]
+    fn a_failed_source_shows_in_the_snapshot() {
+        struct Busy;
+        impl Runner for Busy {
+            fn run(&self, program: &str, _: &[&str]) -> std::io::Result<pipewire::Output> {
+                let stdout = if program == "pw-dump" {
+                    r#"[{"id": 105, "info": {"state": "error", "error": "Device or resource busy", "props": {"media.class": "Audio/Source", "node.name": "alsa_input.usb-352f_PD200X"}}}]"#
+                } else {
+                    "Volume: 1.0"
+                };
+                Ok(pipewire::Output { success: true, stdout: stdout.into(), stderr: String::new() })
+            }
+        }
+        let tmp = tempfile::tempdir().unwrap();
+        let open: Opener = Box::new(|| Ok(Device::new(Box::new(Simulator::new()))));
+        let hub = Hub::new(tmp.path().to_path_buf(), native(), Box::new(Busy), Box::new(FakeSpawner), open);
+        assert!(!hub.snapshot().source_failed);
+        hub.refresh_boost();
+        assert!(hub.snapshot().source_failed);
+        let open: Opener = Box::new(|| Ok(Device::new(Box::new(Simulator::new()))));
+        let fine = Hub::new(tmp.path().to_path_buf(), native(), Box::new(FakePipeWire), Box::new(FakeSpawner), open);
+        fine.refresh_boost();
+        assert!(!fine.snapshot().source_failed);
     }
 
     #[test]

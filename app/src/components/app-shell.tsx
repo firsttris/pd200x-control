@@ -8,7 +8,7 @@ import { LANGS, setLang, storedLang } from "@/lib/i18n";
 import { useRestoreOnConnect, useSnapshot } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
-import { ConnectionBanner } from "./connection-banner";
+import { ConnectionBanner, SourceFailedBanner } from "./connection-banner";
 
 const TABS = [
   { to: "/", label: () => m.nav_basics() },
@@ -128,6 +128,11 @@ export function AppShell() {
       {data?.problem && (
         <div className="px-5 pt-4 sm:px-7">
           <ConnectionBanner problem={data.problem} />
+        </div>
+      )}
+      {!data?.problem && data?.sourceFailed && (
+        <div className="px-5 pt-4 sm:px-7">
+          <SourceFailedBanner />
         </div>
       )}
       <div className="min-h-0 flex-1">

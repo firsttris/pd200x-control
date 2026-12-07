@@ -109,3 +109,12 @@ describe("PD300X", () => {
     expect(lastChange(backend)).toEqual({ kind: "mute", value: true });
   });
 });
+
+describe("source failed", () => {
+  it("says that another program holds the microphone", async () => {
+    await renderApp("/", (b) => {
+      b.state.snapshot.sourceFailed = true;
+    });
+    expect(await screen.findByText("Ein anderes Programm benutzt das Mikrofon")).toBeInTheDocument();
+  });
+});

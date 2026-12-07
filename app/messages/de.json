@@ -144,5 +144,7 @@
   "protect_switch_on": "Einschalten",
   "protect_switch_off": "Ausschalten",
   "unsupported_note": "Beim {model} noch nicht unterstützt: das Register ist noch nicht bekannt.",
-  "unsupported_page": "Der {model} speichert diese Einstellungen in anderen Registern, die noch nicht bekannt sind, deshalb sind sie aus. Ein USB-Mitschnitt von MAONO Link würde helfen; siehe Dokumentation."
+  "unsupported_page": "Der {model} speichert diese Einstellungen in anderen Registern, die noch nicht bekannt sind, deshalb sind sie aus. Ein USB-Mitschnitt von MAONO Link würde helfen; siehe Dokumentation.",
+  "source_failed_title": "Ein anderes Programm benutzt das Mikrofon",
+  "source_failed_text": "PipeWire kann den Ton des Mikrofons gerade nicht öffnen, meist weil ein anderes Programm es direkt geöffnet hat. Testaufnahmen und Anrufe bleiben stumm, bis dieses Programm es freigibt."
 }

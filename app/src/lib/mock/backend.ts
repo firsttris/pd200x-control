@@ -104,6 +104,7 @@ export function initialState(): MockState {
       device: { model: "PD200X", features: { ...ALL_FEATURES } },
       problem: null,
       boostDb: 0,
+      sourceFailed: false,
       protected: false,
       sandboxed: false,
       // As a microphone reports it: flat EQ, cyan ring
