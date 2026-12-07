@@ -44,6 +44,12 @@ microphone answers queries with the same layout. The checksum is the negated sum
 microphone also sends its level on its own, register `0x2034`, about 18 times a second; that is the
 live meter.
 
+The PD100X acknowledges every command about 20 ms later (`C4 09 00 00 02 00 00 31 FF`), and MAONO
+Link sends the next packet only after that. The app does the same: only one packet is in flight at a
+time, a query waits for its answer and a command for its acknowledgement where the microphone sends
+one. Commands crossing the state queries made the PD100X drop off USB while the gain slider was
+dragged ([#25](https://github.com/firsttris/pd200x-control/issues/25)).
+
 The PD300X's HID report descriptor declares no report id, so its answers arrive without the leading
 `4B` (`C4 0B 00 00 04 <register> …`), each one twice; the app reads both forms. It keeps its settings
 in other registers (see below) and does not send its level on its own.

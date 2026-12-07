@@ -120,6 +120,20 @@ pub fn parse(raw: &[u8]) -> Option<Report> {
     Some(Report { register: field(6)?, value: field(8)? })
 }
 
+/// Whether a packet from the device acknowledges a command: `C4 09 00 00 02 00 00 <checksum>`, with
+/// or without the report id in front. The PD100X answers every command with it about 20 ms later, and
+/// MAONO Link sends the next packet only after it (USB capture in #25).
+pub fn is_ack(raw: &[u8]) -> bool {
+    let at = match raw {
+        [_, 0xC4, ..] => 1,
+        [0xC4, ..] => 0,
+        _ => return false,
+    };
+    let Some(p) = raw.get(at..at + 9) else { return false };
+    let sum: u32 = p[..7].iter().map(|&b| u32::from(b)).sum();
+    p[1] == 0x09 && p[4] == 0x02 && u16::from_le_bytes([p[7], p[8]]) == (!sum).wrapping_add(1) as u16
+}
+
 /// Thresholds, EQ gains and the level all use `2000 + dB × 10`.
 pub fn encode_db(db: f32) -> u16 {
     (2000.0 + db * 10.0).round().clamp(0.0, f32::from(u16::MAX)) as u16
@@ -213,6 +227,21 @@ mod tests {
         assert_eq!(parse(&bad), None);
         assert_eq!(parse(&raw[..10]), None);
         assert_eq!(parse(&raw[..11]), Some(Report { register: reg::MUTE, value: 2 }));
+    }
+
+    #[test]
+    fn recognises_the_acknowledgement() {
+        // As the PD100X sent it after every command in the capture of MAONO Link (#25).
+        let ack = [0x4B, 0xC4, 0x09, 0x00, 0x00, 0x02, 0x00, 0x00, 0x31, 0xFF, 0x00];
+        assert!(is_ack(&ack));
+        assert!(is_ack(&ack[1..]));
+        assert_eq!(parse(&ack), None);
+        let mut bad = ack;
+        bad[8] ^= 1;
+        assert!(!is_ack(&bad));
+        assert!(!is_ack(&ack[..9]));
+        assert!(!is_ack(&response_of(&query(reg::GAIN))));
+        assert!(!is_ack(&response_of(&command(reg::GAIN, 50))));
     }
 
     #[test]

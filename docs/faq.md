@@ -36,7 +36,9 @@ the same packets and registers. Its colours are numbered differently at the ends
 [issue #25](https://github.com/firsttris/pd200x-control/issues/25)) shows it writing mute, gain
 (0–100), light on/off, the colour and *Light follows mute* with the same packets and registers as
 on the PD200X, so the app changes gain and mute on the PD100X again (it held back from v0.1.9 on).
-Monitoring, EQ and the level are not confirmed yet. Tell us in issue #25 what works. The udev rule
+Unlike the PD200X, it acknowledges every command, and MAONO Link waits for that before it sends the
+next one; since v0.1.14 the app does too, because commands crossing its state queries made the
+PD100X drop off USB while dragging the gain slider. Monitoring, EQ and the level are not confirmed yet. Tell us in issue #25 what works. The udev rule
 covers both ids.
 
 ## Why is my microphone so quiet on Linux?
