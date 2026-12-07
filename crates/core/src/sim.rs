@@ -18,7 +18,8 @@ const LEVEL_EVERY: Duration = Duration::from_millis(55);
 
 struct State {
     registers: HashMap<u16, u16>,
-    outbox: VecDeque<Vec<u8>>,
+    /// Packets for the host, each with the moment it is due.
+    outbox: VecDeque<(Instant, Vec<u8>)>,
     level_db: f32,
     next_level: Instant,
     plugged: bool,
@@ -27,6 +28,14 @@ struct State {
     report_id: bool,
     /// `true`: the level is never sent, only answered at [`pd300x::LEVEL`] as an amplitude (PD300X).
     polled_level: bool,
+    /// `true`: every command is acknowledged, like the PD100X (#25).
+    acks: bool,
+    /// How long answers and acknowledgements take.
+    delay: Duration,
+    /// Until the answer or acknowledgement of the last packet is out.
+    busy_until: Instant,
+    /// Packets that arrived while an answer or acknowledgement was still due.
+    overlaps: usize,
     sent: Vec<Packet>,
 }
 
@@ -54,6 +63,10 @@ impl Simulator {
                 answering: true,
                 report_id: true,
                 polled_level: false,
+                acks: false,
+                delay: Duration::ZERO,
+                busy_until: Instant::now(),
+                overlaps: 0,
                 sent: Vec::new(),
             })),
         }
@@ -84,6 +97,28 @@ impl Simulator {
             s.polled_level = true;
         }
         sim
+    }
+
+    /// A PD100X (#25): acknowledges every command about 20 ms later, as in the capture of MAONO Link.
+    pub fn pd100x() -> Simulator {
+        let sim = Simulator::new();
+        {
+            let mut s = sim.state.lock().unwrap();
+            s.acks = true;
+            s.delay = Duration::from_millis(20);
+        }
+        sim
+    }
+
+    /// How long answers and acknowledgements take from now on.
+    pub fn set_delay(&self, delay: Duration) {
+        self.state.lock().unwrap().delay = delay;
+    }
+
+    /// How many packets the host sent while the answer or acknowledgement of the one before was
+    /// still due. MAONO Link never does that.
+    pub fn overlaps(&self) -> usize {
+        self.state.lock().unwrap().overlaps
     }
 
     /// A PD300X with the values its read-only sweep in #28 showed.
@@ -143,6 +178,20 @@ fn report(register: u16, value: u16, report_id: bool) -> Vec<u8> {
     if report_id { &p[..64] } else { &p[1..] }.to_vec()
 }
 
+/// `C4 09 00 00 02 00 00 31 FF`, the PD100X's answer to a command (#25).
+fn acknowledge(s: &mut State, due: Instant) {
+    if !s.acks {
+        return;
+    }
+    let mut ack = vec![0x4B, 0xC4, 0x09, 0x00, 0x00, 0x02, 0x00, 0x00, 0x31, 0xFF];
+    ack.resize(64, 0);
+    if !s.report_id {
+        ack.remove(0);
+    }
+    s.outbox.push_back((due, ack));
+    s.busy_until = due;
+}
+
 fn amplitude(db: f32) -> u16 {
     (32768.0 * 10f32.powf(db / 20.0)).round().min(32767.0) as u16
 }
@@ -158,6 +207,11 @@ impl Transport for Simulator {
             return Err(io::Error::new(io::ErrorKind::BrokenPipe, "unplugged"));
         }
         s.sent.push(*packet);
+        let now = Instant::now();
+        if now < s.busy_until {
+            s.overlaps += 1;
+        }
+        let due = now + s.delay;
         match (packet[2], packet[5]) {
             (0x09, 0x04) => {
                 let register = u16_at(packet, 6);
@@ -169,14 +223,16 @@ impl Transport for Simulator {
                     };
                     let answer = report(register, value, s.report_id);
                     if !s.report_id {
-                        s.outbox.push_back(answer.clone());
+                        s.outbox.push_back((due, answer.clone()));
                     }
-                    s.outbox.push_back(answer);
+                    s.outbox.push_back((due, answer));
+                    s.busy_until = due;
                 }
             }
             (0x0B, 0x03) => {
                 let (register, value) = (u16_at(packet, 6), u16_at(packet, 8));
                 s.registers.insert(register, value);
+                acknowledge(&mut s, due);
             }
             (0x1B, 0x03) => {
                 for i in 0..5 {
@@ -184,6 +240,7 @@ impl Transport for Simulator {
                     let (register, value) = (u16_at(packet, at), u16_at(packet, at + 2));
                     s.registers.insert(register, value);
                 }
+                acknowledge(&mut s, due);
             }
             _ => {}
         }
@@ -198,10 +255,10 @@ impl Transport for Simulator {
                 if !s.plugged {
                     return Err(io::Error::new(io::ErrorKind::BrokenPipe, "unplugged"));
                 }
-                if let Some(p) = s.outbox.pop_front() {
-                    return Ok(Some(p));
-                }
                 let now = Instant::now();
+                if s.outbox.front().is_some_and(|(due, _)| *due <= now) {
+                    return Ok(s.outbox.pop_front().map(|(_, p)| p));
+                }
                 if !s.polled_level && now >= s.next_level {
                     s.next_level = now + LEVEL_EVERY;
                     return Ok(Some(report(reg::LEVEL, protocol::encode_db(s.level_db), s.report_id)));

@@ -1,7 +1,11 @@
 //! An open microphone: a reader thread takes every packet from the device,
 //! feeds level reports into the [`LevelMeter`] and hands answers to waiting
-//! queries; writes go straight to the transport. For a model that does not
-//! send its level on its own (PD300X), a second thread asks for it.
+//! queries and acknowledgements. Only one packet is in flight at a time: a
+//! query waits for its answer and, on a microphone that acknowledges commands
+//! (PD100X), a command waits for that before anything else is sent, as MAONO
+//! Link does (#25: the PD100X dropped off USB when commands and queries
+//! crossed). For a model that does not send its level on its own (PD300X), a
+//! second thread asks for it.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -21,10 +25,18 @@ const QUERY_TIMEOUT: Duration = Duration::from_millis(1000);
 const POLL: Duration = Duration::from_millis(100);
 /// How often the level is asked for where it is not sent (10 Hz, as tried on the PD300X in #28).
 const LEVEL_POLL: Duration = Duration::from_millis(100);
+/// How long a command waits for its acknowledgement; the PD100X sends it after about 20 ms (#25).
+const ACK_TIMEOUT: Duration = Duration::from_millis(200);
+/// How long a level query of the poller waits for its answer.
+const LEVEL_TIMEOUT: Duration = Duration::from_millis(150);
 
 #[derive(Default)]
 struct Answers {
     values: HashMap<u16, u16>,
+    /// Acknowledgements received so far.
+    acks: u64,
+    /// Polled level answers received so far.
+    levels: u64,
 }
 
 struct Shared {
@@ -35,8 +47,11 @@ struct Shared {
     level: LevelReport,
     alive: AtomicBool,
     stop: AtomicBool,
-    /// Keeps the packets of one change together (the monitor needs two writes).
-    write: Mutex<()>,
+    /// Held while a packet is in flight, so commands, queries and level polls never cross; it also
+    /// keeps the packets of one change together (the monitor needs two writes).
+    io: Mutex<()>,
+    /// The device acknowledged a command at least once, so later commands wait for theirs.
+    seen_ack: AtomicBool,
 }
 
 pub struct Device {
@@ -60,7 +75,8 @@ impl Device {
             level: registers::level_report(model),
             alive: AtomicBool::new(true),
             stop: AtomicBool::new(false),
-            write: Mutex::new(()),
+            io: Mutex::new(()),
+            seen_ack: AtomicBool::new(model == MicModel::Pd100x),
         });
         let mut threads = Vec::new();
         let reader = shared.clone();
@@ -99,6 +115,7 @@ impl Device {
 
     pub fn query(&self, register: u16) -> Result<u16> {
         self.ensure_alive()?;
+        let _io = self.shared.io.lock().unwrap();
         let mut answers = self.shared.answers.lock().unwrap();
         answers.values.remove(&register);
         self.shared.transport.send(&protocol::query(register)).map_err(|_| Error::Disconnected)?;
@@ -119,14 +136,25 @@ impl Device {
     pub fn apply(&self, change: &Change) -> Result<()> {
         changes::validate_on(change, self.model)?;
         self.ensure_alive()?;
-        let _guard = self.shared.write.lock().unwrap();
+        let _io = self.shared.io.lock().unwrap();
         for step in changes::steps_on(change, self.model) {
             match step {
-                Step::Send(p) => self.shared.transport.send(&p).map_err(|_| Error::Disconnected)?,
+                Step::Send(p) => self.send_command(&p)?,
                 Step::Pause(d) => thread::sleep(d),
             }
         }
         Ok(())
+    }
+
+    /// Sends a command and, where the device acknowledges commands, waits for that (at most
+    /// [`ACK_TIMEOUT`]; a missing one is not an error). Call with the io lock held.
+    fn send_command(&self, packet: &protocol::Packet) -> Result<()> {
+        let before = self.shared.answers.lock().unwrap().acks;
+        self.shared.transport.send(packet).map_err(|_| Error::Disconnected)?;
+        if self.shared.seen_ack.load(Ordering::SeqCst) {
+            wait_for(&self.shared, ACK_TIMEOUT, |a| a.acks > before);
+        }
+        self.ensure_alive()
     }
 
     pub fn apply_all(&self, changes: &[Change]) -> Result<()> {
@@ -240,12 +268,20 @@ fn read_loop(shared: &Shared) {
     while !shared.stop.load(Ordering::SeqCst) {
         match shared.transport.recv(POLL) {
             Ok(Some(raw)) => {
+                if protocol::is_ack(&raw) {
+                    shared.seen_ack.store(true, Ordering::SeqCst);
+                    shared.answers.lock().unwrap().acks += 1;
+                    shared.answered.notify_all();
+                    continue;
+                }
                 let Some(report) = protocol::parse(&raw) else { continue };
                 let level = match shared.level {
                     LevelReport::Pushed { register } if register == report.register => {
                         Some(protocol::decode_db(report.value))
                     }
                     LevelReport::Polled { register } if register == report.register => {
+                        shared.answers.lock().unwrap().levels += 1;
+                        shared.answered.notify_all();
                         Some(protocol::decode_amplitude(report.value))
                     }
                     _ => None,
@@ -267,12 +303,34 @@ fn read_loop(shared: &Shared) {
     }
 }
 
+/// Waits until `done` holds for the answers, at most `timeout`; `false` on timeout or unplugging.
+fn wait_for(shared: &Shared, timeout: Duration, done: impl Fn(&Answers) -> bool) -> bool {
+    let deadline = Instant::now() + timeout;
+    let mut answers = shared.answers.lock().unwrap();
+    loop {
+        if done(&answers) {
+            return true;
+        }
+        let now = Instant::now();
+        if now >= deadline || !shared.alive.load(Ordering::SeqCst) {
+            return false;
+        }
+        answers = shared.answered.wait_timeout(answers, deadline - now).unwrap().0;
+    }
+}
+
 /// Asks for the level until the device is dropped or unplugged; the reader takes the answers.
+/// Each query waits for its answer under the io lock, like every other packet.
 fn poll_level(shared: &Shared, register: u16) {
     let query = protocol::query(register);
     while !shared.stop.load(Ordering::SeqCst) && shared.alive.load(Ordering::SeqCst) {
-        if shared.transport.send(&query).is_err() {
-            return;
+        {
+            let _io = shared.io.lock().unwrap();
+            let before = shared.answers.lock().unwrap().levels;
+            if shared.transport.send(&query).is_err() {
+                return;
+            }
+            wait_for(shared, LEVEL_TIMEOUT, |a| a.levels > before);
         }
         thread::sleep(LEVEL_POLL);
     }
@@ -383,6 +441,61 @@ mod tests {
         let l = dev.level();
         assert!((l.peak_db - -12.0).abs() < 0.1, "{l:?}");
         assert!(sim.sent().iter().filter(|p| p[5] == 0x04 && u16::from_le_bytes([p[6], p[7]]) == 0x2029).count() >= 2);
+    }
+
+    /// The video in #25: dragging the gain slider while the app polls the state made the PD100X drop
+    /// off USB. Commands and queries from two threads must still go out one at a time, each after
+    /// the answer or acknowledgement of the one before, as MAONO Link sends them.
+    #[test]
+    fn a_pd100x_never_gets_a_packet_while_one_is_unanswered() {
+        let sim = Simulator::pd100x();
+        let dev = Arc::new(Device::with_model(Box::new(sim.clone()), MicModel::Pd100x));
+        let poller = {
+            let dev = dev.clone();
+            thread::spawn(move || {
+                for _ in 0..8 {
+                    dev.read_live().unwrap();
+                }
+            })
+        };
+        for gain in 0..15 {
+            dev.apply(&Change::Gain(gain * 5)).unwrap();
+        }
+        poller.join().unwrap();
+        assert_eq!(sim.overlaps(), 0);
+        assert_eq!(sim.get(reg::GAIN), 70);
+    }
+
+    #[test]
+    fn a_missing_acknowledgement_is_no_error() {
+        let sim = Simulator::new();
+        let dev = Device::with_model(Box::new(sim.clone()), MicModel::Pd100x);
+        let start = Instant::now();
+        dev.apply(&Change::Gain(30)).unwrap();
+        assert_eq!(sim.get(reg::GAIN), 30);
+        assert!(start.elapsed() >= ACK_TIMEOUT);
+    }
+
+    #[test]
+    fn a_pd200x_without_acknowledgements_is_not_slowed_down() {
+        let (dev, sim) = open();
+        let start = Instant::now();
+        for gain in 0..10 {
+            dev.apply(&Change::Gain(gain)).unwrap();
+        }
+        assert!(start.elapsed() < ACK_TIMEOUT, "{:?}", start.elapsed());
+        assert_eq!(sim.get(reg::GAIN), 9);
+    }
+
+    #[test]
+    fn the_pd300x_level_poll_does_not_cross_other_packets() {
+        let (dev, sim) = pd300x();
+        sim.set_delay(Duration::from_millis(15));
+        for _ in 0..5 {
+            dev.read_live().unwrap();
+            dev.apply(&Change::Gain(50)).unwrap();
+        }
+        assert_eq!(sim.overlaps(), 0);
     }
 
     #[test]
