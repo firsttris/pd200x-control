@@ -58,8 +58,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/PipeWire/wireplumber.git
-        tag: 0.5.19
-        commit: 4ab992fa2931ae2b17ef73508b1370030b7878c3
+        tag: 0.5.21
+        commit: e1517228aba0b604bfdc410e4ae58a5faee1deba
 
   - name: pd200x-control
     buildsystem: simple
