@@ -69,7 +69,7 @@ Technology choices follow `tech-stack.md` in firsttris/workflows. Deviations of 
 - No Zod: data comes from typed Tauri bindings (tauri-specta, `bindings.ts`) and is validated in Rust.
 - The core's `Error` implements `Display` by hand; the frontend translates `Error::kind`.
 - Plain hidraw instead of hidapi: no libudev needed, Linux only like the app.
-- No MkDocs page per module: the project is small, `how-it-works.md` covers the architecture.
+- No documentation page per module: the project is small, `how-it-works.md` covers the architecture.
 
 Functional, not object-oriented: pure functions that take data and return data, side effects at the
 edges (`protocol.rs`, `changes.rs`, `calibrate.rs` and the WAV analysis are pure; `device.rs`,

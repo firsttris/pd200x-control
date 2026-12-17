@@ -2,7 +2,10 @@
 
 <h1>Your Maono microphone, at home on Linux.</h1>
 
-<img src="docs/banner.png" alt="pd200x-control: Linux app for the Maono PD200X and PD200XS USB microphone – gain, EQ, RGB light, live level and test recording" width="900">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-basics.png">
+  <img src="docs/screenshot-basics-light.png" alt="pd200x-control on Linux: live level meter, microphone gain at 100, system microphone volume at 175 %, headphone monitoring, noise cancellation and a test recording of the Maono PD200X" width="900">
+</picture>
 
 **The Maono PD200X and PD200XS on Linux: a MAONO Link alternative for gain, EQ and the RGB ring light.**
 
@@ -13,7 +16,7 @@ quiet dynamic microphone in five seconds. Free, open source, written in Rust; ex
 [![Release](https://img.shields.io/github/v/release/firsttris/pd200x-control?logo=github&label=release)](https://github.com/firsttris/pd200x-control/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/firsttris/pd200x-control/total?logo=github&label=downloads)](https://github.com/firsttris/pd200x-control/releases)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
-[![Docs](https://img.shields.io/badge/docs-firsttris.github.io-16181c?logo=materialformkdocs&logoColor=white)](https://firsttris.github.io/pd200x-control/)
+[![Docs](https://img.shields.io/badge/docs-firsttris.github.io-16181c?logo=zensical&logoColor=white)](https://firsttris.github.io/pd200x-control/)
 [![Linux](https://img.shields.io/badge/Linux-PipeWire-4f46e5?logo=linux&logoColor=white)](https://firsttris.github.io/pd200x-control/installation.html)
 
 [Why?](#why-pd200x-control) •
@@ -23,7 +26,9 @@ quiet dynamic microphone in five seconds. Free, open source, written in Rust; ex
 [Documentation](https://firsttris.github.io/pd200x-control/) •
 [Development](#development)
 
-🎙️ **[Supported microphones](#faq)**: PD200X and PD200XS; experimentally PD100X and PD300X
+🖼️ **[Tour in pictures](https://firsttris.github.io/pd200x-control/)**: level finder, test recording, EQ and the ring light, without installing anything
+
+🤖 **Let an agent set it up**: give Claude Code or another coding agent this repository and access to your Linux computer, see [Quick start](#quick-start)
 
 <sub>Deutsch: Linux-App für die USB-Mikrofone Maono PD200X und PD200XS, eine Alternative zu MAONO Link: Gain, EQ, Kompressor, Limiter, RGB-Licht, Live-Pegel und Testaufnahme. Die App gibt es auf Deutsch und Englisch, die [Dokumentation](https://firsttris.github.io/pd200x-control/) auf Englisch.</sub>
 
@@ -79,15 +84,15 @@ order: [A quiet microphone](https://firsttris.github.io/pd200x-control/quiet-mic
 
 <table>
   <tr>
-    <td colspan="2"><a href="docs/screenshot-basics.png?raw=true"><img src="docs/screenshot-basics.png" alt="pd200x-control on Linux: live level meter, microphone gain at 100, system microphone volume at 175 %, headphone monitoring, noise cancellation and a test recording of the Maono PD200X"></a><br><sub><b>Basics</b>: live level, gain, system volume, monitoring and the test recording</sub></td>
+    <td colspan="2"><a href="docs/screenshot-basics.png?raw=true"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshot-basics-light.png"><img src="docs/screenshot-basics.png" alt="pd200x-control on Linux: live level meter, microphone gain at 100, system microphone volume at 175 %, headphone monitoring, noise cancellation and a test recording of the Maono PD200X"></picture></a><br><sub><b>Basics</b>: live level, gain, system volume, monitoring and the test recording</sub></td>
   </tr>
   <tr>
     <td width="50%"><a href="docs/screenshot-sound.png?raw=true"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshot-sound-light.png"><img src="docs/screenshot-sound.png" alt="The sound page: the eight Maono EQ profiles with their curves, the Natural profile on a 7-band EQ graph, compressor and limiter"></picture></a><br><sub><b>Sound</b>: the eight MAONO profiles and the 7-band EQ</sub></td>
-    <td width="50%"><a href="docs/screenshot-light.png?raw=true"><img src="docs/screenshot-light.png" alt="The light page: a drawing of the PD200X on its boom arm with the RGB ring in cyan, nine colours and brightness"></a><br><sub><b>Light</b>: the RGB ring, nine colours and brightness</sub></td>
+    <td width="50%"><a href="docs/screenshot-light.png?raw=true"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshot-light-light.png"><img src="docs/screenshot-light.png" alt="The light page: a drawing of the PD200X on its boom arm with the RGB ring in cyan, nine colours and brightness"></picture></a><br><sub><b>Light</b>: the RGB ring, nine colours and brightness</sub></td>
   </tr>
   <tr>
-    <td width="50%"><a href="docs/screenshot-calibrate.png?raw=true"><img src="docs/screenshot-calibrate.png" alt="Find my level: the proposal of gain 100 and system volume 175 % for speech peaks at −9 dB"></a><br><sub><b>Find my level</b>: a proposal from five seconds of speech</sub></td>
-    <td width="50%"><a href="docs/screenshot-recording.png?raw=true"><img src="docs/screenshot-recording.png" alt="A test recording playing: waveform, peak −8.9 dB, average −24.9 dB, well balanced"></a><br><sub><b>Test recording</b>: waveform, peak, average and a verdict</sub></td>
+    <td width="50%"><a href="docs/screenshot-calibrate.png?raw=true"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshot-calibrate-light.png"><img src="docs/screenshot-calibrate.png" alt="Find my level: the proposal for microphone gain and system volume for speech peaks at −9 dB"></picture></a><br><sub><b>Find my level</b>: a proposal from five seconds of speech</sub></td>
+    <td width="50%"><a href="docs/screenshot-recording.png?raw=true"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshot-recording-light.png"><img src="docs/screenshot-recording.png" alt="A test recording playing: waveform, peak −8.9 dB, average −24.9 dB, well balanced"></picture></a><br><sub><b>Test recording</b>: waveform, peak, average and a verdict</sub></td>
   </tr>
 </table>
 
@@ -122,6 +127,10 @@ talk to it; the .deb and .rpm install it for you. Download from the
 - **Command line only:** the `pd200x` tool is in the release too, see
   [The command line tool](https://firsttris.github.io/pd200x-control/installation.html#the-command-line-tool).
 - **From source:** see [Building from source](https://firsttris.github.io/pd200x-control/installation.html#building-from-source).
+- **From an agent:** Give Claude Code or another coding agent this repository and access to your computer (a
+  terminal, or SSH) and say: "Install pd200x-control with the udev rule for my Maono microphone, following the
+  [installation guide](https://firsttris.github.io/pd200x-control/installation.html)." Installing the package or the
+  rule needs `sudo`, which you confirm yourself.
 
 Then plug the microphone in (again) and the app finds it. To keep it in the tray at login, start it with `--hidden`
 ([Start in the tray](https://firsttris.github.io/pd200x-control/app.html#start-in-the-tray)). Everything else is in
@@ -161,7 +170,7 @@ Yes. The PD200X and PD200XS have the same USB id (`352f:0104`) and the same sett
 Partly, experimentally. The PD300X (`352f:0008`) keeps its settings in other registers: mute, gain, the headphone
 volume and the live level are mapped and work; monitoring, noise cancellation, EQ, compressor, limiter and the light
 are not mapped yet and show as switched off. A USB capture of MAONO Link with a PD300X would help, see the
-[FAQ](https://firsttris.github.io/pd200x-control/faq/#does-it-work-with-the-pd300x) and
+[FAQ](https://firsttris.github.io/pd200x-control/faq.html#does-it-work-with-the-pd300x) and
 [issue #28](https://github.com/firsttris/pd200x-control/issues/28).
 </details>
 

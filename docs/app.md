@@ -87,7 +87,7 @@ low-pass filters; only their frequency can be changed. Once you change a band, t
 **Compressor** evens out loud and quiet; **Limiter** stops peaks above its ceiling. Both take a
 threshold in dB, like in MAONO Link.
 
-![The sound page in the light theme with the "Bright" profile](screenshot-sound-light.png)
+![The sound page in the light theme with the "Natural" profile](screenshot-sound-light.png)
 
 The app follows the system's light or dark theme.
 
