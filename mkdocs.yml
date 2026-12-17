@@ -1,6 +1,7 @@
 # Documentation as a website: https://firsttris.github.io/pd200x-control/
-# Source is docs/, built with MkDocs Material (.github/workflows/docs.yml).
-# Locally: just docs (or pip install -r requirements-docs.txt && mkdocs serve)
+# The source is docs/, built with Zensical (.github/workflows/docs.yml), the successor of MkDocs
+# Material; it reads this file as it is (https://zensical.org/docs/setup/basics/).
+# Locally: just docs (or pip install -r requirements-docs.txt && zensical serve)
 site_name: pd200x-control
 site_description: >-
   Linux app for the Maono PD200X and PD200XS USB microphone (experimentally PD100X and PD300X): gain, headphone monitoring,
@@ -11,20 +12,22 @@ site_url: https://firsttris.github.io/pd200x-control/
 repo_url: https://github.com/firsttris/pd200x-control
 repo_name: firsttris/pd200x-control
 edit_uri: edit/main/docs/
-copyright: License GPL-3.0 · © Tristan Teufel and contributors
+copyright: GPL-3.0 · © Tristan Teufel and contributors
 
 docs_dir: docs
 # Pages as app.html instead of app/: keeps the relative image paths right,
 # which also have to work on GitHub
 use_directory_urls: false
+# The README's banner is not used on these pages; social-preview.png is the link preview
+# (overrides/main.html)
 exclude_docs: |
-  social-preview.png
   banner.png
 validation:
   anchors: warn
 
 nav:
-  - Overview: README.md
+  - Start: index.md
+  - Overview: overview.md
   - Installation: installation.md
   - Using it:
       - The app: app.md
@@ -36,6 +39,8 @@ nav:
 
 theme:
   name: material
+  # Preview picture when a link is shared, structured data on the home page (overrides/main.html)
+  custom_dir: overrides
   language: en
   logo: assets/icon.svg
   favicon: assets/icon.svg
@@ -72,14 +77,10 @@ theme:
 
 extra_css:
   - assets/stylesheets/extra.css
+  - assets/stylesheets/startseite.css
 
 plugins:
-  - search:
-      lang: en
-  - git-revision-date-localized:
-      type: date
-      locale: en
-      fallback_to_build_date: true
+  - search
 
 markdown_extensions:
   - admonition

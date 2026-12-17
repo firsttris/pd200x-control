@@ -43,56 +43,57 @@ const demo = (page) =>
     s.snapshot.settings.boostDb = 14.6;
   });
 
-const page = await newPage({ viewport: { width: 1280, height: 860 } });
-let loads = 0;
-const open = async (path) => {
-  // A fresh load also gives a fresh mock backend with the demo data.
-  await page.goto(`${BASE}/?load=${++loads}#${path}`);
-  await page.getByRole("navigation", { name: "Sections" }).waitFor();
-  await demo(page);
-};
-const mock = (fn) => page.evaluate(fn);
+// Every picture in the app's dark theme and again in its light one (name-light.png), so the README
+// and the documentation show the one that matches the reader's color scheme.
+for (const scheme of ["dark", "light"]) {
+  const suffix = scheme === "dark" ? "" : "-light";
+  const page = await newPage({ colorScheme: scheme, viewport: { width: 1280, height: 860 } });
+  let loads = 0;
+  const open = async (path) => {
+    // A fresh load also gives a fresh mock backend with the demo data.
+    await page.goto(`${BASE}/?load=${scheme}-${++loads}#${path}`);
+    await page.getByRole("navigation", { name: "Sections" }).waitFor();
+    await demo(page);
+  };
+  const mock = (fn) => page.evaluate(fn);
 
-// Basics with a finished test recording that is playing.
-await open("/");
-// The clock stands still: move the start back once the recording or playback runs.
-await page.getByRole("button", { name: "Record" }).click();
-await page.getByRole("button", { name: "Stop", exact: true }).waitFor();
-await mock(() => (window.__pd200xMock.state.recording.startedAt -= 12_000));
-await page.getByRole("button", { name: "Stop", exact: true }).click();
-await page.getByRole("button", { name: "Play" }).click();
-await page.getByRole("button", { name: "Stop playback" }).waitFor();
-await mock(() => (window.__pd200xMock.state.recording.startedAt -= 5_000));
-await shot(page, "basics");
-await shot(page, "recording", { locator: page.locator("section").filter({ hasText: "Test recording" }), wait: 300 });
+  // Basics with a finished test recording that is playing.
+  await open("/");
+  // The clock stands still: move the start back once the recording or playback runs.
+  await page.getByRole("button", { name: "Record" }).click();
+  await page.getByRole("button", { name: "Stop", exact: true }).waitFor();
+  await mock(() => (window.__pd200xMock.state.recording.startedAt -= 12_000));
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  await page.getByRole("button", { name: "Play" }).click();
+  await page.getByRole("button", { name: "Stop playback" }).waitFor();
+  await mock(() => (window.__pd200xMock.state.recording.startedAt -= 5_000));
+  await shot(page, `basics${suffix}`);
+  await shot(page, `recording${suffix}`, {
+    locator: page.locator("section").filter({ hasText: "Test recording" }),
+    wait: 300,
+  });
 
-// "Find my level" with its proposal.
-await open("/");
-await page.getByRole("button", { name: "Find my level" }).click();
-await page.getByRole("button", { name: "Start" }).click();
-await page.getByRole("button", { name: "Apply" }).waitFor();
-await shot(page, "calibrate", { locator: page.getByRole("dialog"), wait: 400 });
+  // "Find my level" with its proposal.
+  await open("/");
+  await page.getByRole("button", { name: "Find my level" }).click();
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("button", { name: "Apply" }).waitFor();
+  await shot(page, `calibrate${suffix}`, { locator: page.getByRole("dialog"), wait: 400 });
 
-// Sound: a preset with its curve, band 3 selected.
-await page.setViewportSize({ width: 1280, height: 860 });
-await open("/sound");
-await page.getByRole("button", { name: "Natural", exact: true }).click();
-await page.getByRole("tab", { name: /^3/ }).click();
-await page.evaluate(() => document.activeElement?.blur());
-await shot(page, "sound");
+  // Sound: a preset with its curve, band 3 selected.
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await open("/sound");
+  await page.getByRole("button", { name: "Natural", exact: true }).click();
+  await page.getByRole("tab", { name: /^3/ }).click();
+  await page.evaluate(() => document.activeElement?.blur());
+  await shot(page, `sound${suffix}`);
 
-// Light: the ring in cyan.
-await page.setViewportSize({ width: 1280, height: 800 });
-await open("/light");
-await shot(page, "light");
-
-// Light theme, for the documentation.
-const light = await newPage({ colorScheme: "light", viewport: { width: 1280, height: 860 } });
-await light.goto(`${BASE}/?load=light#/sound`);
-await light.getByRole("navigation", { name: "Sections" }).waitFor();
-await light.getByRole("button", { name: "Bright", exact: true }).click();
-await light.evaluate(() => document.activeElement?.blur());
-await shot(light, "sound-light");
+  // Light: the ring in cyan.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open("/light");
+  await shot(page, `light${suffix}`);
+  await page.context().close();
+}
 
 // Banner and social preview: the basics page under the name.
 const art = await newPage({ viewport: { width: 1280, height: 640 }, deviceScaleFactor: 1 });

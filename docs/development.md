@@ -29,7 +29,7 @@ libayatana-appindicator3-dev pipewire-bin`.
 | `just test` | Rust tests, Vitest with coverage, Playwright |
 | `just bindings` | regenerate `app/src/lib/bindings.ts` after changing a Tauri command |
 | `just screenshots` | the pictures in `docs/` from the mock backend's demo data |
-| `just docs` | this documentation on http://127.0.0.1:8000 |
+| `just docs` | this documentation on http://127.0.0.1:8000, built with [Zensical](https://zensical.org/) (`index.md` is the home page with the pictures, `overview.md` lists every page) |
 | `just build` / `just install` | CLI and AppImage; `install` puts them into `~/.local/bin` with a desktop entry |
 
 ## Layout
@@ -75,7 +75,8 @@ UI language (`−6,4 dB` / `−6.4 dB`).
 ## Screenshots
 
 The pictures in `docs/` come from `app/scripts/screenshots.mjs`: the built frontend against the mock
-backend, English UI, a fixed clock. After a change to the look run **Actions → Update screenshots →
+backend, English UI, a fixed clock, each in the dark theme and again in the light one
+(`screenshot-<name>-light.png`) for readers with a light color scheme. After a change to the look run **Actions → Update screenshots →
 Run workflow**; it takes them in the official Playwright image and commits the ones that changed.
 `just screenshots` does the same locally.
 

@@ -1,4 +1,4 @@
-# pd200x-control documentation
+# Overview
 
 pd200x-control controls the **Maono PD200X and PD200XS** USB microphones on Linux, and
 experimentally the [PD100X and PD300X](faq.md#does-it-work-with-the-pd100x). MAONO's own app,
