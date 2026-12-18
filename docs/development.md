@@ -41,7 +41,7 @@ libayatana-appindicator3-dev pipewire-bin`.
 | `app/src-tauri` | Tauri commands (`commands.rs`), the app logic over the core (`hub.rs`), the tray |
 | `app/src` | React frontend: `routes/` (pages), `components/`, `lib/` (bindings, queries, EQ math, mock backend) |
 | `app/messages` | the German and English texts (Paraglide JS) |
-| `packaging` | udev rule, desktop entry, icon, toolbox script |
+| `packaging` | udev rule, desktop entry, icon, toolbox script, the AppImage's AppStream metadata |
 | `flatpak` | the Flatpak manifest, its desktop entry and metainfo, the offline sources |
 | `docs` | this documentation and its pictures |
 
@@ -111,6 +111,11 @@ The manifest builds from the checkout without network access, as Flathub require
   `bun install --frozen-lockfile` at, so it installs without network access.
 - The `<release>` entry of the metainfo, which Flatpak shows as the app's version, is set from
   `Cargo.toml` when the bundle is built, since **Bump version** does not rewrite the metainfo.
+- The AppImage carries the same metainfo as `usr/share/metainfo/pd200x-control.appdata.xml`:
+  `packaging/appimage-metainfo.sh` (Tauri's `beforeBundleCommand`) points its launchable at the
+  AppImage's desktop entry and sets the release entry. The [AppImage catalog](https://appimage.github.io/pd200x-control/)
+  takes its description, screenshots and links from this file, so edit the Flatpak's metainfo
+  for both.
 - The runtime has PipeWire's tools (`pw-dump`, `pw-record`, `pw-play`) but not WirePlumber's, so
   the manifest builds WirePlumber for `wpctl`, as pwvucontrol on Flathub does.
 
