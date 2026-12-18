@@ -37,8 +37,14 @@
       "appimage": {
         "files": { "/usr/share/metainfo/pd200x-control.appdata.xml": "../../target/appimage/pd200x-control.appdata.xml" }
       },
-      "deb": { "files": { "/usr/lib/udev/rules.d/70-pd200x.rules": "../../packaging/70-pd200x.rules" } },
-      "rpm": { "files": { "/usr/lib/udev/rules.d/70-pd200x.rules": "../../packaging/70-pd200x.rules" } }
+      "deb": {
+        "desktopTemplate": "linux/pd200x-control.desktop",
+        "files": { "/usr/lib/udev/rules.d/70-pd200x.rules": "../../packaging/70-pd200x.rules" }
+      },
+      "rpm": {
+        "desktopTemplate": "linux/pd200x-control.desktop",
+        "files": { "/usr/lib/udev/rules.d/70-pd200x.rules": "../../packaging/70-pd200x.rules" }
+      }
     }
   }
 }

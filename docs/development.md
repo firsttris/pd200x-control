@@ -116,6 +116,9 @@ The manifest builds from the checkout without network access, as Flathub require
   AppImage's desktop entry and sets the release entry. The [AppImage catalog](https://appimage.github.io/pd200x-control/)
   takes its description, screenshots and links from this file, so edit the Flatpak's metainfo
   for both.
+- The desktop entry of the AppImage, .deb and .rpm comes from `app/src-tauri/linux/pd200x-control.desktop`
+  (`desktopTemplate`; the AppImage takes the .deb's): its categories and keywords are what menus
+  and the AppImage catalog file the app under and find it by.
 - The runtime has PipeWire's tools (`pw-dump`, `pw-record`, `pw-play`) but not WirePlumber's, so
   the manifest builds WirePlumber for `wpctl`, as pwvucontrol on Flathub does.
 
