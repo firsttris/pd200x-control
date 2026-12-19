@@ -2414,7 +2414,7 @@ dependencies = [
 
 [[package]]
 name = "pd200x-cli"
-version = "0.1.16"
+version = "0.1.17"
 dependencies = [
  "anyhow",
  "assert_cmd",
@@ -2427,7 +2427,7 @@ dependencies = [
 
 [[package]]
 name = "pd200x-control"
-version = "0.1.16"
+version = "0.1.17"
 dependencies = [
  "glib",
  "libc",
@@ -2446,7 +2446,7 @@ dependencies = [
 
 [[package]]
 name = "pd200x-core"
-version = "0.1.16"
+version = "0.1.17"
 dependencies = [
  "libc",
  "serde",
