@@ -140,7 +140,7 @@ pub fn run() {
         .manage(hub.clone())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
-            builder.mount_events(app);
+            builder.mount_events(app)?;
             watch(hub);
             // Without a tray (no appindicator library) closing the window quits as usual.
             let has_tray = matches!(tray::create(app.handle()), Ok(true));
