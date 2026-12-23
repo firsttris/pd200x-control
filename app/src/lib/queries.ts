@@ -1,6 +1,7 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { m } from "@/paraglide/messages";
 import { api, errorMessage } from "./api";
 import { type Change, commands, type Level, type Snapshot } from "./bindings";
 import { withChange } from "./snapshot";
@@ -49,6 +50,34 @@ export function useSetBoost() {
 
 export function useSaveProfile() {
   return useSnapshotMutation((name: string) => api.saveProfile(name));
+}
+
+/** Larger files are no EQ presets (those have about 2 kB) and are not read. */
+const MAX_PRESET_BYTES = 256 * 1024;
+
+async function importFile(file: File): Promise<{ name: string } | { failed: string }> {
+  try {
+    const text = file.size <= MAX_PRESET_BYTES ? await file.text() : "";
+    return { name: (await api.importProfile(text, file.name.replace(/\.[^.]*$/, ""))).name };
+  } catch (error) {
+    return { failed: `${file.name}: ${errorMessage(error)}` };
+  }
+}
+
+/** Imports the files one after the other; a bad one does not keep the others out. */
+export function useImportProfiles() {
+  return useSnapshotMutation(async (files: File[]) => {
+    const names: string[] = [];
+    const failed: string[] = [];
+    for (const file of files) {
+      const result = await importFile(file);
+      if ("name" in result) names.push(result.name);
+      else failed.push(result.failed);
+    }
+    if (names.length > 0) toast.success(m.sound_imported({ names: names.join(", ") }));
+    // Last, so that they are on top of the stack
+    for (const text of failed) toast.error(text);
+  });
 }
 
 export function useRenameProfile() {

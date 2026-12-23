@@ -7,6 +7,11 @@ same USB protocol and sets the same things on Linux: gain, monitoring, noise can
 profiles and bands, compressor, limiter and the ring light. It does not update the firmware; use
 MAONO Link on Windows for that.
 
+## Can I import EQ presets from Maono's website?
+
+Yes: **Sound → Import** reads MAONO Link's `.cfg` and `.equ` files, see
+[Sound](app.md#sound).
+
 ## Does it work with the PD200XS?
 
 Yes. The PD200X and PD200XS have the same USB id (`352f:0104`) and the same firmware interface.

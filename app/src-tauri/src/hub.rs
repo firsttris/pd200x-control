@@ -17,7 +17,7 @@ use pd200x_core::model::{Lighting, LiveState, Profile, Settings, Tone, EQ_BANDS}
 use pd200x_core::pipewire::{self, Runner};
 use pd200x_core::recording::{self, Process, RecordingInfo, Spawner};
 use pd200x_core::registers::Features;
-use pd200x_core::{flatpak, presets, store, Change, Device, Error};
+use pd200x_core::{flatpak, maono_preset, presets, store, Change, Device, Error};
 
 /// Error as the frontend sees it: a stable kind it translates, plus the
 /// English text for details.
@@ -338,6 +338,19 @@ impl Hub {
             t.source = Some(id.clone());
         }
         Ok(Profile { id, name: name.to_string(), eq: tone.eq })
+    }
+
+    /// Adds the EQ of a MAONO Link file (its `text`) to the own profiles; the microphone keeps its
+    /// EQ until the profile is picked. `fallback_name` is for files without a name of their own.
+    pub fn import_profile(&self, text: &str, fallback_name: &str) -> CmdResult<Profile> {
+        let preset = maono_preset::parse(text)?;
+        let name = [preset.name.as_str(), fallback_name.trim(), "MAONO"].into_iter().find(|n| !n.is_empty());
+        let name = name.unwrap_or_default().to_string();
+        self.change_settings(|s| {
+            let profile = Profile { id: unique_id(&name, &s.profiles), name, eq: preset.eq };
+            s.profiles.push(profile.clone());
+            Ok(profile)
+        })
     }
 
     pub fn rename_profile(&self, id: &str, name: &str) -> CmdResult<()> {
@@ -897,5 +910,28 @@ mod tests {
         );
         hub.connect();
         assert_eq!(sim.get(reg::RGB_COLOR), RgbColor::Green.code());
+    }
+
+    #[test]
+    fn imports_maono_files_as_own_profiles_without_a_microphone() {
+        let tmp = tempfile::tempdir().unwrap();
+        let hub = Hub::new(
+            tmp.path().to_path_buf(),
+            native(),
+            Box::new(FakePipeWire),
+            Box::new(FakeSpawner),
+            Box::new(|| Err(Error::NotFound)),
+        );
+        let point = r#"{"Gain": 3, "Q": 1, "blnBypass": false, "frequence": 120, "type": 0}"#;
+        let curve = serde_json::json!({ "HPF": point, "LPF": point, "map_points": [point] }).to_string();
+        assert_eq!(hub.import_profile(&curve, " Warm ").unwrap().id, "warm");
+        assert_eq!(hub.import_profile(&curve, "Warm").unwrap().id, "warm-2");
+        assert_eq!(hub.import_profile(&curve, "").unwrap().name, "MAONO");
+        assert_eq!(hub.import_profile("no preset", "x").unwrap_err().kind, "presetFormat");
+
+        let saved = store::load(tmp.path()).unwrap();
+        assert_eq!(saved.profiles.len(), 3);
+        assert_eq!(saved.profiles[0].eq.len(), EQ_BANDS);
+        assert_eq!(saved.tone, None);
     }
 }

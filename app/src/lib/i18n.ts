@@ -75,6 +75,10 @@ export function errorText(kind: string): string {
       return m.error_invalidValue();
     case "unsupported":
       return m.error_unsupported();
+    case "presetFormat":
+      return m.error_presetFormat();
+    case "presetTooManyBands":
+      return m.error_presetTooManyBands();
     default:
       return m.error_other();
   }

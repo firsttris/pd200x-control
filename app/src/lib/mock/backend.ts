@@ -23,6 +23,7 @@ import {
 } from "../bindings";
 import { ALL_FEATURES, featureOf } from "../features";
 import { toneOf, withChange } from "../snapshot";
+import { parseMaonoPreset } from "./maono-preset";
 
 type Args = Record<string, unknown>;
 
@@ -170,6 +171,15 @@ export function createMockBackend(state: MockState = initialState()) {
       profiles.push(profile);
       settings().tone = { ...tone, source: profile.id };
       if (state.snapshot.tone) state.snapshot.tone.source = profile.id;
+      return profile;
+    },
+    import_profile: ({ text, fallbackName }) => {
+      const preset = parseMaonoPreset(String(text));
+      if ("problem" in preset) fail(preset.problem);
+      const profiles = settings().profiles ?? [];
+      const name = preset.name || String(fallbackName).trim() || "MAONO";
+      const profile: Profile = { id: uniqueId(name, profiles), name, eq: preset.eq };
+      settings().profiles = [...profiles, profile];
       return profile;
     },
     rename_profile: ({ id, name }) => {

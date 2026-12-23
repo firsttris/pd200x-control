@@ -76,8 +76,9 @@ does not include.
 
 ## The microphone's own EQ
 
-The eight MAONO profiles with their curves, your own profiles, a 7-band EQ to drag, scroll or type,
-high-pass and low-pass, compressor and limiter. It all runs in the microphone, without extra CPU.
+The eight MAONO profiles with their curves, your own profiles, import of MAONO Link EQ files, a 7-band EQ
+to drag, scroll or type, high-pass and low-pass, compressor and limiter. It all runs in the
+microphone, without extra CPU.
 
 [Sound](app.md#sound)
 </div>

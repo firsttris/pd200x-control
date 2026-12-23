@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { maonoCfg, maonoEqu } from "@/test/maono";
 import { PD300X_FEATURES } from "../features";
 import { createMockBackend, propose, uniqueId } from "./backend";
 
@@ -40,6 +41,29 @@ describe("mock backend", () => {
     expect(b.state.snapshot.settings.profiles).toHaveLength(0);
     expect(b.state.snapshot.settings.tone?.source).toBeNull();
     await expect(b.invoke("apply_eq", { id: "nope" })).rejects.toMatchObject({ kind: "invalidValue" });
+  });
+
+  it("imports MAONO Link files as own profiles", async () => {
+    const b = backend();
+    b.state.latency = 0;
+    const p = await b.invoke("import_profile", { text: maonoCfg("Podcast"), fallbackName: "file" });
+    expect(p).toMatchObject({ id: "podcast", name: "Podcast" });
+    const eq = (p as { eq: unknown[] }).eq;
+    expect(eq).toHaveLength(7);
+    expect(eq[0]).toEqual({ enabled: true, filter: "highShelf", frequency: 120, gainDb: 5, q: 1.2 });
+    expect(eq[1]).toMatchObject({ enabled: false });
+    expect(eq[5]).toMatchObject({ enabled: true, filter: "highPass", frequency: 56, gainDb: 0 });
+    expect(b.state.snapshot.settings.tone).toBeNull();
+
+    const equ = await b.invoke("import_profile", { text: maonoEqu(), fallbackName: "Warm" });
+    expect(equ).toMatchObject({ id: "warm", name: "Warm" });
+    await expect(b.invoke("import_profile", { text: maonoCfg("X", 6), fallbackName: "" })).rejects.toMatchObject({
+      kind: "presetTooManyBands",
+    });
+    await expect(b.invoke("import_profile", { text: "hello", fallbackName: "" })).rejects.toMatchObject({
+      kind: "presetFormat",
+    });
+    expect(b.state.snapshot.settings.profiles).toHaveLength(2);
   });
 
   it("without a microphone, device commands fail and the snapshot says why", async () => {

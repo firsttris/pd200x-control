@@ -93,6 +93,14 @@ pd200x-control adds reading back the EQ, dynamics and light (the microphone answ
 too) and detects which preset the microphone has. The linkage register reads back values that do not
 match what was written, so the app remembers that one itself.
 
+## MAONO Link's EQ files
+
+The import (`crates/core/src/maono_preset.rs`) follows the files Maono offers for download. A `.cfg`
+is JSON; its `curve_contains` is JSON text with `HPF`, `LPF` and the parametric `map_points`, each
+again JSON text with `frequence`, `Gain`, `Q`, `blnBypass` and `type` (0 peak, 1 low shelf, 2 high
+shelf; not the numbers of the firmware). A `.equ` is that curve alone, XORed with a fixed key and
+Base64-encoded. In `HPF` and `LPF` the type differs from file to file, so their place decides.
+
 ## The system microphone volume
 
 The PipeWire source of the microphone is found with `pw-dump` (or `wpctl status -n` where `pw-dump`

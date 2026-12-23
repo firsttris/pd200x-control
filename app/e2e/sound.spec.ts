@@ -1,3 +1,4 @@
+import { maonoCfg } from "../src/test/maono";
 import { expect, mockState, test } from "./fixtures";
 
 test("a preset, then dragging an EQ point makes it custom", async ({ app }) => {
@@ -28,4 +29,18 @@ test("an own profile can be saved and picked again", async ({ app }) => {
   await app.getByRole("button", { name: "Neutral", exact: true }).click();
   await app.getByRole("button", { name: "Abendstimme", exact: true }).click();
   await expect.poll(() => mockState<string>(app, "snapshot.settings.tone.source")).toBe("abendstimme");
+});
+
+test("a MAONO Link file is imported and applied with a click", async ({ app }) => {
+  await app.getByRole("link", { name: "Klang" }).click();
+  const chooser = app.waitForEvent("filechooser");
+  await app.getByRole("button", { name: "Importieren" }).click();
+  await (await chooser).setFiles({
+    name: "Podcast.cfg",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(maonoCfg("Podcast")),
+  });
+  await app.getByRole("button", { name: "Podcast", exact: true, pressed: false }).click();
+  await expect(app.getByRole("button", { name: "Podcast", exact: true, pressed: true })).toBeVisible();
+  await expect.poll(() => mockState<string>(app, "snapshot.settings.tone.source")).toBe("podcast");
 });

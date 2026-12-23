@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { maonoCfg } from "@/test/maono";
 import { asPd300x } from "@/test/pd300x";
 import { lastChange, renderApp } from "@/test/render";
 
@@ -67,6 +68,21 @@ describe("Klang", () => {
 
     await user.click(await screen.findByRole("button", { name: "Talk löschen" }));
     await waitFor(() => expect(backend.state.snapshot.settings.profiles).toHaveLength(0));
+  });
+
+  it("imports MAONO Link files and names the ones it cannot read", async () => {
+    const { backend, user } = await renderApp("/sound");
+    await screen.findByRole("button", { name: "Importieren" });
+    await user.upload(screen.getByLabelText("EQ-Dateien"), [
+      new File(["no preset"], "notes.txt"),
+      new File([maonoCfg("Podcast")], "a.cfg"),
+      new File([maonoCfg("Zu viel", 6)], "many.equ"),
+    ]);
+    expect(await screen.findByRole("button", { name: "Podcast", pressed: false })).toBeInTheDocument();
+    expect(await screen.findByText("Importiert: Podcast")).toBeInTheDocument();
+    expect(screen.getByText(/^notes.txt: Das ist keine EQ-Datei/)).toBeInTheDocument();
+    expect(screen.getByText(/^many.equ: Das Preset nutzt mehr/)).toBeInTheDocument();
+    expect(backend.state.snapshot.settings.profiles).toHaveLength(1);
   });
 
   it("switches the compressor on", async () => {

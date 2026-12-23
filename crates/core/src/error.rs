@@ -26,6 +26,10 @@ pub enum Error {
     NoVoice,
     /// The plugged-in model is not known to understand this setting yet.
     Unsupported(String),
+    /// Not an EQ file of MAONO Link, or one this app cannot read.
+    PresetFormat(String),
+    /// An EQ file that uses this many parametric bands, more than the microphone has.
+    PresetTooManyBands(usize),
     Io(std::io::Error),
 }
 
@@ -42,6 +46,8 @@ impl Error {
             Error::InvalidValue(_) => "invalidValue",
             Error::NoVoice => "noVoice",
             Error::Unsupported(_) => "unsupported",
+            Error::PresetFormat(_) => "presetFormat",
+            Error::PresetTooManyBands(_) => "presetTooManyBands",
             Error::Io(_) => "io",
         }
     }
@@ -63,6 +69,8 @@ impl fmt::Display for Error {
             Error::InvalidValue(what) => write!(f, "Invalid value: {what}"),
             Error::NoVoice => write!(f, "No voice heard. Speak normally into the microphone while measuring."),
             Error::Unsupported(what) => write!(f, "Not supported yet: {what}."),
+            Error::PresetFormat(why) => write!(f, "Not a MAONO Link EQ file: {why}"),
+            Error::PresetTooManyBands(n) => write!(f, "The preset uses {n} EQ bands, the microphone has five."),
             Error::Io(e) => write!(f, "{e}"),
         }
     }

@@ -1,6 +1,7 @@
 import { Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { bandLabel, EqGraph, MiniCurve } from "@/components/eq-graph";
+import { ImportButton } from "@/components/import-button";
 import { ProfileDialog } from "@/components/profile-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle, Value } from "@/components/ui/card";
@@ -327,14 +328,17 @@ export function SoundPage() {
             {m.sound_profiles()}
           </h2>
           <span className="text-xs text-muted-foreground">{m.sound_profiles_hint()}</span>
-          <ProfileDialog
-            trigger={
-              <Button variant="outline" size="sm" className="ml-auto" disabled={eqOff}>
-                <Plus aria-hidden />
-                {m.sound_profile_new()}
-              </Button>
-            }
-          />
+          <div className="ml-auto flex gap-2">
+            <ImportButton />
+            <ProfileDialog
+              trigger={
+                <Button variant="outline" size="sm" disabled={eqOff}>
+                  <Plus aria-hidden />
+                  {m.sound_profile_new()}
+                </Button>
+              }
+            />
+          </div>
         </div>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-2.5">
           {PRESET_LIST.map((p) => (

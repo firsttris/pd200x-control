@@ -25,6 +25,7 @@ macro_rules! pd200x_commands {
             apply_change,
             apply_eq,
             save_profile,
+            import_profile,
             rename_profile,
             delete_profile,
             set_boost,

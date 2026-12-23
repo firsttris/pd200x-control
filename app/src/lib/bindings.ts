@@ -13,6 +13,7 @@ export const commands = {
 	applyChange: (change: Change, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("apply_change", { change }, options)),
 	applyEq: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("apply_eq", { id }, options)),
 	saveProfile: (name: string, options?: InvokeOptions) => typedError<Profile, CmdError>(__TAURI_INVOKE("save_profile", { name }, options)),
+	importProfile: (text: string, fallbackName: string, options?: InvokeOptions) => typedError<Profile, CmdError>(__TAURI_INVOKE("import_profile", { text, fallbackName }, options)),
 	renameProfile: (id: string, name: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("rename_profile", { id, name }, options)),
 	deleteProfile: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("delete_profile", { id }, options)),
 	setBoost: (db: number | null, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_boost", { db }, options)),

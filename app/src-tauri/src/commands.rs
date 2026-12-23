@@ -48,6 +48,11 @@ pub fn save_profile(state: State<'_, AppState>, name: String) -> CmdResult<Profi
 }
 
 #[tauri::command]
+pub fn import_profile(state: State<'_, AppState>, text: String, fallback_name: String) -> CmdResult<Profile> {
+    state.import_profile(&text, &fallback_name)
+}
+
+#[tauri::command]
 pub fn rename_profile(state: State<'_, AppState>, id: String, name: String) -> CmdResult<()> {
     state.rename_profile(&id, &name)
 }

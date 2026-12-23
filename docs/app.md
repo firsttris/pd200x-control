@@ -77,6 +77,19 @@ microphone. When the app connects, it recognises which profile the microphone ha
 
 **Own profile** saves the current EQ under a name. Hover over an own profile to rename or delete it.
 
+**Import** adds EQ files of MAONO Link as own profiles, several at once if you like; click a new
+profile to send it to the microphone. It reads:
+
+- `.cfg`, which Maono offers with its [EQ guide for the PD200W](https://faq.maono.com/docs/PD200W-microphone-eq)
+  (unzip the package first). These have the same seven bands as the PD200X.
+- `.equ`, which Maono offers for the PD300X in its
+  [download center](https://www.maono.com/pages/maono-software-download-center). These
+  have ten bands plus the filters; they are imported when at most five of the ten do
+  something, otherwise the app says so and leaves them out.
+
+Levels beyond ±12 dB are limited to what the microphone takes. A preset made for another microphone
+sounds different on yours; use it as a starting point.
+
 **Equalizer**: the curve is computed from the bands the way the microphone's DSP applies them. Drag a
 point: left and right changes the frequency, up and down the level; the mouse wheel changes the Q.
 Arrow keys do the same when a point has the focus. Below the graph, pick a band and type exact

@@ -9,6 +9,7 @@ pub mod device;
 mod error;
 pub mod flatpak;
 pub mod level;
+pub mod maono_preset;
 pub mod model;
 pub mod pipewire;
 pub mod presets;
