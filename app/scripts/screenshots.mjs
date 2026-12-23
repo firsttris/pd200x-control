@@ -48,10 +48,12 @@ const demo = (page) =>
 for (const scheme of ["dark", "light"]) {
   const suffix = scheme === "dark" ? "" : "-light";
   const page = await newPage({ colorScheme: scheme, viewport: { width: 1280, height: 860 } });
-  let loads = 0;
   const open = async (path) => {
     // A fresh load also gives a fresh mock backend with the demo data.
-    await page.goto(`${BASE}/?load=${scheme}-${++loads}#${path}`);
+    // Only the hash differs between pages, which loads nothing anew. No query for that: the router
+    // compares it too and would show no tab as active.
+    await page.goto("about:blank");
+    await page.goto(`${BASE}/#${path}`);
     await page.getByRole("navigation", { name: "Sections" }).waitFor();
     await demo(page);
   };
