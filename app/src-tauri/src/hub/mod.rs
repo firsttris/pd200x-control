@@ -2,6 +2,7 @@
 //! settings and PipeWire. The Tauri commands and the tray are thin wrappers,
 //! so this is testable with the simulator and a fake PipeWire.
 
+mod onboard;
 mod profiles;
 mod recording;
 #[cfg(test)]
@@ -9,18 +10,20 @@ mod tests;
 mod types;
 
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use pd200x_core::calibrate::{self, Proposal};
-use pd200x_core::changes::{lighting_changes, supported_on, tone_changes};
+use pd200x_core::changes::supported_on;
 use pd200x_core::level::Level;
-use pd200x_core::model::{Lighting, Settings, Tone, EQ_BANDS};
+use pd200x_core::model::{Lighting, Settings, Tone};
 use pd200x_core::pipewire::{self, Runner};
 use pd200x_core::recording::Spawner;
 use pd200x_core::registers::Features;
-use pd200x_core::{flatpak, presets, store, Change, Device};
+use pd200x_core::{flatpak, store, Change, Device};
 
+use onboard::{read_onboard, saved_changes};
 use recording::Rec;
 pub use recording::{RecordingState, RecordingStatus};
 pub use types::{presets_info, CmdError, CmdResult, DeviceInfo, PresetInfo, Snapshot};
@@ -46,6 +49,10 @@ pub struct Hub {
     device: Mutex<Option<Arc<Device>>>,
     problem: Mutex<Option<String>>,
     settings: Mutex<Settings>,
+    /// Which `settings.json` `settings` came from.
+    stamp: Mutex<store::Stamp>,
+    /// Someone else saved the settings, so `onboard` may not be what the microphone has.
+    outdated: AtomicBool,
     boost: Mutex<Option<f32>>,
     source_failed: Mutex<bool>,
     /// Tone and lighting on the device: read on connect, kept up to date by `apply`.
@@ -59,6 +66,8 @@ pub struct Hub {
     temp_dir: PathBuf,
     rec_dir: Mutex<Option<tempfile::TempDir>>,
     open: Opener,
+    /// Held while a microphone is opened and read, so only one is.
+    connecting: Mutex<()>,
 }
 
 impl Hub {
@@ -69,11 +78,14 @@ impl Hub {
         spawner: Box<dyn Spawner>,
         open: Opener,
     ) -> Hub {
+        let stamp = store::stamp(&config_dir);
         let settings = store::load(&config_dir).unwrap_or_default();
         Hub {
             device: Mutex::new(None),
             problem: Mutex::new(None),
             settings: Mutex::new(settings),
+            stamp: Mutex::new(stamp),
+            outdated: AtomicBool::new(false),
             boost: Mutex::new(None),
             source_failed: Mutex::new(false),
             onboard: Mutex::new(None),
@@ -85,34 +97,34 @@ impl Hub {
             temp_dir: std::env::temp_dir(),
             rec_dir: Mutex::new(None),
             open,
+            connecting: Mutex::new(()),
         }
     }
 
     /// Opens the microphone if it is not open (or was unplugged); after
     /// connecting, sends the saved tone and lighting when enabled. Called by
-    /// the watcher thread every second.
+    /// the watcher thread every second. The device lock is only held to look and
+    /// to store, not while the microphone is read: the level command waits for it.
     pub fn connect(&self) {
-        let mut device = self.device.lock().unwrap();
-        if device.as_ref().is_some_and(|d| d.is_alive()) {
+        let _connecting = self.connecting.lock().unwrap();
+        if self.device.lock().unwrap().as_ref().is_some_and(|d| d.is_alive()) {
+            self.follow_settings();
             return;
         }
-        *device = None;
+        *self.device.lock().unwrap() = None;
         match (self.open)() {
             Ok(d) => {
-                let settings = self.settings.lock().unwrap().clone();
+                self.reload_settings();
+                self.outdated.store(false, Ordering::SeqCst);
+                let settings = self.settings();
                 if settings.restore_on_connect {
                     let changes: Vec<Change> =
                         saved_changes(&settings).into_iter().filter(|c| supported_on(c, d.model())).collect();
                     // A failed restore is not worth losing the connection over.
                     let _ = d.apply_all(&changes);
                 }
-                let linkage = settings.lighting.is_some_and(|l| l.linkage);
-                let onboard = d.read_tone().and_then(|mut tone| {
-                    tone.source = presets::detect(&tone.eq, &settings);
-                    Ok((tone, d.read_lighting(linkage)?))
-                });
-                *self.onboard.lock().unwrap() = onboard.ok();
-                *device = Some(Arc::new(d));
+                *self.onboard.lock().unwrap() = read_onboard(&d, &settings);
+                *self.device.lock().unwrap() = Some(Arc::new(d));
                 *self.problem.lock().unwrap() = None;
             }
             Err(e) => *self.problem.lock().unwrap() = Some(e.kind().to_string()),
@@ -141,13 +153,29 @@ impl Hub {
         f(&device).map_err(CmdError::from)
     }
 
+    /// Changes the settings as they are in the file: the CLI writes it too.
     fn change_settings<T>(&self, f: impl FnOnce(&mut Settings) -> CmdResult<T>) -> CmdResult<T> {
         let mut settings = self.settings.lock().unwrap();
-        let mut next = settings.clone();
-        let out = f(&mut next)?;
-        store::save(&self.config_dir, &next)?;
+        if store::stamp(&self.config_dir) != *self.stamp.lock().unwrap() {
+            self.outdated.store(true, Ordering::SeqCst);
+        }
+        let (next, out) = store::update(&self.config_dir, f)?;
         *settings = next;
+        *self.stamp.lock().unwrap() = store::stamp(&self.config_dir);
         Ok(out)
+    }
+
+    /// Takes over what someone else (the CLI) saved.
+    fn reload_settings(&self) {
+        let mut settings = self.settings.lock().unwrap();
+        let now = store::stamp(&self.config_dir);
+        if now == *self.stamp.lock().unwrap() {
+            return;
+        }
+        let Ok(loaded) = store::load(&self.config_dir) else { return };
+        *settings = loaded;
+        *self.stamp.lock().unwrap() = now;
+        self.outdated.store(true, Ordering::SeqCst);
     }
 
     pub fn settings(&self) -> Settings {
@@ -178,27 +206,6 @@ impl Hub {
 
     pub fn level(&self) -> Level {
         self.current().map_or(Level::SILENT, |d| d.level())
-    }
-
-    /// Applies a change and remembers what the device cannot report.
-    pub fn apply(&self, change: Change) -> CmdResult<()> {
-        self.with_device(|d| d.apply(&change))?;
-        if let Some((tone, lighting)) = self.onboard.lock().unwrap().as_mut() {
-            let mut s = Settings { tone: Some(tone.clone()), lighting: Some(*lighting), ..Settings::default() };
-            remember(&mut s, &change);
-            *tone = s.tone.unwrap_or_default();
-            *lighting = s.lighting.unwrap_or_default();
-        }
-        self.change_settings(|s| {
-            remember(s, &change);
-            Ok(())
-        })
-    }
-
-    /// The tone as it is now: on the device, else as saved, else the default.
-    fn current_tone(&self) -> Tone {
-        let onboard = self.onboard.lock().unwrap().as_ref().map(|(t, _)| t.clone());
-        onboard.or_else(|| self.settings().tone).unwrap_or_default()
     }
 
     /// Mute on or off, whatever it is now (tray menu).
@@ -255,35 +262,5 @@ impl Hub {
 impl Drop for Hub {
     fn drop(&mut self) {
         self.cleanup();
-    }
-}
-/// Tone and lighting as saved, as device changes.
-fn saved_changes(s: &Settings) -> Vec<Change> {
-    let mut out = Vec::new();
-    if let Some(t) = &s.tone {
-        out.extend(tone_changes(t));
-    }
-    if let Some(l) = &s.lighting {
-        out.extend(lighting_changes(l));
-    }
-    out
-}
-
-/// Keeps tone and lighting in the settings.
-fn remember(s: &mut Settings, change: &Change) {
-    match *change {
-        Change::EqBand { index, band } => {
-            let tone = s.tone.get_or_insert_with(Tone::default);
-            tone.eq.resize(EQ_BANDS, band);
-            tone.eq[usize::from(index)] = band.clamped();
-            tone.source = None;
-        }
-        Change::Compressor(d) => s.tone.get_or_insert_with(Tone::default).compressor = d,
-        Change::Limiter(d) => s.tone.get_or_insert_with(Tone::default).limiter = d,
-        Change::RgbEnabled(on) => s.lighting.get_or_insert_with(Default::default).enabled = on,
-        Change::RgbBrightness(v) => s.lighting.get_or_insert_with(Default::default).brightness = v,
-        Change::RgbColor(c) => s.lighting.get_or_insert_with(Default::default).color = c,
-        Change::Linkage(on) => s.lighting.get_or_insert_with(Default::default).linkage = on,
-        _ => {}
     }
 }

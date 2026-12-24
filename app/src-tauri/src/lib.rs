@@ -77,6 +77,13 @@ fn opener() -> hub::Opener {
     Box::new(Device::open_system)
 }
 
+/// What the watcher does every second: finds the microphone, takes over what the CLI changed and
+/// ends a test recording at its limit (its card may not be on screen).
+fn check(hub: &hub::Hub) {
+    hub.connect();
+    let _ = hub.recording_status();
+}
+
 /// Opens the microphone when it is plugged in and reads the boost now and then.
 fn watch(hub: Arc<hub::Hub>) {
     thread::Builder::new()
@@ -84,7 +91,7 @@ fn watch(hub: Arc<hub::Hub>) {
         .spawn(move || {
             let mut tick = 0u64;
             loop {
-                hub.connect();
+                check(&hub);
                 if tick.is_multiple_of(3) {
                     hub.refresh_boost();
                 }

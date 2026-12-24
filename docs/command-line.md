@@ -1,7 +1,9 @@
 # Command line
 
 `pd200x` does everything the app does. It shares the settings with the app
-(`~/.config/pd200x-control/settings.json`), so both show the same profiles.
+(`~/.config/pd200x-control/settings.json`), so both show the same profiles; a running app follows
+what `pd200x` changes within a second. A command changes only its own setting: `pd200x compressor -9`
+leaves the EQ on the microphone as it is.
 
 ```text
 pd200x status [--json]            what the microphone reports and has, the system volume

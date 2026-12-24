@@ -128,11 +128,18 @@ peak (a single bump or click does not count). The difference to −9 dB goes to 
 first (0.42 dB per step, up to 100) and the rest to the system volume (up to +18 dB); when it is too
 loud, the system volume comes down first.
 
+## The app and the command line together
+
+Both write `settings.json`, each time from what is in the file at that moment and under a lock
+(`settings.lock`), so neither loses the other's changes. EQ, dynamics and light are saved as the
+microphone has them, never filled up with defaults. The app looks at the file once a second; when
+someone else saved it, it reads EQ, dynamics and light from the microphone again.
+
 ## The test recording
 
 `pw-record --target <PD200X source> --format s16 --rate 48000 --channels 1` writes a WAV file to a
 private directory (mode 0700, made on the first recording) in the temporary folder, stopped after 30
-seconds at the latest with SIGINT, so the WAV header is complete. The core reads it back for the
+seconds at the latest (the watcher checks that, also with another page open) with SIGINT, so the WAV header is complete. The core reads it back for the
 peak, the RMS average and a 120-point waveform. `pw-play` plays it on the default output.
 
 ## What is stored where

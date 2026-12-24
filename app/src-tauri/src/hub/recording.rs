@@ -91,7 +91,8 @@ impl Hub {
     }
 
     /// Where the recording stands; stops it at the time limit and notices
-    /// when a playback has ended.
+    /// when a playback has ended. The watcher thread asks too, so the limit holds
+    /// while the card is not on screen.
     pub fn recording_status(&self) -> CmdResult<RecordingStatus> {
         let mut rec = self.rec.lock().unwrap();
         let over = match &mut *rec {

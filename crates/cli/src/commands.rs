@@ -26,12 +26,12 @@ fn config_dir() -> Result<PathBuf> {
     store::system_config_dir().context("neither XDG_CONFIG_HOME nor HOME is set")
 }
 
-fn update_settings(f: impl FnOnce(&mut Settings)) -> Result<Settings> {
-    let dir = config_dir()?;
-    let mut s = store::load(&dir)?;
-    f(&mut s);
-    store::save(&dir, &s)?;
-    Ok(s)
+fn update_settings(f: impl FnOnce(&mut Settings)) -> Result<()> {
+    store::update(&config_dir()?, |s| {
+        f(s);
+        Ok::<_, pd200x_core::Error>(())
+    })?;
+    Ok(())
 }
 
 /// Fails before anything is saved when the model is not known to have `setting`.
@@ -42,31 +42,43 @@ fn require(device: &Device, setting: Setting) -> Result<()> {
     Ok(())
 }
 
+/// Changes EQ, compressor or limiter, starting from what the microphone has, and saves the result.
+/// Sent before it is saved: the app reads the microphone again when the file changes.
 fn apply_and_save_tone(device: &Device, change: impl FnOnce(&mut Tone)) -> Result<()> {
     require(device, Setting::Eq)?;
     require(device, Setting::Compressor)?;
-    let s = update_settings(|s| change(s.tone.get_or_insert_with(Tone::default)))?;
-    device.apply_all(&tone_changes(s.tone.as_ref().expect("just set")))?;
-    Ok(())
+    let mut tone = device.read_tone()?;
+    tone.source = presets::detect(&tone.eq, &store::load(&config_dir()?)?);
+    change(&mut tone);
+    device.apply_all(&tone_changes(&tone))?;
+    update_settings(|s| s.tone = Some(tone))
 }
 
+/// Like [`apply_and_save_tone`] for the ring light.
 fn apply_and_save_light(device: &Device, change: impl FnOnce(&mut Lighting)) -> Result<()> {
     require(device, Setting::Lighting)?;
-    let s = update_settings(|s| change(s.lighting.get_or_insert_with(Lighting::default)))?;
-    device.apply_all(&lighting_changes(s.lighting.as_ref().expect("just set")))?;
-    Ok(())
+    let linkage = store::load(&config_dir()?)?.lighting.is_some_and(|l| l.linkage);
+    let mut light = device.read_lighting(linkage)?;
+    change(&mut light);
+    device.apply_all(&lighting_changes(&light))?;
+    update_settings(|s| s.lighting = Some(light))
 }
 
-/// `off` or a threshold in dB.
-fn parse_dynamics(value: &str, min_db: f32) -> Result<Dynamics> {
+/// `off` (`None`) or a threshold in dB.
+fn parse_threshold(value: &str, min_db: f32) -> Result<Option<f32>> {
     if value == "off" {
-        return Ok(Dynamics { enabled: false, threshold_db: min_db / 2.0 });
+        return Ok(None);
     }
     let db: f32 = value.parse().map_err(|_| anyhow!("expected `off` or a threshold in dB, got `{value}`"))?;
     if !(min_db..=0.0).contains(&db) {
         bail!("the threshold must be between {min_db} and 0 dB");
     }
-    Ok(Dynamics { enabled: true, threshold_db: db })
+    Ok(Some(db))
+}
+
+/// Switching off keeps the threshold for the next time.
+fn with_threshold(now: Dynamics, threshold: Option<f32>) -> Dynamics {
+    Dynamics { enabled: threshold.is_some(), threshold_db: threshold.unwrap_or(now.threshold_db) }
 }
 
 fn parse_color(name: &str) -> Option<RgbColor> {
@@ -269,12 +281,12 @@ pub fn run(cmd: Cmd) -> Result<()> {
                 },
                 Cmd::Eq { name } => eq(&d, &name),
                 Cmd::Compressor { value } => {
-                    let c = parse_dynamics(&value, COMPRESSOR_MIN_DB)?;
-                    apply_and_save_tone(&d, |t| t.compressor = c)
+                    let c = parse_threshold(&value, COMPRESSOR_MIN_DB)?;
+                    apply_and_save_tone(&d, |t| t.compressor = with_threshold(t.compressor, c))
                 }
                 Cmd::Limiter { value } => {
-                    let l = parse_dynamics(&value, LIMITER_MIN_DB)?;
-                    apply_and_save_tone(&d, |t| t.limiter = l)
+                    let l = parse_threshold(&value, LIMITER_MIN_DB)?;
+                    apply_and_save_tone(&d, |t| t.limiter = with_threshold(t.limiter, l))
                 }
                 Cmd::Light { args } => light(&d, &args),
                 Cmd::Calibrate { seconds, apply } => calibrate_cmd(&d, seconds, apply),
@@ -291,10 +303,31 @@ mod tests {
 
     #[test]
     fn dynamics_values() {
-        assert_eq!(parse_dynamics("-9", COMPRESSOR_MIN_DB).unwrap(), Dynamics { enabled: true, threshold_db: -9.0 });
-        assert!(!parse_dynamics("off", LIMITER_MIN_DB).unwrap().enabled);
-        assert!(parse_dynamics("-50", COMPRESSOR_MIN_DB).is_err());
-        assert!(parse_dynamics("loud", COMPRESSOR_MIN_DB).is_err());
+        assert_eq!(parse_threshold("-9", COMPRESSOR_MIN_DB).unwrap(), Some(-9.0));
+        assert_eq!(parse_threshold("off", LIMITER_MIN_DB).unwrap(), None);
+        assert!(parse_threshold("-50", COMPRESSOR_MIN_DB).is_err());
+        assert!(parse_threshold("loud", COMPRESSOR_MIN_DB).is_err());
+        let now = Dynamics { enabled: true, threshold_db: -9.0 };
+        assert_eq!(with_threshold(now, None), Dynamics { enabled: false, threshold_db: -9.0 });
+        assert_eq!(with_threshold(now, Some(-3.0)).threshold_db, -3.0);
+    }
+
+    #[test]
+    fn one_setting_leaves_the_others_on_the_microphone_alone() {
+        let tmp = tempfile::tempdir().unwrap();
+        std::env::set_var("XDG_CONFIG_HOME", tmp.path());
+        let device = Device::new(Box::new(sim::Simulator::new()));
+        device.apply_all(&tone_changes(&Tone { eq: presets::NATURAL.to_vec(), ..Tone::default() })).unwrap();
+        device.apply(&Change::RgbBrightness(20)).unwrap();
+        apply_and_save_tone(&device, |t| t.compressor = with_threshold(t.compressor, Some(-9.0))).unwrap();
+        light(&device, &["cyan".into()]).unwrap();
+        let tone = device.read_tone().unwrap();
+        assert!(presets::same_eq(&tone.eq, &presets::NATURAL));
+        assert!(tone.compressor.enabled);
+        assert_eq!(device.read_lighting(false).unwrap().brightness, 20);
+        let saved = store::load(&config_dir().unwrap()).unwrap();
+        assert_eq!(saved.tone.unwrap().source.as_deref(), Some("natural"));
+        assert_eq!(saved.lighting.unwrap().color, RgbColor::Cyan);
     }
 
     #[test]

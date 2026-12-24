@@ -83,7 +83,14 @@ impl Hub {
                 t.source = None;
             }
             Ok(())
-        })
+        })?;
+        if let Some((t, _)) = self.onboard.lock().unwrap().as_mut() {
+            // Another profile or preset may sound the same.
+            if t.source.as_deref() == Some(id) {
+                t.source = presets::detect(&t.eq, &self.settings());
+            }
+        }
+        Ok(())
     }
 }
 

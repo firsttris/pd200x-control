@@ -4,12 +4,13 @@ use std::os::unix::fs::PermissionsExt;
 
 use super::profiles::unique_id;
 use super::*;
+use pd200x_core::changes::tone_changes;
 use pd200x_core::model::Profile;
 use pd200x_core::model::{Dynamics, MicModel, RgbColor};
 use pd200x_core::protocol::reg;
 use pd200x_core::recording::{self, Process};
 use pd200x_core::sim::Simulator;
-use pd200x_core::Error;
+use pd200x_core::{presets, Error};
 
 #[test]
 fn ids_from_names() {
@@ -18,21 +19,6 @@ fn ids_from_names() {
     assert_eq!(unique_id("Podcast", &[p("podcast")]), "podcast-2");
     assert_eq!(unique_id("Natural", &[]), "profile-natural");
     assert_eq!(unique_id("!!!", &[]), "profile-");
-}
-
-#[test]
-fn remember_keeps_tone_and_lighting() {
-    let mut s = Settings::default();
-    remember(&mut s, &Change::RgbColor(RgbColor::Blue));
-    remember(&mut s, &Change::Compressor(Dynamics { enabled: true, threshold_db: -9.0 }));
-    let band = presets::NATURAL[2];
-    remember(&mut s, &Change::EqBand { index: 2, band });
-    remember(&mut s, &Change::Gain(10));
-    assert_eq!(s.lighting.unwrap().color, RgbColor::Blue);
-    let tone = s.tone.unwrap();
-    assert_eq!(tone.compressor.threshold_db, -9.0);
-    assert_eq!(tone.eq[2], band);
-    assert_eq!(tone.source, None);
 }
 
 struct FakeProcess {
@@ -250,7 +236,7 @@ fn reads_the_device_state_on_connect() {
 fn a_pd300x_shows_its_model_and_features() {
     let tmp = tempfile::tempdir().unwrap();
     let mut settings = Settings { restore_on_connect: true, ..Settings::default() };
-    remember(&mut settings, &Change::RgbColor(RgbColor::Green));
+    settings.lighting = Some(Lighting { color: RgbColor::Green, ..Lighting::default() });
     store::save(tmp.path(), &settings).unwrap();
     let sim = Simulator::pd300x_with_defaults();
     let s2 = sim.clone();
@@ -304,7 +290,7 @@ fn a_failed_source_shows_in_the_snapshot() {
 fn restores_saved_settings_on_connect() {
     let tmp = tempfile::tempdir().unwrap();
     let mut settings = Settings { restore_on_connect: true, ..Settings::default() };
-    remember(&mut settings, &Change::RgbColor(RgbColor::Green));
+    settings.lighting = Some(Lighting { color: RgbColor::Green, ..Lighting::default() });
     store::save(tmp.path(), &settings).unwrap();
     let sim = Simulator::new();
     let s2 = sim.clone();
@@ -338,6 +324,97 @@ fn imports_maono_files_as_own_profiles_without_a_microphone() {
 
     let saved = store::load(tmp.path()).unwrap();
     assert_eq!(saved.profiles.len(), 3);
-    assert_eq!(saved.profiles[0].eq.len(), EQ_BANDS);
+    assert_eq!(saved.profiles[0].eq.len(), pd200x_core::model::EQ_BANDS);
     assert_eq!(saved.tone, None);
+}
+
+/// A hub on the simulator, whose registers outlive it like the microphone's.
+fn hub_on(dir: &std::path::Path, sim: &Simulator) -> Hub {
+    let sim = sim.clone();
+    let open: Opener = Box::new(move || Ok(Device::new(Box::new(sim.clone()))));
+    Hub::new(dir.to_path_buf(), native(), Box::new(FakePipeWire), Box::new(FakeSpawner), open)
+}
+
+fn source(hub: &Hub) -> Option<String> {
+    hub.snapshot().tone.unwrap().source
+}
+
+#[test]
+fn deleting_the_active_profile_forgets_it_as_the_source() {
+    let tmp = tempfile::tempdir().unwrap();
+    let hub = hub_on(tmp.path(), &Simulator::new());
+    hub.connect();
+    hub.apply(Change::EqBand { index: 2, band: presets::NATURAL[2] }).unwrap();
+    hub.save_profile("Podcast").unwrap();
+    assert_eq!(source(&hub).as_deref(), Some("podcast"));
+    hub.delete_profile("podcast").unwrap();
+    assert_eq!(source(&hub), None);
+}
+
+#[test]
+fn restoring_does_not_flatten_an_eq_the_app_only_read() {
+    let tmp = tempfile::tempdir().unwrap();
+    let sim = Simulator::new();
+    let changes = tone_changes(&Tone { eq: presets::NATURAL.to_vec(), ..Tone::default() });
+    Device::new(Box::new(sim.clone())).apply_all(&changes).unwrap();
+    let hub = hub_on(tmp.path(), &sim);
+    hub.connect();
+    hub.apply(Change::Compressor(Dynamics { enabled: true, threshold_db: -9.0 })).unwrap();
+    hub.set_restore_on_connect(true).unwrap();
+    drop(hub);
+    let replugged = hub_on(tmp.path(), &sim);
+    replugged.connect();
+    assert_eq!(source(&replugged).as_deref(), Some("natural"));
+}
+
+#[test]
+fn follows_what_the_cli_changes_and_keeps_it() {
+    let tmp = tempfile::tempdir().unwrap();
+    let sim = Simulator::new();
+    let hub = hub_on(tmp.path(), &sim);
+    hub.connect();
+    assert_eq!(source(&hub).as_deref(), Some("flat"));
+    // As the CLI does: send, then save
+    let deep = Tone { source: Some("deep".into()), eq: presets::DEEP.to_vec(), ..Tone::default() };
+    Device::new(Box::new(sim.clone())).apply_all(&tone_changes(&deep)).unwrap();
+    store::update(tmp.path(), |s| {
+        s.tone = Some(deep.clone());
+        s.boost_db = 17.0;
+        Ok::<_, Error>(())
+    })
+    .unwrap();
+    // Even before the watcher looks, a change of the app does not lose the CLI's
+    hub.set_restore_on_connect(true).unwrap();
+    assert_eq!(store::load(tmp.path()).unwrap().boost_db, 17.0);
+    hub.connect();
+    assert_eq!(source(&hub).as_deref(), Some("deep"));
+    assert!(presets::same_eq(&hub.save_profile("Mine").unwrap().eq, &deep.eq));
+}
+
+#[test]
+fn the_level_does_not_wait_for_a_connecting_microphone() {
+    let tmp = tempfile::tempdir().unwrap();
+    let sim = Simulator::new();
+    sim.set_delay(Duration::from_millis(5));
+    let hub = Arc::new(hub_on(tmp.path(), &sim));
+    let connecting = hub.clone();
+    let thread = std::thread::spawn(move || connecting.connect());
+    std::thread::sleep(Duration::from_millis(20));
+    let asked = std::time::Instant::now();
+    hub.level();
+    assert!(asked.elapsed() < Duration::from_millis(50), "{:?}", asked.elapsed());
+    thread.join().unwrap();
+    assert!(hub.snapshot().live.is_some());
+}
+
+#[test]
+fn a_recording_ends_at_the_limit() {
+    let tmp = tempfile::tempdir().unwrap();
+    let hub = hub_on(tmp.path(), &Simulator::new());
+    hub.start_recording().unwrap();
+    if let Rec::Recording { started, .. } = &mut *hub.rec.lock().unwrap() {
+        *started -= Duration::from_secs(u64::from(recording::MAX_SECONDS));
+    }
+    crate::check(&hub);
+    assert!(matches!(*hub.rec.lock().unwrap(), Rec::Ready(_)));
 }
