@@ -43,8 +43,8 @@ pub async fn apply_eq(state: State<'_, AppState>, id: String) -> CmdResult<()> {
 }
 
 #[tauri::command]
-pub fn save_profile(state: State<'_, AppState>, name: String) -> CmdResult<Profile> {
-    state.save_profile(&name)
+pub async fn save_profile(state: State<'_, AppState>, name: String) -> CmdResult<Profile> {
+    blocking(&state, move |hub| hub.save_profile(&name)).await
 }
 
 #[tauri::command]

@@ -13,10 +13,12 @@ use super::{CmdResult, Hub};
 impl Hub {
     /// Applies a change and remembers what the device cannot report.
     pub fn apply(&self, change: Change) -> CmdResult<()> {
-        self.with_device(|d| d.apply(&change))?;
         if !is_remembered(&change) {
-            return Ok(());
+            return self.with_device(|d| d.apply(&change));
         }
+        // Saved is the whole tone or light: the rest has to be what the CLI may just have set.
+        self.follow_settings();
+        self.with_device(|d| d.apply(&change))?;
         let onboard = self.onboard.lock().unwrap().as_mut().map(|(tone, lighting)| {
             remember(tone, lighting, &change);
             (tone.clone(), *lighting)
@@ -29,6 +31,7 @@ impl Hub {
 
     /// The tone as it is now: on the device, else as saved, else the default.
     pub(super) fn current_tone(&self) -> Tone {
+        self.follow_settings();
         let onboard = self.onboard.lock().unwrap().as_ref().map(|(t, _)| t.clone());
         onboard.or_else(|| self.settings().tone).unwrap_or_default()
     }
@@ -37,12 +40,13 @@ impl Hub {
     /// that failed before.
     pub(super) fn follow_settings(&self) {
         self.reload_settings();
-        let changed = self.outdated.swap(false, Ordering::SeqCst);
         let Ok(device) = self.current() else { return };
-        let missing = Features::of(device.model()).eq && self.onboard.lock().unwrap().is_none();
+        // The lock is held while reading, so a change made meanwhile is remembered after it, and
+        // nobody who sees `outdated` cleared gets the old values.
+        let mut onboard = self.onboard.lock().unwrap();
+        let changed = self.outdated.swap(false, Ordering::SeqCst);
+        let missing = Features::of(device.model()).eq && onboard.is_none();
         if changed || missing {
-            // The lock is held while reading, so a change made meanwhile is remembered after it.
-            let mut onboard = self.onboard.lock().unwrap();
             if let Some(read) = read_onboard(&device, &self.settings()) {
                 *onboard = Some(read);
             }

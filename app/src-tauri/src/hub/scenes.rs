@@ -22,6 +22,7 @@ impl Hub {
         if name.trim().is_empty() {
             return Err(Error::InvalidValue("empty name".into()).into());
         }
+        self.follow_settings();
         let scene = self.scene_now(name, &self.with_device(Device::read_live)?);
         self.change_settings(|s| Ok(scenes::save(&mut s.scenes, scene)))
     }

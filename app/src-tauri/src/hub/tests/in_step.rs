@@ -63,3 +63,40 @@ fn follows_what_the_cli_changes_and_keeps_it() {
     assert_eq!(source(&hub).as_deref(), Some("deep"));
     assert!(presets::same_eq(&hub.save_profile("Mine").unwrap().eq, &deep.eq));
 }
+
+/// As the CLI does: the microphone first, then the file.
+fn cli_sets(dir: &std::path::Path, sim: &Simulator, tone: &Tone) {
+    Device::new(Box::new(sim.clone())).apply_all(&tone_changes(tone)).unwrap();
+    store::update(dir, |s| {
+        s.tone = Some(tone.clone());
+        Ok::<_, Error>(())
+    })
+    .unwrap();
+}
+
+#[test]
+fn a_change_right_after_the_cli_keeps_its_sound() {
+    let tmp = tempfile::tempdir().unwrap();
+    let sim = Simulator::new();
+    let hub = hub_on(tmp.path(), &sim);
+    hub.connect();
+    cli_sets(tmp.path(), &sim, &Tone { source: Some("deep".into()), eq: presets::DEEP.to_vec(), ..Tone::default() });
+    // The watcher has not looked yet
+    hub.apply(Change::Compressor(Dynamics { enabled: true, threshold_db: -9.0 })).unwrap();
+    let saved = store::load(tmp.path()).unwrap().tone.unwrap();
+    assert!(presets::same_eq(&saved.eq, &presets::DEEP), "saved {:?}", saved.source);
+    assert!(saved.compressor.enabled);
+}
+
+#[test]
+fn a_preset_right_after_the_cli_keeps_its_compressor() {
+    let tmp = tempfile::tempdir().unwrap();
+    let sim = Simulator::new();
+    let hub = hub_on(tmp.path(), &sim);
+    hub.connect();
+    let compressor = Dynamics { enabled: true, threshold_db: -9.0 };
+    cli_sets(tmp.path(), &sim, &Tone { compressor, ..Tone::default() });
+    hub.apply_eq("natural").unwrap();
+    assert_eq!(sim.get(reg::COMPRESSOR_ENABLE), 1, "on the microphone");
+    assert_eq!(hub.snapshot().tone.unwrap().compressor, compressor);
+}

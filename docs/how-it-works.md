@@ -145,8 +145,9 @@ back once the dragging has stopped.
 
 Both write `settings.json`, each time from what is in the file at that moment and under a lock
 (`settings.lock`), so neither loses the other's changes. EQ, dynamics and light are saved as the
-microphone has them, never filled up with defaults. The app looks at the file once a second; when
-someone else saved it, it reads EQ, dynamics and light from the microphone again.
+microphone has them, never filled up with defaults. The app looks at the file once a second and
+before it changes or saves one of these; when someone else saved it, it reads EQ, dynamics and light
+from the microphone again.
 
 ## The test recording
 
