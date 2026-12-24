@@ -25,7 +25,8 @@ peak of the last one and a half seconds. Speech peaks belong in the green target
 loud enough for every call and recording, with room before it clips. Blue is quieter than that,
 yellow louder, red about to clip.
 
-**Mute**: the same as the button on the microphone; its LED turns red.
+**Mute**: the same as the button on the microphone; its LED turns red. On the other pages the button
+is at the top.
 
 **Microphone gain** is the preamp in the microphone, 0 to 100 (about 0 to +42 dB). The distances
 under the slider are MAONO's rule of thumb: the closer you speak, the less gain you need. At 100 the
@@ -79,7 +80,9 @@ shape too. The recording is a temporary file that is deleted when the app quits.
 Bright, Natural, Classic, Deep), each with its curve, and your own profiles. A click sends it to the
 microphone. When the app connects, it recognises which profile the microphone has.
 
-**Own profile** saves the current EQ under a name. Hover over an own profile to rename or delete it.
+**Own profile** saves the current EQ under a name. The buttons
+on an own profile rename and delete it; a deleted one can be taken back with **Undo** for a few
+seconds.
 
 **Import** adds EQ files of MAONO Link as own profiles, several at once if you like; click a new
 profile to send it to the microphone. It reads:
@@ -95,8 +98,9 @@ Levels beyond ±12 dB are limited to what the microphone takes. A preset made fo
 sounds different on yours; use it as a starting point.
 
 **Equalizer**: the curve is computed from the bands the way the microphone's DSP applies them. Drag a
-point: left and right changes the frequency, up and down the level; the mouse wheel changes the Q.
-Arrow keys do the same when a point has the focus. Below the graph, pick a band and type exact
+point: left and right changes the frequency, up and down the level; the mouse wheel over a
+point changes its Q. Points of bands at the same frequency stand side by side. The arrow keys move a
+point that has the focus. Below the graph, pick a band and type exact
 values: type (peak, low shelf, high shelf), frequency, level and Q. HP and LP are the high-pass and
 low-pass filters; only their frequency can be changed. Once you change a band, the EQ is a
 "custom setting"; **Reset** then sets Flat (on a profile it sends the profile again).

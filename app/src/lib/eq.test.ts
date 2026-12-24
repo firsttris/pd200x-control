@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type EqBand, PRESETS } from "./bindings";
-import { curvePath, freqToX, responseAt, roundFreq, xToFreq } from "./eq";
+import { curvePath, freqToX, responseAt, roundFreq, spread, xToFreq } from "./eq";
 
 const peak = (frequency: number, gainDb: number, q = 1): EqBand => ({
   enabled: true,
@@ -61,5 +61,40 @@ describe("axis", () => {
     const d = curvePath(bands("natural"), 100, 40, 15, 10);
     expect(d.startsWith("M0.0 ")).toBe(true);
     expect(d.split("L")).toHaveLength(11);
+  });
+});
+
+describe("spread", () => {
+  const options = { gap: 30, min: 16, max: 984, fixed: null };
+
+  it("pulls handles on the same spot apart, in band order", () => {
+    const at = (x: number, y = 110) => ({ x, y });
+    const xs = spread([at(700), at(558), at(558), at(558), at(560, 20)], options);
+    expect(xs[0]).toBe(700);
+    expect(xs[2] - xs[1]).toBeGreaterThan(29);
+    expect(xs[3] - xs[2]).toBeGreaterThan(29);
+    expect(Math.abs(xs[2] - 558)).toBeLessThan(5);
+    expect(xs[4]).toBe(560);
+  });
+
+  it("stays in the graph and leaves the dragged one where it is", () => {
+    const xs = spread(
+      [
+        { x: 2, y: 0 },
+        { x: 2, y: 0 },
+      ],
+      options,
+    );
+    expect(xs[0]).toBe(16);
+    expect(xs[1]).toBeGreaterThan(45);
+    expect(
+      spread(
+        [
+          { x: 100, y: 0 },
+          { x: 100, y: 0 },
+        ],
+        { ...options, fixed: 0 },
+      ),
+    ).toEqual([100, 100]);
   });
 });

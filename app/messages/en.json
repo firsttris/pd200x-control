@@ -158,5 +158,7 @@
   "basics_volume_reset": "Set to 100 %",
   "source_muted_title": "The microphone is muted in the system",
   "source_muted_text": "Nobody hears you, even though the mute on the microphone is off.",
-  "source_unmute": "Unmute"
+  "source_unmute": "Unmute",
+  "sound_deleted": "Deleted the profile “{name}”",
+  "common_undo": "Undo"
 }

@@ -158,5 +158,7 @@
   "basics_volume_reset": "Auf 100 % stellen",
   "source_muted_title": "Das Mikrofon ist im System stummgeschaltet",
   "source_muted_text": "Niemand hört dich, auch wenn die Stummschaltung am Mikrofon aus ist.",
-  "source_unmute": "Stummschaltung aufheben"
+  "source_unmute": "Stummschaltung aufheben",
+  "sound_deleted": "Profil „{name}“ gelöscht",
+  "common_undo": "Rückgängig"
 }

@@ -63,6 +63,11 @@ pub fn delete_profile(state: State<'_, AppState>, id: String) -> CmdResult<()> {
 }
 
 #[tauri::command]
+pub fn restore_profile(state: State<'_, AppState>, profile: Profile, index: u32) -> CmdResult<()> {
+    state.restore_profile(profile, index)
+}
+
+#[tauri::command]
 pub async fn set_boost(state: State<'_, AppState>, db: f32) -> CmdResult<()> {
     blocking(&state, move |hub| hub.set_boost(db)).await
 }

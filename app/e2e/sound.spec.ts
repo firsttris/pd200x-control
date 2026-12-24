@@ -19,6 +19,20 @@ test("a preset, then dragging an EQ point makes it custom", async ({ app }) => {
   expect(band.gainDb).toBeGreaterThan(2.5);
 });
 
+test("the wheel on an EQ point changes Q and does not scroll the page", async ({ app }) => {
+  await app.setViewportSize({ width: 1000, height: 560 });
+  await app.getByRole("link", { name: "Klang" }).click();
+  const handle = app.getByRole("slider", { name: "Band 3" });
+  await handle.scrollIntoViewIfNeeded();
+  // Flat has bands 2, 3 and 4 at 1 kHz: each must be reachable
+  await handle.hover();
+  const main = app.locator("main");
+  const before = await main.evaluate((el) => el.scrollTop);
+  await app.mouse.wheel(0, -100);
+  await expect.poll(() => mockState<number>(app, "snapshot.tone.eq.2.q")).toBeCloseTo(0.79);
+  expect(await main.evaluate((el) => el.scrollTop)).toBe(before);
+});
+
 test("an own profile can be saved and picked again", async ({ app }) => {
   await app.getByRole("link", { name: "Klang" }).click();
   await app.getByRole("button", { name: "Tief", exact: true }).click();

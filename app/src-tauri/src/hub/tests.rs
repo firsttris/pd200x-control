@@ -347,8 +347,18 @@ fn deleting_the_active_profile_forgets_it_as_the_source() {
     hub.apply(Change::EqBand { index: 2, band: presets::NATURAL[2] }).unwrap();
     hub.save_profile("Podcast").unwrap();
     assert_eq!(source(&hub).as_deref(), Some("podcast"));
+    hub.save_profile("Second").unwrap();
+    hub.apply_eq("podcast").unwrap();
+    let podcast = hub.settings().profiles[0].clone();
+    hub.delete_profile("second").unwrap();
     hub.delete_profile("podcast").unwrap();
     assert_eq!(source(&hub), None);
+    // Taken back, it is recognised again
+    hub.save_profile("Third").unwrap();
+    hub.delete_profile("third").unwrap();
+    hub.restore_profile(podcast.clone(), 0).unwrap();
+    assert_eq!(source(&hub).as_deref(), Some("podcast"));
+    assert!(hub.restore_profile(podcast, 0).is_err());
 }
 
 #[test]

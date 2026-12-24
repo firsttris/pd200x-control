@@ -16,6 +16,7 @@ export const commands = {
 	importProfile: (text: string, fallbackName: string, options?: InvokeOptions) => typedError<Profile, CmdError>(__TAURI_INVOKE("import_profile", { text, fallbackName }, options)),
 	renameProfile: (id: string, name: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("rename_profile", { id, name }, options)),
 	deleteProfile: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("delete_profile", { id }, options)),
+	restoreProfile: (profile: Profile, index: number, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("restore_profile", { profile, index }, options)),
 	setBoost: (db: number | null, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_boost", { db }, options)),
 	setSourceMuted: (muted: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_source_muted", { muted }, options)),
 	calibrate: (seconds: number, options?: InvokeOptions) => typedError<Proposal, CmdError>(__TAURI_INVOKE("calibrate", { seconds }, options)),

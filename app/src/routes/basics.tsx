@@ -10,9 +10,10 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { UnsupportedNote } from "@/components/unsupported-note";
 import { MAX_BOOST_DB } from "@/lib/bindings";
+import { useDraft } from "@/lib/draft";
 import { featuresOf, modelOf } from "@/lib/features";
 import { dbToPercent, formatDb, formatNumber, percentToDb } from "@/lib/format";
-import { useApply, useDraft, useLevel, useSetBoost, useSetProtected, useSnapshot } from "@/lib/queries";
+import { useApply, useLevel, useSetBoost, useSetProtected, useSnapshot } from "@/lib/queries";
 import { cn, num, useMediaQuery } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
@@ -114,7 +115,7 @@ function BoostControl({
   const [confirm, setConfirm] = useState<boolean | null>(null);
   const available = boostDb !== null;
   const db = num(boostDb);
-  const draft = useDraft(dbToPercent(db), (p) => setBoost.mutate(percentToDb(p)), 120);
+  const draft = useDraft(dbToPercent(db), (p) => setBoost.mutateAsync(percentToDb(p)), { ms: 120 });
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2.5">
@@ -224,7 +225,7 @@ function SliderRow({
   max: number;
   disabled: boolean;
   suffix?: string;
-  onSend: (v: number) => void;
+  onSend: (v: number) => Promise<unknown>;
 }) {
   const draft = useDraft(value, onSend);
   return (
@@ -285,7 +286,7 @@ export function BasicsPage() {
                 value={gain}
                 max={100}
                 disabled={!connected || !f.gain}
-                onSend={(v) => apply.mutate({ kind: "gain", value: v })}
+                onSend={(v) => apply.mutateAsync({ kind: "gain", value: v })}
               />
               {connected && !f.gain && <UnsupportedNote model={model} />}
               <div className="grid grid-cols-3 text-center text-[11px] text-muted-foreground">
@@ -330,7 +331,7 @@ export function BasicsPage() {
                 value={live?.headphone ?? 0}
                 max={100}
                 disabled={!connected || !f.headphone}
-                onSend={(v) => apply.mutate({ kind: "headphone", value: v })}
+                onSend={(v) => apply.mutateAsync({ kind: "headphone", value: v })}
               />
             </Card>
 
@@ -354,7 +355,7 @@ export function BasicsPage() {
                 max={40}
                 suffix=" / 40"
                 disabled={!connected || !f.noiseCancellation || !live?.noiseCancellation}
-                onSend={(v) => apply.mutate({ kind: "ncStrength", value: v })}
+                onSend={(v) => apply.mutateAsync({ kind: "ncStrength", value: v })}
               />
               {connected && !f.noiseCancellation && <UnsupportedNote model={model} />}
             </Card>

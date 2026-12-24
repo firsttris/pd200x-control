@@ -89,6 +89,19 @@ export function uniqueId(name: string, profiles: Profile[]): string {
   return `${base}-${n}`;
 }
 
+/** Which own profile or preset sounds like this, like `presets::detect` in the core. */
+function detect(eq: EqBand[], profiles: Profile[] = []): string | null {
+  const presets = PRESETS as unknown as { id: string; eq: EqBand[] }[];
+  const same = (a: EqBand, b: EqBand) =>
+    a.enabled === b.enabled &&
+    (!a.enabled ||
+      (a.filter === b.filter &&
+        a.frequency === b.frequency &&
+        Math.abs((a.gainDb ?? 0) - (b.gainDb ?? 0)) < 0.05 &&
+        Math.abs((a.q ?? 1) - (b.q ?? 1)) < 0.011));
+  return [...profiles, ...presets].find((p) => p.eq.every((band, i) => same(band, eq[i])))?.id ?? null;
+}
+
 /** A recording of the simulated voice: peaks at `voiceDb` plus the boost. */
 export function fakeRecording(durationMs: number, peakDb: number): RecordingInfo {
   const scale = 10 ** (peakDb / 20);
@@ -202,6 +215,15 @@ export function createMockBackend(state: MockState = initialState()) {
       for (const tone of [settings().tone, state.snapshot.tone]) {
         if (tone && tone.source === id) tone.source = null;
       }
+      if (state.snapshot.tone) state.snapshot.tone.source ??= detect(state.snapshot.tone.eq, settings().profiles);
+      return null;
+    },
+    restore_profile: ({ profile, index }) => {
+      const p = structuredClone(profile) as Profile;
+      const profiles = settings().profiles ?? [];
+      if (profiles.some((q) => q.id === p.id)) fail("invalidValue", `profile ${p.id}`);
+      settings().profiles = [...profiles.slice(0, Number(index)), p, ...profiles.slice(Number(index))];
+      if (state.snapshot.tone) state.snapshot.tone.source ??= detect(state.snapshot.tone.eq, settings().profiles);
       return null;
     },
     set_boost: ({ db }) => {

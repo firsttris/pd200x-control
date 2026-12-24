@@ -133,6 +133,12 @@ peak (a single bump or click does not count). The difference to −9 dB goes to 
 first (0.42 dB per step, up to 100) and the rest to the system volume (up to +18 dB); when it is too
 loud, the system volume comes down first.
 
+## Dragging
+
+While a slider or an EQ point is dragged the app shows the new value at once and sends one value at a
+time, at most a dozen a second and always the last one (`app/src/lib/draft.ts`). It reads the state
+back once the dragging has stopped.
+
 ## The app and the command line together
 
 Both write `settings.json`, each time from what is in the file at that moment and under a lock

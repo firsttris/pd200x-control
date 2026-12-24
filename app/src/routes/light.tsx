@@ -3,8 +3,9 @@ import { Card, CardTitle, Value } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import type { RgbColor } from "@/lib/bindings";
+import { useDraft } from "@/lib/draft";
 import { featuresOf, modelOf } from "@/lib/features";
-import { useApply, useDraft, useSnapshot } from "@/lib/queries";
+import { useApply, useSnapshot } from "@/lib/queries";
 import { lightingOf } from "@/lib/snapshot";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
@@ -30,7 +31,7 @@ export function LightPage() {
   const known = featuresOf(data).lighting;
   const connected = !!data?.live && known;
   const light = lightingOf(data);
-  const brightness = useDraft(light.brightness, (v) => apply.mutate({ kind: "rgbBrightness", value: v }));
+  const brightness = useDraft(light.brightness, (v) => apply.mutateAsync({ kind: "rgbBrightness", value: v }));
   const lit = light.enabled && !(light.linkage && data?.live?.mute);
   const colorName = COLORS.find((c) => c.id === light.color)?.label() ?? "";
   return (

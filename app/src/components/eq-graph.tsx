@@ -1,6 +1,6 @@
-import { type KeyboardEvent, type PointerEvent, useRef } from "react";
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import type { EqBand } from "@/lib/bindings";
-import { curvePath, DB_RANGE, freqToX, HPF_INDEX, LPF_INDEX, roundFreq, xToFreq } from "@/lib/eq";
+import { curvePath, DB_RANGE, freqToX, HPF_INDEX, LPF_INDEX, roundFreq, spread, xToFreq } from "@/lib/eq";
 import { formatDb, formatHz } from "@/lib/format";
 import { clamp, cn, num } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
@@ -28,27 +28,79 @@ export function EqGraph({
   selected,
   disabled,
   onSelect,
+  onDrag,
   onChange,
 }: {
   bands: EqBand[];
   selected: number;
   disabled?: boolean;
   onSelect: (index: number) => void;
+  /** While a handle is dragged; the last one also goes to `onChange`. */
+  onDrag: (index: number, band: EqBand) => void;
   onChange: (index: number, band: EqBand) => void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
-  const dragging = useRef<number | null>(null);
+  // The handle held, and how far from the band's own place it was grabbed.
+  const grab = useRef<{ index: number; dx: number; dy: number; band: EqBand | null } | null>(null);
+  const [moving, setMoving] = useState<number | null>(null);
 
-  const fromPointer = (e: PointerEvent, index: number) => {
+  /** The pointer in the graph, 0 … 1 both ways. */
+  const position = (e: PointerEvent) => {
     const rect = svg.current?.getBoundingClientRect();
-    if (!rect) return;
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    const band = bands[index];
-    const frequency = roundFreq(xToFreq(x));
-    const gainDb = isPass(index) ? num(band.gainDb) : Math.round(clamp((0.5 - y) * 2 * DB_RANGE, -12, 12) * 2) / 2;
-    onChange(index, { ...band, enabled: true, frequency, gainDb });
+    if (!rect?.width || !rect.height) return null;
+    return { x: (e.clientX - rect.left) / rect.width, y: (e.clientY - rect.top) / rect.height };
   };
+
+  const down = (e: PointerEvent, index: number) => {
+    onSelect(index);
+    const at = position(e);
+    if (!at) return;
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    const band = bands[index];
+    grab.current = { index, dx: at.x - freqToX(band.frequency), dy: at.y - yOf(num(band.gainDb)) / H, band: null };
+  };
+
+  const move = (e: PointerEvent) => {
+    const at = position(e);
+    const held = grab.current;
+    if (!at || !held) return;
+    const { index } = held;
+    const band = bands[index];
+    const gainDb = isPass(index)
+      ? num(band.gainDb)
+      : Math.round(clamp((0.5 - (at.y - held.dy)) * 2 * DB_RANGE, -12, 12) * 2) / 2;
+    held.band = { ...band, enabled: true, frequency: roundFreq(xToFreq(at.x - held.dx)), gainDb };
+    setMoving(index);
+    onDrag(index, held.band);
+  };
+
+  const release = () => {
+    const held = grab.current;
+    grab.current = null;
+    setMoving(null);
+    if (held?.band) onChange(held.index, held.band);
+  };
+
+  // React listens to the wheel passively, where the page cannot be kept from scrolling.
+  const wheel = useRef<(e: WheelEvent) => void>(() => {});
+  useEffect(() => {
+    wheel.current = (e) => {
+      const handle = (e.target as Element).closest<SVGElement>("[data-band]");
+      if (!handle || disabled) return;
+      e.preventDefault();
+      const index = Number(handle.dataset.band);
+      if (isPass(index) || e.deltaY === 0) return;
+      const band = bands[index];
+      const q = clamp(Math.round((num(band.q, 1) + (e.deltaY < 0 ? 0.1 : -0.1)) * 100) / 100, 0.1, 10);
+      onChange(index, { ...band, q });
+    };
+  });
+  useEffect(() => {
+    const el = svg.current;
+    const listen = (e: WheelEvent) => wheel.current(e);
+    el?.addEventListener("wheel", listen, { passive: false });
+    return () => el?.removeEventListener("wheel", listen);
+  }, []);
 
   const key = (e: KeyboardEvent, index: number) => {
     const band = bands[index];
@@ -69,16 +121,25 @@ export function EqGraph({
     onChange(index, { ...band, enabled: true, ...next });
   };
 
+  const points = bands.map((band, i) => ({
+    x: freqToX(band.frequency) * W,
+    y: isPass(i) ? H / 2 : yOf(num(band.gainDb)),
+  }));
+  // Handles at 20 Hz or 22 kHz stay fully inside the graph.
+  const xs = spread(points, { gap: 30, min: 16, max: W - 16, fixed: moving });
+
   return (
+    // biome-ignore lint/a11y/useSemanticElements: an SVG cannot be a <fieldset>
     <svg
       ref={svg}
       viewBox={`0 0 ${W} ${H}`}
       className={cn("block h-auto w-full touch-none select-none rounded-xl bg-card-inset", disabled && "opacity-60")}
-      role="img"
+      role="group"
       aria-label={m.eq_graph_label()}
-      onPointerMove={(e) => dragging.current !== null && fromPointer(e, dragging.current)}
-      onPointerUp={() => (dragging.current = null)}
-      onPointerLeave={() => (dragging.current = null)}
+      onPointerMove={move}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onPointerLeave={release}
     >
       {GRID_HZ.map((f) => (
         <g key={f}>
@@ -98,10 +159,15 @@ export function EqGraph({
       ))}
       <path d={`${curvePath(bands, W, H)} L${W} ${H / 2} L0 ${H / 2} Z`} className="fill-accent/10" />
       <path d={curvePath(bands, W, H)} className="fill-none stroke-accent" strokeWidth={2.5} />
+      {/* From a handle that was moved aside to its band's own place. */}
+      {points.map(({ x, y }, i) =>
+        Math.abs(xs[i] - x) > 4 ? (
+          <line key={bandLabel(i)} x1={xs[i]} x2={x} y1={y} y2={y} className="stroke-muted-foreground" />
+        ) : null,
+      )}
       {bands.map((band, i) => {
-        // Handles at 20 Hz or 22 kHz stay fully inside the graph.
-        const cx = clamp(freqToX(band.frequency) * W, 16, W - 16);
-        const cy = isPass(i) ? H / 2 : yOf(num(band.gainDb));
+        const cx = xs[i];
+        const cy = points[i].y;
         const active = i === selected;
         const label = bandLabel(i);
         return (
@@ -115,16 +181,8 @@ export function EqGraph({
             aria-valuenow={band.frequency}
             aria-valuetext={`${formatHz(band.frequency)}${isPass(i) ? "" : `, ${formatDb(num(band.gainDb), { signed: true })}`}`}
             className={cn("cursor-grab outline-none", disabled && "pointer-events-none")}
-            onPointerDown={(e) => {
-              (e.target as Element).setPointerCapture?.(e.pointerId);
-              dragging.current = i;
-              onSelect(i);
-            }}
-            onWheel={(e) => {
-              if (isPass(i)) return;
-              const q = clamp(Math.round((num(band.q, 1) + (e.deltaY < 0 ? 0.1 : -0.1)) * 100) / 100, 0.1, 10);
-              onChange(i, { ...band, q });
-            }}
+            data-band={i}
+            onPointerDown={(e) => down(e, i)}
             onFocus={() => onSelect(i)}
             onKeyDown={(e) => key(e, i)}
           >

@@ -28,6 +28,7 @@ macro_rules! pd200x_commands {
             import_profile,
             rename_profile,
             delete_profile,
+            restore_profile,
             set_boost,
             set_source_muted,
             calibrate,

@@ -84,13 +84,32 @@ impl Hub {
             }
             Ok(())
         })?;
+        self.detect_source_unless(|source| source != id);
+        Ok(())
+    }
+
+    /// Takes a deletion back: the profile returns to its place with its id.
+    pub fn restore_profile(&self, profile: Profile, index: u32) -> CmdResult<()> {
+        self.change_settings(|s| {
+            if s.profiles.iter().any(|p| p.id == profile.id) || presets::find(&profile.id).is_some() {
+                return Err(Error::InvalidValue(format!("profile {}", profile.id)).into());
+            }
+            let at = s.profiles.len().min(index as usize);
+            s.profiles.insert(at, profile);
+            Ok(())
+        })?;
+        self.detect_source_unless(|_| true);
+        Ok(())
+    }
+
+    /// Looks again which profile the microphone's EQ is, unless it has a source that `keeps`:
+    /// another one may sound the same.
+    fn detect_source_unless(&self, keeps: impl Fn(&str) -> bool) {
         if let Some((t, _)) = self.onboard.lock().unwrap().as_mut() {
-            // Another profile or preset may sound the same.
-            if t.source.as_deref() == Some(id) {
+            if !t.source.as_deref().is_some_and(keeps) {
                 t.source = presets::detect(&t.eq, &self.settings());
             }
         }
-        Ok(())
     }
 }
 

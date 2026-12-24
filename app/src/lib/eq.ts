@@ -100,3 +100,32 @@ export function roundFreq(f: number): number {
   const step = f < 200 ? 1 : f < 1000 ? 5 : f < 5000 ? 10 : 50;
   return clamp(Math.round(f / step) * step, F_MIN, 22_000);
 }
+
+/**
+ * Moves handles that lie on each other apart sideways, so each can be seen and grabbed; `fixed` (the
+ * one being dragged) neither moves nor pushes. Returns the x of each.
+ */
+export function spread(
+  points: readonly { x: number; y: number }[],
+  { gap, min, max, fixed }: { gap: number; min: number; max: number; fixed: number | null },
+): number[] {
+  const xs = points.map((p) => clamp(p.x, min, max));
+  for (let round = 0; round < 40; round++) {
+    let moved = false;
+    for (let i = 0; i < xs.length; i++) {
+      for (let j = i + 1; j < xs.length; j++) {
+        if (i === fixed || j === fixed || Math.abs(points[i].y - points[j].y) >= gap) continue;
+        // They keep their order; at the same place the lower band goes to the left.
+        const left = points[i].x <= points[j].x ? i : j;
+        const right = left === i ? j : i;
+        const missing = gap - (xs[right] - xs[left]);
+        if (missing < 0.5) continue;
+        xs[left] = clamp(xs[left] - missing / 2, min, max);
+        xs[right] = clamp(xs[right] + missing / 2, min, max);
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  return xs;
+}
