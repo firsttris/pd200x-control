@@ -19,9 +19,11 @@ unplugging.
 
 ![The basics page with the live level, gain, system microphone volume, headphones, noise cancellation and the test recording](screenshot-basics.png)
 
-**Live level** (left): the level the microphone reports, about 18 times a second, in dBFS. The green
-marker is the peak of the last one and a half seconds. Speech peaks belong in the target zone,
-−12 to −6 dB: loud enough for every call and recording, with room before it clips.
+**Live level** (left, in a small window on top): how loud apps hear you, in dBFS. That is the level
+the microphone reports about 18 times a second, moved by the system volume. The lone segment is the
+peak of the last one and a half seconds. Speech peaks belong in the green target zone, −12 to −6 dB:
+loud enough for every call and recording, with room before it clips. Blue is quieter than that,
+yellow louder, red about to clip.
 
 **Mute**: the same as the button on the microphone; its LED turns red.
 
@@ -31,8 +33,10 @@ app reminds you that only the system volume gives more.
 
 **Microphone volume (system)** is the volume of the microphone's input in PipeWire, the same control
 your desktop's sound settings show (KDE, GNOME, …). Above 100 % it amplifies in software; 175 % is
-+14.6 dB. Change it here or there, both show the same value. See
-[A quiet microphone](quiet-microphone.md).
++14.6 dB. Change it here or there, both show the same value. When it is below 100 %, because an app
+turned it down, a note says so and puts it back to 100 %. When the microphone is muted in the
+system's sound settings, a note on every page says that and lifts it; that is another switch than
+the mute button on the microphone. See [A quiet microphone](quiet-microphone.md).
 
 **Protect from apps**: Teams, Slack and browsers (WebRTC's automatic gain control) turn the system
 microphone volume down during a call and leave it there, so after a call you are quiet again

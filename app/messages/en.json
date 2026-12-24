@@ -152,5 +152,11 @@
   "unsupported_note": "Not supported on the {model} yet: its register is not known.",
   "unsupported_page": "The {model} keeps these settings in other registers that are not known yet, so they are off. A USB capture of MAONO Link would help; see the documentation.",
   "source_failed_title": "Another program is using the microphone",
-  "source_failed_text": "PipeWire cannot open the microphone's audio right now, mostly because another program opened it directly. Test recordings and calls stay silent until that program lets go of it."
+  "source_failed_text": "PipeWire cannot open the microphone's audio right now, mostly because another program opened it directly. Test recordings and calls stay silent until that program lets go of it.",
+  "basics_level_hint": "as apps hear you",
+  "basics_volume_low": "The system is at {percent} %: an app or the sound settings turned the microphone down.",
+  "basics_volume_reset": "Set to 100 %",
+  "source_muted_title": "The microphone is muted in the system",
+  "source_muted_text": "Nobody hears you, even though the mute on the microphone is off.",
+  "source_unmute": "Unmute"
 }

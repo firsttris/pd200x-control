@@ -3,6 +3,7 @@
 use pd200x_core::calibrate::Proposal;
 use pd200x_core::level::{Level, FLOOR_DB};
 use pd200x_core::model::{LiveState, Settings};
+use pd200x_core::pipewire::{self, Source};
 use pd200x_core::registers::Features;
 
 /// The plugged-in microphone, for [`status`].
@@ -51,7 +52,18 @@ fn known(has: bool, value: String) -> String {
 
 const UNKNOWN: &str = "unknown on this model";
 
-pub fn status(device: Option<&Connected>, boost: Option<f32>, settings: &Settings) -> String {
+/// The system volume: `+14.6 dB (PipeWire)`, `off`, or how far an app turned it down.
+pub fn volume(source: &Source) -> String {
+    let percent = (pipewire::db_to_volume(source.volume_db) * 100.0).round();
+    let volume = match source.volume_db {
+        db if db > 0.0 => format!("+{db:.1} dB (PipeWire)"),
+        db if db < 0.0 => format!("turned down to {percent:.0} % ({db:.1} dB)"),
+        _ => "off".to_string(),
+    };
+    format!("{volume}{}", if source.muted { ", muted in the system" } else { "" })
+}
+
+pub fn status(device: Option<&Connected>, source: Option<&Source>, settings: &Settings) -> String {
     let mut out = Vec::new();
     match device {
         Some(Connected { model, features: f, live: s }) => {
@@ -68,9 +80,8 @@ pub fn status(device: Option<&Connected>, boost: Option<f32>, settings: &Setting
         None => out.push("PD200X  not connected".to_string()),
     }
     let features = device.map(|d| d.features);
-    out.push(match boost {
-        Some(db) if db > 0.0 => format!("  Boost         +{db:.1} dB (PipeWire)"),
-        Some(_) => "  Boost         off".to_string(),
+    out.push(match source {
+        Some(source) => format!("  Boost         {}", volume(source)),
         None => "  Boost         unavailable (no PipeWire source)".to_string(),
     });
     out.push(match &settings.tone {
@@ -126,6 +137,16 @@ mod tests {
         assert!(meter(&Level { current_db: 0.0, peak_db: 0.0, clipping: true }, 4).ends_with("CLIP"));
     }
 
+    fn source(volume_db: f32, muted: bool) -> Source {
+        Source { id: 105, volume_db, muted, failed: false }
+    }
+
+    #[test]
+    fn volume_below_100_percent_and_muted_is_named() {
+        assert_eq!(volume(&source(0.0, false)), "off");
+        assert_eq!(volume(&source(-31.4, true)), "turned down to 30 % (-31.4 dB), muted in the system");
+    }
+
     #[test]
     fn status_lists_everything() {
         let live = LiveState {
@@ -142,7 +163,7 @@ mod tests {
             ..Settings::default()
         };
         let pd200x = Connected { model: "PD200X", features: Features::of(MicModel::Pd200x), live: &live };
-        let text = status(Some(&pd200x), Some(14.6), &settings);
+        let text = status(Some(&pd200x), Some(&source(14.6, false)), &settings);
         assert!(text.contains("PD200X  connected"));
         assert!(text.contains("Gain          100 / 100"));
         assert!(text.contains("Boost         +14.6 dB"));

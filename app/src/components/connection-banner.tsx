@@ -1,4 +1,5 @@
 import { MicOff, PlugZap, ShieldAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { m } from "@/paraglide/messages";
 
 const UDEV = `curl -LO https://raw.githubusercontent.com/firsttris/pd200x-control/main/packaging/70-pd200x.rules
@@ -26,6 +27,25 @@ export function ConnectionBanner({ problem }: { problem: string }) {
         <p className="font-semibold">{m.banner_notFound_title()}</p>
         <p className="text-muted-foreground">{m.banner_notFound_text()}</p>
       </div>
+    </div>
+  );
+}
+
+/** The input is muted in the desktop's sound settings: apps hear nothing, the microphone looks fine. */
+export function SourceMutedBanner({ onUnmute }: { onUnmute: () => void }) {
+  return (
+    <div
+      role="alert"
+      className="flex flex-wrap items-center gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4"
+    >
+      <MicOff className="size-5 shrink-0 text-warning" aria-hidden />
+      <div className="min-w-56 flex-1">
+        <p className="font-semibold">{m.source_muted_title()}</p>
+        <p className="text-muted-foreground">{m.source_muted_text()}</p>
+      </div>
+      <Button variant="outline" onClick={onUnmute}>
+        {m.source_unmute()}
+      </Button>
     </div>
   );
 }

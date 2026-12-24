@@ -48,6 +48,13 @@ export function useSetBoost() {
   );
 }
 
+export function useUnmuteSource() {
+  return useSnapshotMutation(
+    () => api.setSourceMuted(false),
+    (s) => ({ ...s, sourceMuted: false }),
+  );
+}
+
 export function useSaveProfile() {
   return useSnapshotMutation((name: string) => api.saveProfile(name));
 }

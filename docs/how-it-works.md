@@ -108,9 +108,14 @@ is missing) by its name, `alsa_input.usb-352f_PD200X…`. `wpctl set-volume <id>
 PipeWire volumes are cubic: 1.75 means an amplitude of 1.75³ ≈ 5.36, that is +14.6 dB, which the
 desktops show as 175 %. WirePlumber keeps it across restarts.
 
+While the window is on screen, one `pw-dump` every two seconds gives the volume (`channelVolumes` of
+the node, amplitudes), whether the source is muted and its state; in the tray PipeWire is left alone.
+The microphone reports its level before this volume, so the app adds it: the live level and its
+target zone are what apps get. `pd200x level` shows the microphone's own level.
+
 When another program opens the microphone's ALSA device directly, PipeWire's node for it goes to
 the `error` state ("Device or resource busy") and records silence. The app reads the node's state
-from `pw-dump` every few seconds and then says that another program is using the microphone.
+from the same `pw-dump` and then says that another program is using the microphone.
 
 ### Protection from apps
 

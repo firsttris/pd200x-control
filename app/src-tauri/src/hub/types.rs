@@ -48,11 +48,14 @@ pub struct Snapshot {
     pub device: Option<DeviceInfo>,
     /// Why there is no microphone (an error kind), `None` when connected.
     pub problem: Option<String>,
-    /// The software boost in dB; `None` when PipeWire has no source for it.
+    /// The system volume in dB: 0 is 100 %, above is the software boost, below an app or the user
+    /// turned it down; `None` when PipeWire has no source for it.
     pub boost_db: Option<f32>,
     /// PipeWire's capture node failed, mostly because another program holds the microphone:
     /// recordings and what apps hear stay silent.
     pub source_failed: bool,
+    /// The microphone is muted in the system, whatever its own mute button says.
+    pub source_muted: bool,
     /// Apps (Teams, Slack, browsers) may not change the microphone volume.
     pub protected: bool,
     /// The app runs in the Flatpak sandbox: the user restarts pipewire-pulse

@@ -17,6 +17,7 @@ export const commands = {
 	renameProfile: (id: string, name: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("rename_profile", { id, name }, options)),
 	deleteProfile: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("delete_profile", { id }, options)),
 	setBoost: (db: number | null, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_boost", { db }, options)),
+	setSourceMuted: (muted: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_source_muted", { muted }, options)),
 	calibrate: (seconds: number, options?: InvokeOptions) => typedError<Proposal, CmdError>(__TAURI_INVOKE("calibrate", { seconds }, options)),
 	applyCalibration: (gain: number, boostDb: number | null, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("apply_calibration", { gain, boostDb }, options)),
 	setRestoreOnConnect: (on: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_restore_on_connect", { on }, options)),
@@ -271,13 +272,18 @@ export type Snapshot_Deserialize = {
 	device?: DeviceInfo | null,
 	/**  Why there is no microphone (an error kind), `None` when connected. */
 	problem?: string | null,
-	/**  The software boost in dB; `None` when PipeWire has no source for it. */
+	/**
+	 *  The system volume in dB: 0 is 100 %, above is the software boost, below an app or the user
+	 *  turned it down; `None` when PipeWire has no source for it.
+	 */
 	boostDb?: number | null,
 	/**
 	 *  PipeWire's capture node failed, mostly because another program holds the microphone:
 	 *  recordings and what apps hear stay silent.
 	 */
 	sourceFailed: boolean,
+	/**  The microphone is muted in the system, whatever its own mute button says. */
+	sourceMuted: boolean,
 	/**  Apps (Teams, Slack, browsers) may not change the microphone volume. */
 	protected: boolean,
 	/**
@@ -300,13 +306,18 @@ export type Snapshot_Serialize = {
 	device: DeviceInfo | null,
 	/**  Why there is no microphone (an error kind), `None` when connected. */
 	problem: string | null,
-	/**  The software boost in dB; `None` when PipeWire has no source for it. */
+	/**
+	 *  The system volume in dB: 0 is 100 %, above is the software boost, below an app or the user
+	 *  turned it down; `None` when PipeWire has no source for it.
+	 */
 	boostDb: number | null,
 	/**
 	 *  PipeWire's capture node failed, mostly because another program holds the microphone:
 	 *  recordings and what apps hear stay silent.
 	 */
 	sourceFailed: boolean,
+	/**  The microphone is muted in the system, whatever its own mute button says. */
+	sourceMuted: boolean,
 	/**  Apps (Teams, Slack, browsers) may not change the microphone volume. */
 	protected: boolean,
 	/**

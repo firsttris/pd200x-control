@@ -40,10 +40,12 @@ pub fn speech_peak(values: &[f32]) -> Option<f32> {
 /// `values` were measured at `gain`; `boost_db` was active in PipeWire but is
 /// not part of the device level. Raises the hardware gain first (better
 /// signal-to-noise), the rest goes to the software boost; lowering takes
-/// the boost first.
+/// the boost first. A system volume below 100 % only takes level away, so the
+/// proposal starts from 100 %.
 pub fn propose(values: &[f32], gain: u8, boost_db: f32) -> Result<Proposal> {
     let peak = speech_peak(values).filter(|p| *p > VOICE_FLOOR_DB).ok_or(Error::NoVoice)?;
     let gain = gain.min(100);
+    let boost_db = boost_db.max(0.0);
     let current_total = peak + boost_db;
     let mut needed = TARGET_PEAK_DB - current_total;
 
@@ -106,6 +108,11 @@ mod tests {
         let p = propose(&speech(-2.0), 100, 2.0).unwrap();
         assert_eq!(p.boost_db, 0.0);
         assert_eq!(p.gain, 83);
+    }
+
+    #[test]
+    fn a_volume_an_app_turned_down_goes_back_to_100_percent() {
+        assert_eq!(propose(&speech(-9.0), 80, -31.4).unwrap(), propose(&speech(-9.0), 80, 0.0).unwrap());
     }
 
     #[test]

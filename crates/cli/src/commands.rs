@@ -152,11 +152,11 @@ fn level(device: &Device, seconds: u64) -> Result<()> {
 
 fn boost(value: Option<&str>) -> Result<()> {
     match value {
-        None => println!("Boost: +{:.1} dB", pipewire::get_boost(&SystemRunner)?),
-        Some("off") => pipewire::set_boost(&SystemRunner, 0.0)?,
+        None => println!("Boost: {}", ui::volume(&pipewire::source(&SystemRunner)?)),
+        Some("off") => pipewire::set_volume(&SystemRunner, 0.0)?,
         Some(v) => {
             let db: f32 = v.trim_start_matches('+').parse().map_err(|_| anyhow!("expected dB or `off`, got `{v}`"))?;
-            pipewire::set_boost(&SystemRunner, db)?;
+            pipewire::set_volume(&SystemRunner, db)?;
             update_settings(|s| s.boost_db = db)?;
         }
     }
@@ -165,14 +165,14 @@ fn boost(value: Option<&str>) -> Result<()> {
 
 fn calibrate_cmd(device: &Device, seconds: u64, apply: bool) -> Result<()> {
     let live = device.read_live()?;
-    let boost = pipewire::get_boost(&SystemRunner).unwrap_or(0.0);
+    let boost = pipewire::source(&SystemRunner).map_or(0.0, |s| s.volume_db);
     println!("Speak normally into the microphone for {seconds} seconds …");
     let values = device.capture(Duration::from_secs(seconds))?;
     let p = calibrate::propose(&values, live.gain, boost)?;
     println!("{}", ui::proposal(&p));
     if apply {
         device.apply(&Change::Gain(p.gain))?;
-        pipewire::set_boost(&SystemRunner, p.boost_db)?;
+        pipewire::set_volume(&SystemRunner, p.boost_db)?;
         update_settings(|s| s.boost_db = p.boost_db)?;
         println!("Applied.");
     } else {
@@ -205,7 +205,7 @@ pub fn run(cmd: Cmd) -> Result<()> {
         Cmd::Status { json } => {
             let device = open_device();
             let live = device.as_ref().ok().map(|d| d.read_live()).transpose()?;
-            let boost = pipewire::get_boost(&SystemRunner).ok();
+            let source = pipewire::source(&SystemRunner).ok();
             let mut settings = store::load(&config_dir()?)?;
             // Show what the microphone has, not only what was saved.
             if let Ok(d) = &device {
@@ -226,7 +226,8 @@ pub fn run(cmd: Cmd) -> Result<()> {
                     "model": model.map(|m| m.name()),
                     "features": model.map(Features::of),
                     "live": live,
-                    "boostDb": boost,
+                    "boostDb": source.map(|s| s.volume_db),
+                    "sourceMuted": source.map(|s| s.muted),
                     "settings": settings,
                 });
                 println!("{}", serde_json::to_string_pretty(&v)?);
@@ -236,7 +237,7 @@ pub fn run(cmd: Cmd) -> Result<()> {
                     features: Features::of(m),
                     live,
                 });
-                println!("{}", ui::status(connected.as_ref(), boost, &settings));
+                println!("{}", ui::status(connected.as_ref(), source.as_ref(), &settings));
             }
             Ok(())
         }

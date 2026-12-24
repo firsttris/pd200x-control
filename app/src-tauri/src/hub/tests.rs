@@ -278,11 +278,11 @@ fn a_failed_source_shows_in_the_snapshot() {
     let open: Opener = Box::new(|| Ok(Device::new(Box::new(Simulator::new()))));
     let hub = Hub::new(tmp.path().to_path_buf(), native(), Box::new(Busy), Box::new(FakeSpawner), open);
     assert!(!hub.snapshot().source_failed);
-    hub.refresh_boost();
+    hub.refresh_source();
     assert!(hub.snapshot().source_failed);
     let open: Opener = Box::new(|| Ok(Device::new(Box::new(Simulator::new()))));
     let fine = Hub::new(tmp.path().to_path_buf(), native(), Box::new(FakePipeWire), Box::new(FakeSpawner), open);
-    fine.refresh_boost();
+    fine.refresh_source();
     assert!(!fine.snapshot().source_failed);
 }
 
@@ -417,4 +417,36 @@ fn a_recording_ends_at_the_limit() {
     }
     crate::check(&hub);
     assert!(matches!(*hub.rec.lock().unwrap(), Rec::Ready(_)));
+}
+
+#[test]
+fn shows_and_lifts_what_apps_did_to_the_system_volume() {
+    /// Teams at 30 %, muted in the desktop's sound settings
+    struct TurnedDown;
+    impl Runner for TurnedDown {
+        fn run(&self, program: &str, args: &[&str]) -> std::io::Result<pipewire::Output> {
+            if program == "wpctl" && args[0] == "get-volume" {
+                let stdout = "Volume: 0.30 [MUTED]".into();
+                return Ok(pipewire::Output { success: true, stdout, stderr: String::new() });
+            }
+            FakePipeWire.run(program, args)
+        }
+    }
+    let tmp = tempfile::tempdir().unwrap();
+    let sim = Simulator::with_defaults();
+    let open: Opener = Box::new(move || Ok(Device::new(Box::new(sim.clone()))));
+    let hub = Hub::new(tmp.path().to_path_buf(), native(), Box::new(TurnedDown), Box::new(FakeSpawner), open);
+    hub.connect();
+    assert!(!hub.is_watched());
+    hub.refresh_source();
+    let snap = hub.snapshot();
+    assert_eq!((snap.boost_db, snap.source_muted), (Some(-31.4), true));
+    assert!(hub.is_watched());
+    std::thread::sleep(Duration::from_millis(150));
+    assert_eq!(hub.level(), Level::SILENT);
+    hub.set_source_muted(false).unwrap();
+    // The simulated voice at −24 dB, after 30 %
+    assert_eq!(hub.level().current_db, -55.4);
+    hub.set_boost(14.6).unwrap();
+    assert_eq!(hub.level().current_db, -9.4);
 }

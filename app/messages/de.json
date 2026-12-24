@@ -20,7 +20,7 @@
   "banner_permission_title": "Keine Berechtigung für das Mikrofon",
   "banner_permission_text": "Linux erlaubt deinem Benutzer noch nicht, das Mikrofon zu steuern. Die .deb- und .rpm-Pakete bringen die udev-Regel mit; für das AppImage und das Flatpak installierst du sie einmal so und steckst das Mikrofon neu an:",
   "basics_level": "Live-Pegel",
-  "basics_target": "Zielbereich",
+  "basics_target": "Ziel",
   "basics_peak": "Spitze",
   "basics_current": "Aktuell",
   "basics_mute": "Stummschalten",
@@ -152,5 +152,11 @@
   "unsupported_note": "Beim {model} noch nicht unterstützt: das Register ist noch nicht bekannt.",
   "unsupported_page": "Der {model} speichert diese Einstellungen in anderen Registern, die noch nicht bekannt sind, deshalb sind sie aus. Ein USB-Mitschnitt von MAONO Link würde helfen; siehe Dokumentation.",
   "source_failed_title": "Ein anderes Programm benutzt das Mikrofon",
-  "source_failed_text": "PipeWire kann den Ton des Mikrofons gerade nicht öffnen, meist weil ein anderes Programm es direkt geöffnet hat. Testaufnahmen und Anrufe bleiben stumm, bis dieses Programm es freigibt."
+  "source_failed_text": "PipeWire kann den Ton des Mikrofons gerade nicht öffnen, meist weil ein anderes Programm es direkt geöffnet hat. Testaufnahmen und Anrufe bleiben stumm, bis dieses Programm es freigibt.",
+  "basics_level_hint": "wie Apps dich hören",
+  "basics_volume_low": "Das System steht auf {percent} %: Eine App oder die Audio-Einstellungen haben das Mikrofon leiser gestellt.",
+  "basics_volume_reset": "Auf 100 % stellen",
+  "source_muted_title": "Das Mikrofon ist im System stummgeschaltet",
+  "source_muted_text": "Niemand hört dich, auch wenn die Stummschaltung am Mikrofon aus ist.",
+  "source_unmute": "Stummschaltung aufheben"
 }

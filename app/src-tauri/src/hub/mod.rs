@@ -12,13 +12,13 @@ mod types;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use pd200x_core::calibrate::{self, Proposal};
 use pd200x_core::changes::supported_on;
 use pd200x_core::level::Level;
 use pd200x_core::model::{Lighting, Settings, Tone};
-use pd200x_core::pipewire::{self, Runner};
+use pd200x_core::pipewire::{self, Runner, Source};
 use pd200x_core::recording::Spawner;
 use pd200x_core::registers::Features;
 use pd200x_core::{flatpak, store, Change, Device};
@@ -45,6 +45,9 @@ impl Host {
     }
 }
 
+/// The window asks for a snapshot every second while it is on screen.
+const WATCHED: Duration = Duration::from_secs(3);
+
 pub struct Hub {
     device: Mutex<Option<Arc<Device>>>,
     problem: Mutex<Option<String>>,
@@ -53,8 +56,10 @@ pub struct Hub {
     stamp: Mutex<store::Stamp>,
     /// Someone else saved the settings, so `onboard` may not be what the microphone has.
     outdated: AtomicBool,
-    boost: Mutex<Option<f32>>,
-    source_failed: Mutex<bool>,
+    /// The microphone in PipeWire; `None` when there is none.
+    source: Mutex<Option<Source>>,
+    /// When the window last asked for a snapshot: PipeWire is only read while someone looks.
+    looked: Mutex<Option<Instant>>,
     /// Tone and lighting on the device: read on connect, kept up to date by `apply`.
     onboard: Mutex<Option<(Tone, Lighting)>>,
     config_dir: PathBuf,
@@ -86,8 +91,8 @@ impl Hub {
             settings: Mutex::new(settings),
             stamp: Mutex::new(stamp),
             outdated: AtomicBool::new(false),
-            boost: Mutex::new(None),
-            source_failed: Mutex::new(false),
+            source: Mutex::new(None),
+            looked: Mutex::new(None),
             onboard: Mutex::new(None),
             config_dir,
             host,
@@ -131,12 +136,16 @@ impl Hub {
         }
     }
 
-    /// Reads the boost from PipeWire again (it can change in KDE's settings too), and whether the
-    /// capture node failed.
-    pub fn refresh_boost(&self) {
-        let boost = pipewire::get_boost(self.runner.as_ref()).ok();
-        *self.boost.lock().unwrap() = boost;
-        *self.source_failed.lock().unwrap() = pipewire::is_source_failed(self.runner.as_ref());
+    /// Reads the system volume from PipeWire again (the desktop and apps change it too), and
+    /// whether the capture node failed.
+    pub fn refresh_source(&self) {
+        let source = pipewire::source(self.runner.as_ref()).ok();
+        *self.source.lock().unwrap() = source;
+    }
+
+    /// Whether the window asked for a snapshot in the last seconds. Hidden in the tray it does not.
+    pub fn is_watched(&self) -> bool {
+        self.looked.lock().unwrap().is_some_and(|t| t.elapsed() < WATCHED)
     }
 
     /// The open microphone; the lock is released right away, so a long
@@ -183,6 +192,8 @@ impl Hub {
     }
 
     pub fn snapshot(&self) -> Snapshot {
+        *self.looked.lock().unwrap() = Some(Instant::now());
+        let source = *self.source.lock().unwrap();
         let live = self.with_device(Device::read_live).ok();
         let device = self
             .current()
@@ -193,9 +204,10 @@ impl Hub {
         Snapshot {
             live,
             device,
-            source_failed: *self.source_failed.lock().unwrap(),
+            source_failed: source.is_some_and(|s| s.failed),
+            source_muted: source.is_some_and(|s| s.muted),
             problem: self.problem.lock().unwrap().clone(),
-            boost_db: *self.boost.lock().unwrap(),
+            boost_db: source.map(|s| s.volume_db),
             protected: self.host.config_home.as_deref().is_some_and(pipewire::is_protected),
             sandboxed: self.host.sandboxed,
             tone: onboard.as_ref().map(|(t, _)| t.clone()),
@@ -204,8 +216,14 @@ impl Hub {
         }
     }
 
+    /// The level as apps get it: after the system volume. The microphone itself reports it before.
     pub fn level(&self) -> Level {
-        self.current().map_or(Level::SILENT, |d| d.level())
+        let level = self.current().map_or(Level::SILENT, |d| d.level());
+        match *self.source.lock().unwrap() {
+            Some(source) if source.muted => Level::SILENT,
+            Some(source) => level.with_volume(source.volume_db),
+            None => level,
+        }
     }
 
     /// Mute on or off, whatever it is now (tray menu).
@@ -215,10 +233,12 @@ impl Hub {
         Ok(mute)
     }
 
-    /// Sets the software boost; values above 0 are remembered for switching it on again.
+    /// Sets the system volume (0 dB = 100 %); a boost is remembered for switching it on again.
     pub fn set_boost(&self, db: f32) -> CmdResult<()> {
-        pipewire::set_boost(self.runner.as_ref(), db)?;
-        *self.boost.lock().unwrap() = Some(db);
+        pipewire::set_volume(self.runner.as_ref(), db)?;
+        if let Some(source) = self.source.lock().unwrap().as_mut() {
+            source.volume_db = db;
+        }
         if db > 0.0 {
             self.change_settings(|s| {
                 s.boost_db = db;
@@ -228,11 +248,20 @@ impl Hub {
         Ok(())
     }
 
+    /// Mutes the microphone in the system or lifts that; its own mute button is another switch.
+    pub fn set_source_muted(&self, muted: bool) -> CmdResult<()> {
+        pipewire::set_muted(self.runner.as_ref(), muted)?;
+        if let Some(source) = self.source.lock().unwrap().as_mut() {
+            source.muted = muted;
+        }
+        Ok(())
+    }
+
     /// Records `seconds` of speech and proposes gain and boost; changes nothing.
     pub fn calibrate(&self, seconds: u64) -> CmdResult<Proposal> {
         let device = self.current()?;
         let gain = device.read_live()?.gain;
-        let boost = self.boost.lock().unwrap().unwrap_or(0.0);
+        let boost = self.source.lock().unwrap().map_or(0.0, |s| s.volume_db);
         let values = device.capture(Duration::from_secs(seconds))?;
         Ok(calibrate::propose(&values, gain, boost)?)
     }

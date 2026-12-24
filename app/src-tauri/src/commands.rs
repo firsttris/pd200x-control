@@ -68,6 +68,11 @@ pub async fn set_boost(state: State<'_, AppState>, db: f32) -> CmdResult<()> {
 }
 
 #[tauri::command]
+pub async fn set_source_muted(state: State<'_, AppState>, muted: bool) -> CmdResult<()> {
+    blocking(&state, move |hub| hub.set_source_muted(muted)).await
+}
+
+#[tauri::command]
 pub async fn calibrate(state: State<'_, AppState>, seconds: u32) -> CmdResult<Proposal> {
     blocking(&state, move |hub| hub.calibrate(u64::from(seconds.clamp(2, 15)))).await
 }

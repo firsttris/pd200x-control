@@ -7,7 +7,7 @@ leaves the EQ on the microphone as it is.
 
 ```text
 pd200x status [--json]            what the microphone reports and has, the system volume
-pd200x level [--seconds 10]       live level meter in the terminal
+pd200x level [--seconds 10]       live level meter in the terminal (before the system volume)
 pd200x gain <0-100>               hardware gain
 pd200x mute on|off|toggle
 pd200x monitor on|off             headphone monitoring
@@ -52,7 +52,8 @@ $ pd200x boost 14.6        # the 175 % from the desktop's sound settings
 $ pd200x light cyan && pd200x light brightness 70
 ```
 
-`--json` on `status` gives the live state, the system volume in dB and the settings for scripts:
+`--json` on `status` gives the live state, the system volume in dB (0 is 100 %), whether the system
+muted the microphone and the settings for scripts:
 
 ```sh
 pd200x status --json | jq '.live.gain'

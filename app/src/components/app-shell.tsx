@@ -5,10 +5,10 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { modelOf } from "@/lib/features";
 import { LANGS, setLang, storedLang } from "@/lib/i18n";
-import { useRestoreOnConnect, useSnapshot } from "@/lib/queries";
+import { useRestoreOnConnect, useSnapshot, useUnmuteSource } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
-import { ConnectionBanner, SourceFailedBanner } from "./connection-banner";
+import { ConnectionBanner, SourceFailedBanner, SourceMutedBanner } from "./connection-banner";
 
 const TABS = [
   { to: "/", label: () => m.nav_basics() },
@@ -96,6 +96,7 @@ function DeviceChip() {
 
 export function AppShell() {
   const { data } = useSnapshot();
+  const unmute = useUnmuteSource();
   const [about, setAbout] = useState(false);
   return (
     <div className="flex h-full flex-col">
@@ -133,6 +134,11 @@ export function AppShell() {
       {!data?.problem && data?.sourceFailed && (
         <div className="px-5 pt-4 sm:px-7">
           <SourceFailedBanner />
+        </div>
+      )}
+      {!data?.problem && !data?.sourceFailed && data?.sourceMuted && (
+        <div className="px-5 pt-4 sm:px-7">
+          <SourceMutedBanner onUnmute={() => unmute.mutate()} />
         </div>
       )}
       <div className="min-h-0 flex-1">

@@ -7,7 +7,7 @@ mod tray;
 
 use std::sync::Arc;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use pd200x_core::pipewire::SystemRunner;
 use pd200x_core::recording::SystemSpawner;
@@ -29,6 +29,7 @@ macro_rules! pd200x_commands {
             rename_profile,
             delete_profile,
             set_boost,
+            set_source_muted,
             calibrate,
             apply_calibration,
             set_restore_on_connect,
@@ -77,6 +78,9 @@ fn opener() -> hub::Opener {
     Box::new(Device::open_system)
 }
 
+/// How often the system volume is read while the window is on screen.
+const SOURCE_REFRESH: Duration = Duration::from_secs(2);
+
 /// What the watcher does every second: finds the microphone, takes over what the CLI changed and
 /// ends a test recording at its limit (its card may not be on screen).
 fn check(hub: &hub::Hub) {
@@ -84,18 +88,20 @@ fn check(hub: &hub::Hub) {
     let _ = hub.recording_status();
 }
 
-/// Opens the microphone when it is plugged in and reads the boost now and then.
+/// Opens the microphone when it is plugged in and, while the window is on screen, reads the
+/// system volume every few seconds.
 fn watch(hub: Arc<hub::Hub>) {
     thread::Builder::new()
         .name("pd200x-watch".into())
         .spawn(move || {
-            let mut tick = 0u64;
+            // Read once at the start, so the first look at the window has the volume.
+            let mut read: Option<Instant> = None;
             loop {
                 check(&hub);
-                if tick.is_multiple_of(3) {
-                    hub.refresh_boost();
+                if read.is_none_or(|t| hub.is_watched() && t.elapsed() >= SOURCE_REFRESH) {
+                    hub.refresh_source();
+                    read = Some(Instant::now());
                 }
-                tick = tick.wrapping_add(1);
                 thread::sleep(Duration::from_secs(1));
             }
         })

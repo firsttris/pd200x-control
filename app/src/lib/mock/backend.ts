@@ -49,7 +49,8 @@ const round1 = (v: number) => Math.round(v * 10) / 10;
 const DB_PER_GAIN_STEP = 0.42;
 
 /** Same rules as `calibrate::propose` in the core. */
-export function propose(peak: number, gain: number, boostDb: number): Proposal {
+export function propose(peak: number, gain: number, volumeDb: number): Proposal {
+  const boostDb = Math.max(0, volumeDb);
   let needed = TARGET_PEAK_DB - (peak + boostDb);
   let newGain = gain;
   let newBoost = boostDb;
@@ -74,7 +75,7 @@ export function propose(peak: number, gain: number, boostDb: number): Proposal {
   };
 }
 
-/** `podcast`, `podcast-2`, … like `unique_id` in hub.rs. */
+/** `podcast`, `podcast-2`, … like `unique_id` in the hub. */
 export function uniqueId(name: string, profiles: Profile[]): string {
   let base = name
     .toLowerCase()
@@ -106,6 +107,7 @@ export function initialState(): MockState {
       problem: null,
       boostDb: 0,
       sourceFailed: false,
+      sourceMuted: false,
       protected: false,
       sandboxed: false,
       // As a microphone reports it: flat EQ, cyan ring
@@ -127,13 +129,20 @@ export function createMockBackend(state: MockState = initialState()) {
     if (state.problem) fail(state.problem);
   };
 
+  /** The system volume moves the level, like `Level::with_volume` in the core. */
+  const withVolume = (db: number) => {
+    const { boostDb, sourceMuted } = state.snapshot;
+    return sourceMuted ? -60 : round1(Math.min(0, Math.max(-60, db + (boostDb ?? 0))));
+  };
+
   /** A voice that rises and falls, about −30 dB average with peaks at `voiceDb`. */
   const level = (): Level => {
     if (state.problem || state.snapshot.live?.mute) return { currentDb: -60, peakDb: -60, clipping: false };
     const t = Date.now() / 1000;
     const swing = (Math.sin(t * 5.1) + Math.sin(t * 2.3) * 0.6 + 1.6) / 3.2;
     const current = Math.max(-60, state.voiceDb - 14 + swing * 14);
-    return { currentDb: round1(current), peakDb: state.voiceDb, clipping: state.voiceDb >= -1 };
+    const peakDb = withVolume(state.voiceDb);
+    return { currentDb: withVolume(current), peakDb, clipping: peakDb >= -1 };
   };
 
   const handlers: Record<string, (args: Args) => unknown> = {
@@ -197,9 +206,13 @@ export function createMockBackend(state: MockState = initialState()) {
     },
     set_boost: ({ db }) => {
       const v = Number(db);
-      if (!(v >= 0 && v <= MAX_BOOST_DB)) fail("invalidValue", "boost");
+      if (!(v >= -120 && v <= MAX_BOOST_DB)) fail("invalidValue", "boost");
       state.snapshot.boostDb = v;
       if (v > 0) settings().boostDb = v;
+      return null;
+    },
+    set_source_muted: ({ muted }) => {
+      state.snapshot.sourceMuted = Boolean(muted);
       return null;
     },
     calibrate: () => {
