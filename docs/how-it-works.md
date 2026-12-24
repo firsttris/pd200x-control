@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
   subgraph App["Desktop app (Tauri 2)"]
-    UI["React UI<br/>Basics · Sound · Light"] -- "typed commands" --> Hub["hub.rs<br/>device, settings, PipeWire, recording"]
+    UI["React UI<br/>Basics · Sound · Light"] -- "typed commands" --> Hub["hub/<br/>device, settings, PipeWire, recording"]
   end
   CLI["pd200x (CLI)"] --> Core
   Hub --> Core["pd200x-core"]

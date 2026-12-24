@@ -227,7 +227,7 @@ screenshots and releases on [Development](https://firsttris.github.io/pd200x-con
 |---|---|
 | `crates/core` | The logic: USB protocol, device, level meter, presets, PipeWire, calibration, recording, settings, simulator |
 | `crates/cli` | The `pd200x` command, a thin layer over the core |
-| `app/src-tauri` | Tauri commands, the app logic over the core (`hub.rs`), the tray |
+| `app/src-tauri` | Tauri commands, the app logic over the core (`hub/`), the tray |
 | `app/src` | React frontend: pages, components, typed bindings, EQ math, mock backend |
 | `app/messages` | The German and English texts (Paraglide JS) |
 | `packaging` · `flatpak` | udev rule, desktop entry, icon, toolbox script; the Flatpak manifest |

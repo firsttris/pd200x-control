@@ -38,7 +38,7 @@ libayatana-appindicator3-dev pipewire-bin`.
 |---|---|
 | `crates/core` | protocol, device, level meter, presets, PipeWire, calibration, recording, settings, simulator |
 | `crates/cli` | the `pd200x` command |
-| `app/src-tauri` | Tauri commands (`commands.rs`), the app logic over the core (`hub.rs`), the tray |
+| `app/src-tauri` | Tauri commands (`commands.rs`), the app logic over the core (`hub/`), the tray |
 | `app/src` | React frontend: `routes/` (pages), `components/`, `lib/` (bindings, queries, EQ math, mock backend) |
 | `app/messages` | the German and English texts (Paraglide JS) |
 | `packaging` | udev rule, desktop entry, icon, toolbox script, the AppImage's AppStream metadata |
@@ -62,7 +62,7 @@ How the pieces fit is on [How it works](how-it-works.md).
   Bun a CommonJS spec would stop at the TypeScript syntax.
 - **The bindings test** fails when `bindings.ts` no longer matches the Rust commands.
 
-The mock backend (`app/src/lib/mock/backend.ts`) must behave like `hub.rs`: what one does, the other
+The mock backend (`app/src/lib/mock/backend.ts`) must behave like `hub/`: what one does, the other
 does too. Presets, defaults and limits come from Rust as constants in the bindings, so neither side
 repeats them.
 
