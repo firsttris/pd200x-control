@@ -147,7 +147,7 @@ Still open: a test with the real microphone on GNOME and KDE, and a
   `xdg-config/pipewire/pipewire-pulse.conf.d:create` ("Protect from apps"); the
   [linter](https://docs.flathub.org/docs/for-app-authors/linter) may want exceptions for them.
 
- The system microphone volume from the sandbox was measured against PipeWire with
+The system microphone volume from the sandbox was measured against PipeWire with
 WirePlumber 0.5.18 (works) and 0.4.17 (the volume does not change).
 
 ## AUR
