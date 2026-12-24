@@ -135,10 +135,34 @@ builds behave as before:
   program name is the app ID (so the desktop matches the window to the desktop file), and the tray
   icon goes to `$XDG_RUNTIME_DIR/app/<app ID>`, the one folder the host's tray can read.
 
-Still open: a Flathub submission (it needs exceptions for `--device=all` and the
-`xdg-config/pipewire/pipewire-pulse.conf.d:create` permission), and a test with the real microphone
-on GNOME and KDE. The system microphone volume from the sandbox was measured against PipeWire with
+Still open: a test with the real microphone on GNOME and KDE, and a
+[Flathub submission](https://docs.flathub.org/docs/for-app-authors/submission):
+
+- Its [requirements](https://docs.flathub.org/docs/for-app-authors/requirements) allow no
+  AI-generated or AI-assisted content in the manifest, want AI-generated parts of the app disclosed,
+  and want the pull request, its commits and its answers written by a person. The manifest here has
+  to be written anew by a person for that.
+- There the app comes from a git source with the release's tag and commit instead of `type: dir`.
+- The pull request has to explain `--device=all` (hidraw has no narrower permission) and
+  `xdg-config/pipewire/pipewire-pulse.conf.d:create` ("Protect from apps"); the
+  [linter](https://docs.flathub.org/docs/for-app-authors/linter) may want exceptions for them.
+
+ The system microphone volume from the sandbox was measured against PipeWire with
 WirePlumber 0.5.18 (works) and 0.4.17 (the volume does not change).
+
+## AUR
+
+`packaging/aur` holds the package `pd200x-control-bin`: the app, the udev rule and the CLI from the
+release's `.deb` and archive. It is not published yet; that takes an AUR account with an SSH key.
+After a release:
+
+```sh
+packaging/aur/update.sh 0.1.18
+```
+
+writes the version and the checksums from the release into `PKGBUILD` and `.SRCINFO`. On Arch, check
+it with `makepkg -si` and `namcap`, then push both files to
+`ssh://aur@aur.archlinux.org/pd200x-control-bin.git` (branch `master`).
 
 ## Releases
 

@@ -1,0 +1,25 @@
+pkgbase = pd200x-control-bin
+	pkgdesc = Control the Maono PD200X/PD200XS USB microphone: gain, EQ, noise cancellation, ring light
+	pkgver = 0.1.18
+	pkgrel = 1
+	url = https://github.com/firsttris/pd200x-control
+	arch = x86_64
+	license = GPL-3.0-only
+	depends = glib2
+	depends = glibc
+	depends = gtk3
+	depends = libgcc
+	depends = pipewire
+	depends = webkit2gtk-4.1
+	depends = wireplumber
+	optdepends = libayatana-appindicator: tray icon
+	optdepends = pipewire-pulse: protect the microphone volume from apps
+	provides = pd200x-control
+	conflicts = pd200x-control
+	options = !strip
+	source = https://github.com/firsttris/pd200x-control/releases/download/v0.1.18/pd200x-control_0.1.18_amd64.deb
+	source = https://github.com/firsttris/pd200x-control/releases/download/v0.1.18/pd200x-cli-0.1.18-x86_64-linux.tar.gz
+	sha256sums = 5212bda31eafbef495ced822a9c3b90c504c86b25de2452da7755335bf24f25e
+	sha256sums = c5d51d7bafbc87c905efb44036a0b15adeda0af388d91b6a39106423963f033d
+
+pkgname = pd200x-control-bin
