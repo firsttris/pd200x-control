@@ -1,11 +1,12 @@
-import { Link, Outlet } from "@tanstack/react-router";
-import { Check, Menu, Mic } from "lucide-react";
+import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { Check, Menu, Mic, MicOff } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { modelOf } from "@/lib/features";
 import { LANGS, setLang, storedLang } from "@/lib/i18n";
-import { useRestoreOnConnect, useSnapshot, useUnmuteSource } from "@/lib/queries";
+import { useApply, useRestoreOnConnect, useSnapshot, useUnmuteSource } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 import { ConnectionBanner, SourceFailedBanner, SourceMutedBanner } from "./connection-banner";
@@ -94,6 +95,26 @@ function DeviceChip() {
   );
 }
 
+/** Mute within reach on the pages without the level panel, which has the large button. */
+function HeaderMute() {
+  const { data } = useSnapshot();
+  const apply = useApply();
+  const onBasics = useRouterState({ select: (s) => s.location.pathname === "/" });
+  if (onBasics || !data?.live) return null;
+  const muted = data.live.mute;
+  return (
+    <Button
+      size="sm"
+      variant={muted ? "destructive" : "outline"}
+      aria-pressed={muted}
+      onClick={() => apply.mutate({ kind: "mute", value: !muted })}
+    >
+      {muted ? <MicOff aria-hidden /> : <Mic aria-hidden />}
+      <span className="max-md:sr-only">{muted ? m.basics_muted() : m.basics_mute()}</span>
+    </Button>
+  );
+}
+
 export function AppShell() {
   const { data } = useSnapshot();
   const unmute = useUnmuteSource();
@@ -106,6 +127,7 @@ export function AppShell() {
           <span className="text-[15px] font-semibold">pd200x-control</span>
         </div>
         <DeviceChip />
+        <HeaderMute />
         <nav
           aria-label={m.nav_label()}
           className="ml-auto flex gap-1 rounded-[10px] border bg-card p-1 max-sm:order-last max-sm:ml-0 max-sm:w-full"

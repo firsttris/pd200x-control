@@ -39,4 +39,13 @@ describe("app shell", () => {
     await user.click(screen.getByRole("link", { name: "Klang" }));
     expect(await screen.findByText("Equalizer")).toBeInTheDocument();
   });
+
+  it("mutes from every page, with one button each", async () => {
+    const { backend, user } = await renderApp("/light");
+    await user.click(await screen.findByRole("button", { name: "Stummschalten" }));
+    await waitFor(() => expect(backend.state.snapshot.live?.mute).toBe(true));
+    expect(await screen.findByRole("button", { name: "Stummgeschaltet", pressed: true })).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Grundlagen" }));
+    expect(await screen.findAllByRole("button", { name: "Stummgeschaltet" })).toHaveLength(1);
+  });
 });
