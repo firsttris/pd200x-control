@@ -93,6 +93,11 @@ pub fn set_restore_on_connect(state: State<'_, AppState>, on: bool) -> CmdResult
 }
 
 #[tauri::command]
+pub fn set_autostart(state: State<'_, AppState>, on: bool) -> CmdResult<()> {
+    state.set_autostart(on)
+}
+
+#[tauri::command]
 pub async fn set_protected(state: State<'_, AppState>, on: bool) -> CmdResult<()> {
     blocking(&state, move |hub| hub.set_protected(on)).await
 }

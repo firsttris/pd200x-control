@@ -62,7 +62,7 @@ impl Runner for FakePipeWire {
 }
 
 fn native() -> Host {
-    Host { config_home: None, sandboxed: false }
+    Host { config_home: None, sandboxed: false, command: Some("/usr/bin/pd200x-control".into()) }
 }
 
 #[test]
@@ -133,7 +133,11 @@ impl Runner for NoPrograms {
 fn protection_in_the_flatpak_writes_to_the_host_config_without_restarting() {
     let app_config = tempfile::tempdir().unwrap();
     let host_config = tempfile::tempdir().unwrap();
-    let host = Host { config_home: Some(host_config.path().to_path_buf()), sandboxed: true };
+    let host = Host {
+        config_home: Some(host_config.path().to_path_buf()),
+        sandboxed: true,
+        command: Some("/usr/bin/pd200x-control".into()),
+    };
     let hub = Hub::new(
         app_config.path().join("pd200x-control"),
         host,
@@ -151,7 +155,11 @@ fn protection_in_the_flatpak_writes_to_the_host_config_without_restarting() {
 #[test]
 fn protection_natively_restarts_pipewire_pulse() {
     let host_config = tempfile::tempdir().unwrap();
-    let host = Host { config_home: Some(host_config.path().to_path_buf()), sandboxed: false };
+    let host = Host {
+        config_home: Some(host_config.path().to_path_buf()),
+        sandboxed: false,
+        command: Some("/usr/bin/pd200x-control".into()),
+    };
     let hub = Hub::new(
         host_config.path().join("pd200x-control"),
         host,
@@ -459,4 +467,41 @@ fn shows_and_lifts_what_apps_did_to_the_system_volume() {
     assert_eq!(hub.level().current_db, -55.4);
     hub.set_boost(14.6).unwrap();
     assert_eq!(hub.level().current_db, -9.4);
+}
+
+#[test]
+fn starts_at_login_when_switched_on() {
+    let tmp = tempfile::tempdir().unwrap();
+    let hub = |sandboxed| {
+        let host = Host { config_home: Some(tmp.path().into()), sandboxed, command: Some("/usr/bin/app".into()) };
+        let open: Opener = Box::new(|| Err(Error::NotFound));
+        Hub::new(tmp.path().join("own"), host, Box::new(FakePipeWire), Box::new(FakeSpawner), open)
+    };
+    let native = hub(false);
+    assert_eq!(native.snapshot().autostart, Some(false));
+    assert_eq!(native.snapshot().mute_command.as_deref(), Some("/usr/bin/app --toggle-mute"));
+    native.set_autostart(true).unwrap();
+    assert_eq!(native.snapshot().autostart, Some(true));
+    let file = tmp.path().join("autostart/pd200x-control.desktop");
+    let entry = std::fs::read_to_string(&file).unwrap();
+    assert!(entry.contains("Exec=/usr/bin/app --hidden\n"), "{entry}");
+    // As the desktop's settings switch it off
+    std::fs::write(&file, entry + "Hidden=true\n").unwrap();
+    assert_eq!(native.snapshot().autostart, Some(false));
+    native.set_autostart(false).unwrap();
+    assert!(!file.exists());
+    assert_eq!(hub(true).snapshot().autostart, None);
+    assert!(hub(true).set_autostart(true).is_err());
+}
+
+#[test]
+fn knows_the_mute_for_the_tray() {
+    let tmp = tempfile::tempdir().unwrap();
+    let sim = Simulator::new();
+    let hub = hub_on(tmp.path(), &sim);
+    assert_eq!(hub.is_muted(), None);
+    hub.connect();
+    assert_eq!(hub.is_muted(), Some(false));
+    assert!(hub.toggle_mute().unwrap());
+    assert_eq!(hub.is_muted(), Some(true));
 }

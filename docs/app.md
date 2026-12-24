@@ -125,19 +125,26 @@ can hear you.
 - **Send sound and light again when plugged in**: off by default, because the microphone keeps its
   settings. Turn it on if yours forgets them; the app then sends the EQ, compressor, limiter and
   light it last set whenever the microphone is plugged in.
+- **Start in the tray at login**: off by default. It writes
+  `~/.config/autostart/pd200x-control.desktop`, which the desktop's autostart settings show too. The
+  Flatpak cannot write there; add the app in the system's autostart settings instead, with the
+  command under [Start in the tray](#start-in-the-tray).
+- **Keyboard shortcut for mute**: shows the command to bind to a key, see [below](#mute-with-a-key).
 - **Language**: like the system, German or English.
 - **About**: version, license and source.
 
 ## Tray
 
-Where the desktop has a tray, the app adds an icon with **Toggle mute**, **Open window** and
-**Quit**. Closing the window then keeps the app in the tray; quit it from there.
+Where the desktop has a tray, the app adds an icon with **Muted**, **Open window** and **Quit**.
+While the microphone is muted, by the app or by its own button, the icon has a red bar and **Muted**
+a check mark. Closing the window then keeps the app in the tray; quit it from there.
 
 ### Start in the tray
 
 Use `pd200x-control --hidden` with a native package, `pd200x-control.AppImage --hidden` after
-`just install`, or `flatpak run io.github.firsttris.pd200x-control --hidden`. Add that command to
-your desktop's startup applications to launch at login without opening a window.
+`just install`, or `flatpak run io.github.firsttris.pd200x-control --hidden`. The menu's **Start in
+the tray at login** sets this up; for the Flatpak, add the command to your desktop's startup
+applications.
 
 The initial window stays invisible while the tray is created. Saved window visibility does not
 reopen it. **Open window** in the tray or a normal application launch shows the existing instance;
@@ -147,3 +154,21 @@ creation fails, the app shows its window so it remains accessible.
 The app cannot tell whether the desktop shows tray icons. GNOME shows them only with the
 AppIndicator extension (Ubuntu ships it, Fedora Workstation does not); without it a `--hidden` start
 runs with neither window nor icon. Start the app normally from the launcher to open its window.
+
+### Mute with a key
+
+Keyboard shortcuts belong to the desktop, so bind a key there to this command, which the menu's
+**Keyboard shortcut for mute** shows for your installation:
+
+```sh
+pd200x-control --toggle-mute
+```
+
+It mutes the microphone and unmutes it again, whether the window is open, the app is in the tray or
+it is not running.
+
+- **KDE**: System Settings → Keyboard → Shortcuts → Add New → Command. The app's entry in the launcher
+  also has **Toggle mute** in its context menu.
+- **GNOME**: Settings → Keyboard → Keyboard Shortcuts → Custom Shortcuts.
+
+With the command line tool installed, `pd200x mute toggle` does the same.

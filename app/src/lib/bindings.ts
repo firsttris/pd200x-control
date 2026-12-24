@@ -22,6 +22,7 @@ export const commands = {
 	calibrate: (seconds: number, options?: InvokeOptions) => typedError<Proposal, CmdError>(__TAURI_INVOKE("calibrate", { seconds }, options)),
 	applyCalibration: (gain: number, boostDb: number | null, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("apply_calibration", { gain, boostDb }, options)),
 	setRestoreOnConnect: (on: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_restore_on_connect", { on }, options)),
+	setAutostart: (on: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_autostart", { on }, options)),
 	setProtected: (on: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_protected", { on }, options)),
 	startRecording: (options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("start_recording", undefined, options)),
 	stopRecording: (options?: InvokeOptions) => typedError<RecordingStatus_Serialize, CmdError>(__TAURI_INVOKE("stop_recording", undefined, options)),
@@ -292,6 +293,10 @@ export type Snapshot_Deserialize = {
 	 *  after switching `protected`.
 	 */
 	sandboxed: boolean,
+	/**  The app starts in the tray at login; `None` where it cannot arrange that (Flatpak). */
+	autostart?: boolean | null,
+	/**  The command that mutes and unmutes, for a keyboard shortcut of the desktop. */
+	muteCommand?: string | null,
 	/**  EQ and dynamics as the microphone has them (read when it connects). */
 	tone?: Tone_Deserialize | null,
 	/**  The ring light as the microphone has it. */
@@ -326,6 +331,10 @@ export type Snapshot_Serialize = {
 	 *  after switching `protected`.
 	 */
 	sandboxed: boolean,
+	/**  The app starts in the tray at login; `None` where it cannot arrange that (Flatpak). */
+	autostart: boolean | null,
+	/**  The command that mutes and unmutes, for a keyboard shortcut of the desktop. */
+	muteCommand: string | null,
 	/**  EQ and dynamics as the microphone has them (read when it connects). */
 	tone: Tone_Serialize | null,
 	/**  The ring light as the microphone has it. */

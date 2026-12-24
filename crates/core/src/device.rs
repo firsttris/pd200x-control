@@ -174,6 +174,11 @@ impl Device {
         }
     }
 
+    /// Only the mute, for the tray, which asks every second.
+    pub fn read_mute(&self) -> Result<bool> {
+        Ok(self.read(Setting::Mute)?.is_some_and(|v| v != 0))
+    }
+
     /// Everything the device can be asked for. What the model's map does not know reads as off / 0;
     /// [`registers::Features`] tells which values are real.
     pub fn read_live(&self) -> Result<LiveState> {
@@ -183,7 +188,7 @@ impl Device {
             None => 0,
         };
         Ok(LiveState {
-            mute: self.read(Setting::Mute)?.is_some_and(|v| v != 0),
+            mute: self.read_mute()?,
             gain: self.read(Setting::Gain)?.unwrap_or(0).min(100) as u8,
             monitor: self.read(Setting::Monitor)? == Some(0),
             headphone: self.read(Setting::Headphone)?.unwrap_or(0).min(100) as u8,

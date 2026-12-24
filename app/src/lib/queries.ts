@@ -124,6 +124,13 @@ export function useRestoreOnConnect() {
   );
 }
 
+export function useSetAutostart() {
+  return useSnapshotMutation(
+    (on: boolean) => api.setAutostart(on),
+    (s, on) => ({ ...s, autostart: on }),
+  );
+}
+
 const RECORDING = ["recording"] as const;
 
 /** The test recording; polled fast while it records or plays. */

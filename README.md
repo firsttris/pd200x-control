@@ -70,7 +70,8 @@ Short per area; the details are on the linked page of the [documentation](https:
 | ⌨️ [Command line](https://firsttris.github.io/pd200x-control/command-line.html) | `pd200x status`, `pd200x eq natural`, `pd200x light cyan`, `pd200x calibrate`, … for scripts and hotkeys |
 
 Also: reads the microphone on connect and detects the active profile, plug it in at any time;
-[tray](https://firsttris.github.io/pd200x-control/app.html#tray) with mute, start hidden in the tray with `--hidden`;
+[tray](https://firsttris.github.io/pd200x-control/app.html#tray) that shows and toggles mute, start in the tray at login,
+a command to [mute with a key](https://firsttris.github.io/pd200x-control/app.html#mute-with-a-key);
 German and English, light and dark theme; no daemon, no cloud, no account, no driver: it talks to the microphone
 through hidraw.
 

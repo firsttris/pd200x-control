@@ -11,3 +11,9 @@ Terminal=false
 Categories=AudioVideo;Audio;
 Keywords=maono;pd200x;pd200xs;pd100x;pd300x;microphone;mic;gain;eq;rgb;
 StartupWMClass=io.github.firsttris.pd200x-control
+Actions=toggle-mute;
+
+[Desktop Action toggle-mute]
+Name=Toggle mute
+Name[de]=Stummschalten an/aus
+Exec=pd200x-control --toggle-mute

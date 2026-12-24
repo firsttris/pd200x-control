@@ -123,6 +123,8 @@ export function initialState(): MockState {
       sourceMuted: false,
       protected: false,
       sandboxed: false,
+      autostart: false,
+      muteCommand: "/usr/bin/pd200x-control --toggle-mute",
       // As a microphone reports it: flat EQ, cyan ring
       tone: { ...(structuredClone(DEFAULT_TONE) as unknown as Tone), source: "flat" },
       lighting: { enabled: true, brightness: 70, color: "cyan", linkage: false },
@@ -289,6 +291,11 @@ export function createMockBackend(state: MockState = initialState()) {
     },
     set_protected: ({ on }) => {
       state.snapshot.protected = Boolean(on);
+      return null;
+    },
+    set_autostart: ({ on }) => {
+      if (state.snapshot.autostart === null) fail("other", "no autostart from here");
+      state.snapshot.autostart = Boolean(on);
       return null;
     },
     set_restore_on_connect: ({ on }) => {

@@ -48,4 +48,30 @@ describe("app shell", () => {
     await user.click(screen.getByRole("link", { name: "Grundlagen" }));
     expect(await screen.findAllByRole("button", { name: "Stummgeschaltet" })).toHaveLength(1);
   });
+
+  it("starts at login when switched on", async () => {
+    const { backend, user } = await renderApp("/");
+    await user.click(await screen.findByRole("button", { name: "Menü" }));
+    await user.click(await screen.findByRole("menuitemcheckbox", { name: /Beim Anmelden/ }));
+    await waitFor(() => expect(backend.state.snapshot.autostart).toBe(true));
+  });
+
+  it("says where the Flatpak has its autostart", async () => {
+    const { user } = await renderApp("/", (b) => {
+      Object.assign(b.state.snapshot, { autostart: null, sandboxed: true });
+    });
+    await user.click(await screen.findByRole("button", { name: "Menü" }));
+    const item = await screen.findByRole("menuitemcheckbox", { name: /Autostart-Einstellungen/ });
+    expect(item).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("gives the command for a keyboard shortcut", async () => {
+    const { user } = await renderApp("/");
+    await user.click(await screen.findByRole("button", { name: "Menü" }));
+    await user.click(await screen.findByRole("menuitem", { name: /Tastenkürzel/ }));
+    expect(await screen.findByText("/usr/bin/pd200x-control --toggle-mute")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Kopieren" }));
+    expect(await screen.findByText("Befehl kopiert")).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe("/usr/bin/pd200x-control --toggle-mute");
+  });
 });

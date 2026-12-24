@@ -5,6 +5,7 @@
 mod onboard;
 mod profiles;
 mod recording;
+mod startup;
 #[cfg(test)]
 mod tests;
 mod types;
@@ -37,11 +38,15 @@ pub struct Host {
     /// The host's `~/.config`.
     pub config_home: Option<PathBuf>,
     pub sandboxed: bool,
+    /// The command that starts the app.
+    pub command: Option<String>,
 }
 
 impl Host {
     pub fn system() -> Host {
-        Host { config_home: pipewire::system_config_home(), sandboxed: flatpak::is_sandboxed() }
+        let id = flatpak::id();
+        let command = startup::command_from(|k| std::env::var(k).ok(), id.as_deref(), std::env::current_exe().ok());
+        Host { config_home: pipewire::system_config_home(), sandboxed: id.is_some(), command }
     }
 }
 
@@ -210,6 +215,8 @@ impl Hub {
             boost_db: source.map(|s| s.volume_db),
             protected: self.host.config_home.as_deref().is_some_and(pipewire::is_protected),
             sandboxed: self.host.sandboxed,
+            autostart: self.autostart(),
+            mute_command: self.mute_command(),
             tone: onboard.as_ref().map(|(t, _)| t.clone()),
             lighting: onboard.map(|(_, l)| l),
             settings: self.settings(),
@@ -226,9 +233,14 @@ impl Hub {
         }
     }
 
+    /// The mute of the microphone, which its button changes too; `None` without one.
+    pub fn is_muted(&self) -> Option<bool> {
+        self.with_device(Device::read_mute).ok()
+    }
+
     /// Mute on or off, whatever it is now (tray menu).
     pub fn toggle_mute(&self) -> CmdResult<bool> {
-        let mute = !self.with_device(Device::read_live)?.mute;
+        let mute = !self.with_device(Device::read_mute)?;
         self.apply(Change::Mute(mute))?;
         Ok(mute)
     }

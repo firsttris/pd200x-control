@@ -160,5 +160,14 @@
   "source_muted_text": "Nobody hears you, even though the mute on the microphone is off.",
   "source_unmute": "Unmute",
   "sound_deleted": "Deleted the profile “{name}”",
-  "common_undo": "Undo"
+  "common_undo": "Undo",
+  "menu_autostart": "Start in the tray at login",
+  "menu_autostart_flatpak": "In the Flatpak through the system's autostart settings",
+  "menu_shortcut": "Keyboard shortcut for mute …",
+  "shortcut_text": "Keyboard shortcuts belong to your desktop. Add one there that runs this command: it mutes the microphone and unmutes it again, also with the app only in the tray or not running at all.",
+  "shortcut_copy": "Copy",
+  "shortcut_copied": "Command copied",
+  "shortcut_copy_failed": "Copying did not work. Select the command and copy it with Ctrl+C.",
+  "shortcut_kde": "KDE: System Settings → Keyboard → Shortcuts → Add New → Command",
+  "shortcut_gnome": "GNOME: Settings → Keyboard → Keyboard Shortcuts → Custom Shortcuts"
 }

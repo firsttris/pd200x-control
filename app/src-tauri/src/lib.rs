@@ -34,6 +34,7 @@ macro_rules! pd200x_commands {
             calibrate,
             apply_calibration,
             set_restore_on_connect,
+            set_autostart,
             set_protected,
             start_recording,
             stop_recording,
@@ -91,7 +92,7 @@ fn check(hub: &hub::Hub) {
 
 /// Opens the microphone when it is plugged in and, while the window is on screen, reads the
 /// system volume every few seconds.
-fn watch(hub: Arc<hub::Hub>) {
+fn watch(hub: Arc<hub::Hub>, app: tauri::AppHandle) {
     thread::Builder::new()
         .name("pd200x-watch".into())
         .spawn(move || {
@@ -99,6 +100,7 @@ fn watch(hub: Arc<hub::Hub>) {
             let mut read: Option<Instant> = None;
             loop {
                 check(&hub);
+                tray::show_mute(&app, hub.is_muted());
                 if read.is_none_or(|t| hub.is_watched() && t.elapsed() >= SOURCE_REFRESH) {
                     hub.refresh_source();
                     read = Some(Instant::now());
@@ -112,6 +114,7 @@ fn watch(hub: Arc<hub::Hub>) {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let hidden = tray::asks_hidden(std::env::args());
+    let toggle_mute = tray::asks_toggle_mute(std::env::args());
     let config_dir = store::system_config_dir().expect("HOME must be set");
     let hub = Arc::new(hub::Hub::new(
         config_dir,
@@ -133,7 +136,9 @@ pub fn run() {
     // A Flatpak may only own D-Bus names below its app ID, and the default (the
     // Tauri identifier) is none, so a second start would open a second window.
     let single_instance = tauri_plugin_single_instance::Builder::new().callback(|app, args, _| {
-        if !tray::asks_hidden(args) {
+        if tray::asks_toggle_mute(&args) {
+            tray::toggle_mute(app);
+        } else if !tray::asks_hidden(&args) {
             tray::show_window(app);
         }
     });
@@ -155,10 +160,19 @@ pub fn run() {
         .manage(hub.clone())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
+            // A running app has taken this over by now (single instance); alone, only mute and go.
+            if toggle_mute {
+                hub.connect();
+                let done = hub.toggle_mute();
+                if let Err(e) = &done {
+                    eprintln!("pd200x-control: {}", e.message);
+                }
+                std::process::exit(i32::from(done.is_err()));
+            }
             builder.mount_events(app)?;
-            watch(hub);
             // Without a tray (no appindicator library) closing the window quits as usual.
             let has_tray = matches!(tray::create(app.handle()), Ok(true));
+            watch(hub, app.handle().clone());
             if has_tray {
                 if let Some(window) = app.get_webview_window("main") {
                     let w = window.clone();

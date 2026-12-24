@@ -160,5 +160,14 @@
   "source_muted_text": "Niemand hört dich, auch wenn die Stummschaltung am Mikrofon aus ist.",
   "source_unmute": "Stummschaltung aufheben",
   "sound_deleted": "Profil „{name}“ gelöscht",
-  "common_undo": "Rückgängig"
+  "common_undo": "Rückgängig",
+  "menu_autostart": "Beim Anmelden im Tray starten",
+  "menu_autostart_flatpak": "Im Flatpak über die Autostart-Einstellungen des Systems",
+  "menu_shortcut": "Tastenkürzel zum Stummschalten …",
+  "shortcut_text": "Tastenkürzel verwaltet dein System. Leg dort eines an, das diesen Befehl ausführt: Er schaltet das Mikrofon stumm und wieder an, auch wenn die App nur im Tray oder gar nicht läuft.",
+  "shortcut_copy": "Kopieren",
+  "shortcut_copied": "Befehl kopiert",
+  "shortcut_copy_failed": "Kopieren ging nicht. Markiere den Befehl und kopiere ihn mit Strg+C.",
+  "shortcut_kde": "KDE: Systemeinstellungen → Tastatur → Kurzbefehle → Neu hinzufügen → Befehl",
+  "shortcut_gnome": "GNOME: Einstellungen → Tastatur → Tastenkürzel → Eigene Tastenkürzel"
 }

@@ -1,10 +1,12 @@
 //! The tray icon with its menu: mute, open the window, quit. A native menu,
 //! because a popup window cannot be placed next to the tray on Wayland.
+//! Icon and menu show whether the microphone is muted; the watcher keeps them up to date.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
-use tauri::tray::TrayIconBuilder;
+use tauri::image::Image;
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::{TrayIcon, TrayIconBuilder};
 use tauri::{AppHandle, Manager, Runtime};
 
 use pd200x_core::flatpak;
@@ -13,6 +15,7 @@ use crate::hub::Hub;
 
 struct Labels {
     mute: &'static str,
+    muted: &'static str,
     open: &'static str,
     quit: &'static str,
 }
@@ -20,9 +23,9 @@ struct Labels {
 /// German for a `de*` locale, English otherwise (the tray cannot ask the web view).
 fn labels(locale: &str) -> Labels {
     if locale.to_ascii_lowercase().starts_with("de") {
-        Labels { mute: "Stummschalten an/aus", open: "Fenster öffnen", quit: "Beenden" }
+        Labels { mute: "Stummgeschaltet", muted: "pd200x-control – stumm", open: "Fenster öffnen", quit: "Beenden" }
     } else {
-        Labels { mute: "Toggle mute", open: "Open window", quit: "Quit" }
+        Labels { mute: "Muted", muted: "pd200x-control – muted", open: "Open window", quit: "Quit" }
     }
 }
 
@@ -44,6 +47,11 @@ pub fn show_window<R: Runtime>(app: &AppHandle<R>) {
 /// Whether a start asks to stay in the tray (`--hidden`, for a login autostart).
 pub fn asks_hidden(args: impl IntoIterator<Item = impl AsRef<str>>) -> bool {
     args.into_iter().any(|arg| arg.as_ref() == "--hidden")
+}
+
+/// Whether a start only mutes or unmutes (`--toggle-mute`, for a keyboard shortcut).
+pub fn asks_toggle_mute(args: impl IntoIterator<Item = impl AsRef<str>>) -> bool {
+    args.into_iter().any(|arg| arg.as_ref() == "--toggle-mute")
 }
 
 /// `--hidden` keeps the window closed only with a tray, or nothing would show the app.
@@ -77,13 +85,74 @@ fn appindicator_available() -> bool {
     true
 }
 
+/// What the tray needs to follow the microphone.
+pub struct Tray<R: Runtime> {
+    icon: TrayIcon<R>,
+    mute: CheckMenuItem<R>,
+    normal: Image<'static>,
+    muted: Image<'static>,
+    muted_tooltip: &'static str,
+    /// What is on show; `None` before the first look.
+    shown: Mutex<Option<Option<bool>>>,
+}
+
+/// Shows whether the microphone is muted (`None` without one), when that changed.
+pub fn show_mute<R: Runtime>(app: &AppHandle<R>, muted: Option<bool>) {
+    let Some(tray) = app.try_state::<Tray<R>>() else { return };
+    let mut shown = tray.shown.lock().unwrap();
+    if *shown == Some(muted) {
+        return;
+    }
+    *shown = Some(muted);
+    let on = muted == Some(true);
+    let _ = tray.mute.set_checked(on);
+    let _ = tray.mute.set_enabled(muted.is_some());
+    let _ = tray.icon.set_icon(Some(if on { tray.muted.clone() } else { tray.normal.clone() }));
+    let _ = tray.icon.set_tooltip(Some(if on { tray.muted_tooltip } else { "pd200x-control" }));
+}
+
+/// Mutes or unmutes, off the main thread since it waits for the microphone.
+pub fn toggle_mute<R: Runtime>(app: &AppHandle<R>) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let hub = app.state::<Arc<Hub>>().inner().clone();
+        let _ = hub.toggle_mute();
+        // GTK has switched the check mark by itself, also when muting failed: show it anew.
+        if let Some(tray) = app.try_state::<Tray<R>>() {
+            *tray.shown.lock().unwrap() = None;
+        }
+        show_mute(&app, hub.is_muted());
+    });
+}
+
+/// The icon with a red bar across it.
+fn muted_rgba(rgba: &[u8], width: u32) -> Vec<u8> {
+    let width = width.max(1) as usize;
+    let height = rgba.len() / 4 / width;
+    let size = width.min(height) as f32;
+    let mut out = rgba.to_vec();
+    for (i, px) in out.chunks_exact_mut(4).enumerate() {
+        let (x, y) = ((i % width) as f32 + 0.5, (i / width) as f32 + 0.5);
+        // The distance to the diagonal from the top left to the bottom right.
+        let across = (x - y).abs() / std::f32::consts::SQRT_2;
+        let inside = [x, y].iter().all(|v| (size * 0.1..=size * 0.9).contains(v));
+        if inside && across <= size * 0.045 {
+            px.copy_from_slice(&[0xF0, 0x44, 0x44, 0xFF]);
+        } else if inside && across <= size * 0.075 {
+            // A gap, so the bar stands out from the icon.
+            px[3] = 0;
+        }
+    }
+    out
+}
+
 /// Creates the tray icon; `false` when the system has no tray library.
 pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<bool> {
     if !appindicator_available() {
         return Ok(false);
     }
     let l = labels(&system_locale());
-    let mute = MenuItem::with_id(app, "mute", l.mute, true, None::<&str>)?;
+    let mute = CheckMenuItem::with_id(app, "mute", l.mute, false, false, None::<&str>)?;
     let open = MenuItem::with_id(app, "open", l.open, true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", l.quit, true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&mute, &open, &PredefinedMenuItem::separator(app)?, &quit])?;
@@ -92,22 +161,24 @@ pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<bool> {
             .id
             .as_ref()
         {
-            "mute" => {
-                let _ = app.state::<Arc<Hub>>().toggle_mute();
-            }
+            "mute" => toggle_mute(app),
             "open" => show_window(app),
             "quit" => app.exit(0),
             _ => {}
         });
-    if let Some(icon) = app.default_window_icon() {
-        tray = tray.icon(icon.clone());
-    }
+    let normal = app.default_window_icon().map_or_else(
+        || Image::new_owned(vec![0; 4], 1, 1),
+        |i| Image::new_owned(i.rgba().to_vec(), i.width(), i.height()),
+    );
+    let muted = Image::new_owned(muted_rgba(normal.rgba(), normal.width()), normal.width(), normal.height());
+    tray = tray.icon(normal.clone());
     // The tray host on the desktop reads the icon from a file by path; from the
     // Flatpak only this folder has the same path on the host.
     if let Some(dir) = flatpak::shared_runtime_dir_from(|k| std::env::var(k).ok()) {
         tray = tray.temp_dir_path(dir.join("tray-icon"));
     }
-    tray.build(app)?;
+    let icon = tray.build(app)?;
+    app.manage(Tray { icon, mute, normal, muted, muted_tooltip: l.muted, shown: Mutex::new(None) });
     Ok(true)
 }
 
@@ -123,9 +194,21 @@ mod tests {
     }
 
     #[test]
+    fn the_muted_icon_has_a_red_bar() {
+        let icon: Vec<u8> = [0x20, 0x80, 0xF0, 0xFF].repeat(32 * 32);
+        let muted = muted_rgba(&icon, 32);
+        let px = |x: usize, y: usize| &muted[(y * 32 + x) * 4..][..4];
+        assert_eq!(px(16, 16), [0xF0, 0x44, 0x44, 0xFF]);
+        assert_eq!(px(28, 4), &icon[..4]);
+        assert_eq!(muted.len(), icon.len());
+    }
+
+    #[test]
     fn hidden_is_asked_by_its_own_argument() {
         assert!(asks_hidden(["pd200x-control", "--hidden"]));
         assert!(!asks_hidden(["pd200x-control"]));
+        assert!(asks_toggle_mute(["pd200x-control", "--toggle-mute"]));
+        assert!(!asks_toggle_mute(["pd200x-control", "--hidden"]));
         assert!(!asks_hidden(vec!["pd200x-control".to_string(), "--hidden=false".to_string()]));
     }
 

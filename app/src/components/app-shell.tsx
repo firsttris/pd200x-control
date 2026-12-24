@@ -1,87 +1,21 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { Check, Menu, Mic, MicOff } from "lucide-react";
-import { DropdownMenu } from "radix-ui";
+import { Mic, MicOff } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { modelOf } from "@/lib/features";
-import { LANGS, setLang, storedLang } from "@/lib/i18n";
-import { useApply, useRestoreOnConnect, useSnapshot, useUnmuteSource } from "@/lib/queries";
+import { useApply, useSnapshot, useUnmuteSource } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
+import { AppMenu } from "./app-menu";
 import { ConnectionBanner, SourceFailedBanner, SourceMutedBanner } from "./connection-banner";
+import { ShortcutDialog } from "./shortcut-dialog";
 
 const TABS = [
   { to: "/", label: () => m.nav_basics() },
   { to: "/sound", label: () => m.nav_sound() },
   { to: "/light", label: () => m.nav_light() },
 ] as const;
-
-const itemClass =
-  "flex cursor-default items-center gap-2 rounded-md px-2.5 py-2 text-[13px] outline-none data-[highlighted]:bg-muted";
-
-function AppMenu({ onAbout }: { onAbout: () => void }) {
-  const { data } = useSnapshot();
-  const restore = useRestoreOnConnect();
-  const lang = storedLang();
-  return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <button
-          type="button"
-          aria-label={m.menu_label()}
-          className="flex size-9 items-center justify-center rounded-lg border bg-card text-muted-foreground hover:text-foreground"
-        >
-          <Menu className="size-[18px]" aria-hidden />
-        </button>
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          align="end"
-          sideOffset={6}
-          className="z-50 min-w-64 rounded-xl border bg-card p-1.5 shadow-xl"
-        >
-          <DropdownMenu.CheckboxItem
-            className={itemClass}
-            checked={data?.settings.restoreOnConnect ?? true}
-            onCheckedChange={(on) => restore.mutate(on)}
-          >
-            <span className="flex size-4 items-center justify-center">
-              <DropdownMenu.ItemIndicator>
-                <Check className="size-4" aria-hidden />
-              </DropdownMenu.ItemIndicator>
-            </span>
-            {m.menu_restore()}
-          </DropdownMenu.CheckboxItem>
-          <DropdownMenu.Separator className="my-1 h-px bg-border" />
-          <DropdownMenu.Label className="px-2.5 py-1 text-xs text-muted-foreground">
-            {m.menu_language()}
-          </DropdownMenu.Label>
-          <DropdownMenu.RadioGroup
-            value={lang ?? "system"}
-            onValueChange={(v) => setLang(v === "system" ? null : (v as "de" | "en"))}
-          >
-            {[{ id: "system", label: m.menu_language_system() }, ...LANGS].map((l) => (
-              <DropdownMenu.RadioItem key={l.id} value={l.id} className={itemClass}>
-                <span className="flex size-4 items-center justify-center">
-                  <DropdownMenu.ItemIndicator>
-                    <Check className="size-4" aria-hidden />
-                  </DropdownMenu.ItemIndicator>
-                </span>
-                {l.label}
-              </DropdownMenu.RadioItem>
-            ))}
-          </DropdownMenu.RadioGroup>
-          <DropdownMenu.Separator className="my-1 h-px bg-border" />
-          <DropdownMenu.Item className={itemClass} onSelect={onAbout}>
-            <span className="size-4" />
-            {m.menu_about()}
-          </DropdownMenu.Item>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
-  );
-}
 
 function DeviceChip() {
   const { data } = useSnapshot();
@@ -119,6 +53,7 @@ export function AppShell() {
   const { data } = useSnapshot();
   const unmute = useUnmuteSource();
   const [about, setAbout] = useState(false);
+  const [shortcut, setShortcut] = useState(false);
   return (
     <div className="flex h-full flex-col">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-5 py-2.5">
@@ -145,7 +80,7 @@ export function AppShell() {
           ))}
         </nav>
         <div className="max-sm:ml-auto">
-          <AppMenu onAbout={() => setAbout(true)} />
+          <AppMenu onAbout={() => setAbout(true)} onShortcut={() => setShortcut(true)} />
         </div>
       </header>
       {data?.problem && (
@@ -166,6 +101,7 @@ export function AppShell() {
       <div className="min-h-0 flex-1">
         <Outlet />
       </div>
+      <ShortcutDialog command={data?.muteCommand ?? null} open={shortcut} onOpenChange={setShortcut} />
       <Dialog open={about} onOpenChange={setAbout}>
         <DialogContent>
           <DialogTitle>pd200x-control</DialogTitle>

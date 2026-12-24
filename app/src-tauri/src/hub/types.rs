@@ -61,6 +61,10 @@ pub struct Snapshot {
     /// The app runs in the Flatpak sandbox: the user restarts pipewire-pulse
     /// after switching `protected`.
     pub sandboxed: bool,
+    /// The app starts in the tray at login; `None` where it cannot arrange that (Flatpak).
+    pub autostart: Option<bool>,
+    /// The command that mutes and unmutes, for a keyboard shortcut of the desktop.
+    pub mute_command: Option<String>,
     /// EQ and dynamics as the microphone has them (read when it connects).
     pub tone: Option<Tone>,
     /// The ring light as the microphone has it.

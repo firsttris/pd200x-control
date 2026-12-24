@@ -34,6 +34,14 @@ fn update_settings(f: impl FnOnce(&mut Settings)) -> Result<()> {
     Ok(())
 }
 
+/// For switching the boost on again; as in the app, 0 is off and not remembered.
+fn remember_boost(db: f32) -> Result<()> {
+    if db > 0.0 {
+        update_settings(|s| s.boost_db = db)?;
+    }
+    Ok(())
+}
+
 /// Fails before anything is saved when the model is not known to have `setting`.
 fn require(device: &Device, setting: Setting) -> Result<()> {
     if !registers::supports(device.model(), setting) {
@@ -157,7 +165,7 @@ fn boost(value: Option<&str>) -> Result<()> {
         Some(v) => {
             let db: f32 = v.trim_start_matches('+').parse().map_err(|_| anyhow!("expected dB or `off`, got `{v}`"))?;
             pipewire::set_volume(&SystemRunner, db)?;
-            update_settings(|s| s.boost_db = db)?;
+            remember_boost(db)?;
         }
     }
     Ok(())
@@ -173,7 +181,7 @@ fn calibrate_cmd(device: &Device, seconds: u64, apply: bool) -> Result<()> {
     if apply {
         device.apply(&Change::Gain(p.gain))?;
         pipewire::set_volume(&SystemRunner, p.boost_db)?;
-        update_settings(|s| s.boost_db = p.boost_db)?;
+        remember_boost(p.boost_db)?;
         println!("Applied.");
     } else {
         println!("Run with --apply to use it.");
