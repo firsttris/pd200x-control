@@ -84,9 +84,10 @@ plays.
 Bright, Natural, Classic, Deep), each with its curve, and your own profiles. A click sends it to the
 microphone. When the app connects, it recognises which profile the microphone has.
 
-**Own profile** saves the current EQ under a name. The buttons
-on an own profile rename and delete it; a deleted one can be taken back with **Undo** for a few
-seconds.
+**Own profile** saves the current EQ under a name. The buttons on an own profile save it as a
+file, rename and delete it; a deleted one can be taken back with **Undo** for a few seconds. The file
+is a `.cfg` like MAONO Link's, for a backup, another computer or somebody else; **Import** reads it
+again.
 
 **Import** adds EQ files of MAONO Link as own profiles, several at once if you like; click a new
 profile to send it to the microphone. It reads:

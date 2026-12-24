@@ -144,6 +144,11 @@ export function createMockBackend(state: MockState = initialState()) {
       settings().profiles = [...profiles, profile];
       return profile;
     },
+    // As if a place was picked in the dialog.
+    export_profile: ({ id }) => {
+      if (!settings().profiles?.some((p) => p.id === id)) fail("invalidValue", `profile ${id}`);
+      return true;
+    },
     rename_profile: ({ id, name }) => {
       const p = settings().profiles?.find((p) => p.id === id);
       if (!p || !String(name).trim()) fail("invalidValue", `profile ${id}`);

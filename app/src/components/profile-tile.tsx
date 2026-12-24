@@ -1,8 +1,8 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { FileUp, Pencil, Trash2 } from "lucide-react";
 import { MiniCurve } from "@/components/eq-graph";
 import { ProfileDialog } from "@/components/profile-dialog";
 import type { EqBand, Profile } from "@/lib/bindings";
-import { useApplyEq, useDeleteProfile } from "@/lib/queries";
+import { useApplyEq, useDeleteProfile, useExportProfile } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
@@ -67,6 +67,7 @@ export function ProfileTile({
 }) {
   const applyEq = useApplyEq();
   const del = useDeleteProfile();
+  const save = useExportProfile();
   return (
     <div className="relative">
       <Tile
@@ -78,6 +79,14 @@ export function ProfileTile({
         onPick={() => applyEq.mutate(profile.id)}
       />
       <div className="absolute top-1 right-1 flex gap-0.5 text-muted-foreground">
+        <button
+          type="button"
+          aria-label={m.sound_profile_export({ name: profile.name })}
+          className="rounded-md bg-card/90 p-1 hover:bg-muted hover:text-foreground"
+          onClick={() => save.mutate(profile)}
+        >
+          <FileUp className="size-3.5" aria-hidden />
+        </button>
         <ProfileDialog
           rename={profile}
           trigger={

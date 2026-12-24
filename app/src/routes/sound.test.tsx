@@ -68,6 +68,9 @@ describe("Klang", () => {
     await user.type(name, "Talk{Enter}");
     await waitFor(() => expect(backend.state.snapshot.settings.profiles?.[0].name).toBe("Talk"));
 
+    await user.click(await screen.findByRole("button", { name: "Profil Talk als Datei speichern" }));
+    expect(await screen.findByText("Profil „Talk“ gespeichert")).toBeInTheDocument();
+
     await user.click(await screen.findByRole("button", { name: "Talk löschen" }));
     await waitFor(() => expect(backend.state.snapshot.settings.profiles).toHaveLength(0));
 

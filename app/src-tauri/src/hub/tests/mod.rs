@@ -223,6 +223,14 @@ fn imports_maono_files_as_own_profiles_without_a_microphone() {
     assert_eq!(hub.import_profile(&curve, " Warm ").unwrap().id, "warm");
     assert_eq!(hub.import_profile(&curve, "Warm").unwrap().id, "warm-2");
     assert_eq!(hub.import_profile(&curve, "").unwrap().name, "MAONO");
+    let (file, text) = hub.export_profile("warm").unwrap();
+    assert_eq!(file, "Warm.cfg");
+    assert_eq!(hub.import_profile(&text, "").unwrap().eq, hub.settings().profiles[0].eq);
+    hub.rename_profile("warm", "../a/b").unwrap();
+    assert_eq!(hub.export_profile("warm").unwrap().0, "-a-b.cfg");
+    assert!(hub.export_profile("nope").is_err());
+    hub.rename_profile("warm", "Warm").unwrap();
+    hub.delete_profile("warm-3").unwrap();
     assert_eq!(hub.import_profile("no preset", "x").unwrap_err().kind, "presetFormat");
 
     let saved = store::load(tmp.path()).unwrap();

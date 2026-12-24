@@ -180,5 +180,7 @@
   "scene_applied": "Szene „{name}“ eingestellt",
   "recording_compare": "Aufnahmen vergleichen",
   "recording_slot": "Aufnahme {slot}",
-  "recording_empty_compare": "Zum Vergleichen: etwas ändern, dasselbe noch einmal sprechen und zwischen A und B wechseln."
+  "recording_empty_compare": "Zum Vergleichen: etwas ändern, dasselbe noch einmal sprechen und zwischen A und B wechseln.",
+  "sound_profile_export": "Profil {name} als Datei speichern",
+  "sound_profile_exported": "Profil „{name}“ gespeichert"
 }

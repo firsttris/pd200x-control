@@ -62,6 +62,16 @@ impl Hub {
         })
     }
 
+    /// An own profile as a file for MAONO Link and [`Hub::import_profile`]: a name for it and its text.
+    pub fn export_profile(&self, id: &str) -> CmdResult<(String, String)> {
+        let profile = self.settings().profiles.into_iter().find(|p| p.id == id);
+        let profile = profile.ok_or_else(|| CmdError::from(Error::InvalidValue(format!("profile {id}"))))?;
+        let file: String = profile.name.chars().map(|c| if c == '/' || c.is_control() { '-' } else { c }).collect();
+        // A leading dot would hide the file.
+        let file = format!("{}.cfg", file.trim_start_matches('.').trim());
+        Ok((file, maono_preset::to_cfg(&profile.name, &profile.eq)))
+    }
+
     pub fn rename_profile(&self, id: &str, name: &str) -> CmdResult<()> {
         let name = name.trim().to_string();
         self.change_settings(|s| {

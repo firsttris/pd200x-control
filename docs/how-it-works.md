@@ -100,6 +100,8 @@ is JSON; its `curve_contains` is JSON text with `HPF`, `LPF` and the parametric 
 again JSON text with `frequence`, `Gain`, `Q`, `blnBypass` and `type` (0 peak, 1 low shelf, 2 high
 shelf; not the numbers of the firmware). A `.equ` is that curve alone, XORed with a fixed key and
 Base64-encoded. In `HPF` and `LPF` the type differs from file to file, so their place decides.
+The export of an own profile writes a `.cfg`. It is checked against the import here, not against MAONO
+Link itself.
 
 ## The system microphone volume
 

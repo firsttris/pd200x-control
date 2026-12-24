@@ -52,6 +52,13 @@ pub fn import_profile(state: State<'_, AppState>, text: String, fallback_name: S
     state.import_profile(&text, &fallback_name)
 }
 
+/// Asks where to save an own profile as a file; `false` when the dialog was cancelled.
+#[tauri::command]
+pub async fn export_profile(window: tauri::WebviewWindow, state: State<'_, AppState>, id: String) -> CmdResult<bool> {
+    let (file, text) = state.export_profile(&id)?;
+    blocking(&state, move |_| crate::save_dialog::save(&window, &file, &text)).await
+}
+
 #[tauri::command]
 pub fn rename_profile(state: State<'_, AppState>, id: String, name: String) -> CmdResult<()> {
     state.rename_profile(&id, &name)

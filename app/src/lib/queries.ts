@@ -117,6 +117,14 @@ export function useDeleteProfile() {
   });
 }
 
+export function useExportProfile() {
+  return useMutation({
+    mutationFn: ({ id }: Profile) => api.exportProfile(id),
+    onSuccess: (saved, { name }) => saved && toast.success(m.sound_profile_exported({ name })),
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
 export function useSaveScene() {
   return useSnapshotMutation((name: string) => api.saveScene(name));
 }

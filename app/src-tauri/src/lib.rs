@@ -3,6 +3,7 @@
 
 pub mod commands;
 pub mod hub;
+mod save_dialog;
 mod tray;
 
 use std::sync::Arc;
@@ -26,6 +27,7 @@ macro_rules! pd200x_commands {
             apply_eq,
             save_profile,
             import_profile,
+            export_profile,
             rename_profile,
             delete_profile,
             restore_profile,

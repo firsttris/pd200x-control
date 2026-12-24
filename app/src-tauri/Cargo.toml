@@ -32,6 +32,8 @@ libc = "0.2"
 tempfile = "3"
 # Already in the tree through Tauri's GTK; sets the program name to the app ID in the Flatpak.
 glib = "0.22"
+# Likewise; the dialog to save a file.
+gtk = "0.19"
 
 [dev-dependencies]
 tauri = { version = "2", features = ["test", "tray-icon", "image-png"] }

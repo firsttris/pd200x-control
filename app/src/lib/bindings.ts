@@ -14,6 +14,8 @@ export const commands = {
 	applyEq: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("apply_eq", { id }, options)),
 	saveProfile: (name: string, options?: InvokeOptions) => typedError<Profile, CmdError>(__TAURI_INVOKE("save_profile", { name }, options)),
 	importProfile: (text: string, fallbackName: string, options?: InvokeOptions) => typedError<Profile, CmdError>(__TAURI_INVOKE("import_profile", { text, fallbackName }, options)),
+	/** Asks where to save an own profile as a file; `false` when the dialog was cancelled. */
+	exportProfile: (id: string, options?: InvokeOptions) => typedError<boolean, CmdError>(__TAURI_INVOKE("export_profile", { id }, options)),
 	renameProfile: (id: string, name: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("rename_profile", { id, name }, options)),
 	deleteProfile: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("delete_profile", { id }, options)),
 	restoreProfile: (profile: Profile, index: number, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("restore_profile", { profile, index }, options)),

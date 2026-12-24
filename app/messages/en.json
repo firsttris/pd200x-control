@@ -180,5 +180,7 @@
   "scene_applied": "Set the scene “{name}”",
   "recording_compare": "Compare recordings",
   "recording_slot": "Recording {slot}",
-  "recording_empty_compare": "To compare: change something, say the same again and switch between A and B."
+  "recording_empty_compare": "To compare: change something, say the same again and switch between A and B.",
+  "sound_profile_export": "Save the profile {name} as a file",
+  "sound_profile_exported": "Saved the profile “{name}”"
 }
