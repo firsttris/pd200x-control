@@ -220,6 +220,81 @@
     ]
   },
   {
+    "name": "a saved profile stays as it is when the EQ is changed",
+    "steps": [
+      [
+        "apply_change",
+        {
+          "change": {
+            "kind": "eqBand",
+            "value": {
+              "index": 2,
+              "band": { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": 4, "q": 1.5 }
+            }
+          }
+        }
+      ],
+      ["save_profile", { "name": "Mine" }],
+      [
+        "apply_change",
+        {
+          "change": {
+            "kind": "eqBand",
+            "value": {
+              "index": 2,
+              "band": { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": -6, "q": 1.5 }
+            }
+          }
+        }
+      ],
+      [
+        "snapshot",
+        {},
+        {
+          "ok": {
+            "tone": { "source": null },
+            "settings": { "profiles": [{ "id": "mine", "eq": [{}, {}, { "gainDb": 4 }, {}, {}, {}, {}] }] }
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a scene does not take another profile of the same name for its own",
+    "steps": [
+      [
+        "apply_change",
+        {
+          "change": {
+            "kind": "eqBand",
+            "value": {
+              "index": 2,
+              "band": { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": 4, "q": 1.5 }
+            }
+          }
+        }
+      ],
+      ["save_profile", { "name": "Mine" }],
+      ["save_scene", { "name": "Stream" }],
+      ["delete_profile", { "id": "mine" }],
+      [
+        "apply_change",
+        {
+          "change": {
+            "kind": "eqBand",
+            "value": {
+              "index": 2,
+              "band": { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": -6, "q": 1.5 }
+            }
+          }
+        }
+      ],
+      ["save_profile", { "name": "Mine" }],
+      ["apply_scene", { "id": "stream" }],
+      ["snapshot", {}, { "ok": { "scene": "stream", "tone": { "source": null } } }]
+    ]
+  },
+  {
     "name": "two test recordings",
     "steps": [
       ["play_recording", { "slot": "a" }, { "error": "invalidValue" }],

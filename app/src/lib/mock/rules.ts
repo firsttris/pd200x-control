@@ -59,10 +59,11 @@ export function uniqueId(name: string, others: { id: string }[]): string {
   return `${base}-${n}`;
 }
 
-/** Which own profile or preset sounds like this, like `presets::detect` in the core. */
-export function detect(eq: EqBand[], profiles: Profile[] = []): string | null {
+/** Which own profile or preset sounds like this, `saved` first, like `presets::detect` in the core. */
+export function detect(eq: EqBand[], profiles: Profile[] = [], saved?: string | null): string | null {
   const presets = PRESETS as unknown as { id: string; eq: EqBand[] }[];
-  return [...profiles, ...presets].find((p) => sameEq(p.eq, eq))?.id ?? null;
+  const matching = [...profiles, ...presets].filter((p) => sameEq(p.eq, eq));
+  return (matching.find((p) => p.id === saved) ?? matching[0])?.id ?? null;
 }
 
 /** Like `presets::same_eq` in the core. */
@@ -95,7 +96,8 @@ export function outOfRange(change: Change): string | null {
 
 /** What is set now as a scene, like `scenes::capture` in the core. */
 export function captureScene(snapshot: Snapshot, live: LiveState, name = ""): Scene {
-  const { tone, lighting, boostDb } = structuredClone(snapshot);
+  const { tone, lighting } = structuredClone(snapshot);
+  const boostDb = snapshot.boostDb == null ? null : Math.min(MAX_BOOST_DB, snapshot.boostDb);
   const { gain, noiseCancellation, ncStrength } = live;
   return { id: "", name, gain, noiseCancellation, ncStrength, boostDb, tone, lighting };
 }

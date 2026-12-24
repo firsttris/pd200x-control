@@ -94,9 +94,6 @@ export function createMockBackend(state: MockState = initialState()) {
     return { currentDb: withVolume(current), peakDb, clipping: peakDb >= -1 };
   };
 
-  const knowsEq = (id: string | null | undefined) =>
-    PRESETS.some((p) => p.id === id) || !!settings().profiles?.some((p) => p.id === id);
-
   const handlers: Record<string, (args: Args) => unknown> = {
     snapshot: () => {
       const s = structuredClone(state.snapshot);
@@ -131,7 +128,7 @@ export function createMockBackend(state: MockState = initialState()) {
       const profiles = settings().profiles ?? [];
       settings().profiles = profiles;
       const tone = toneOf(state.snapshot);
-      const profile: Profile = { id: uniqueId(trimmed, profiles), name: trimmed, eq: tone.eq };
+      const profile: Profile = { id: uniqueId(trimmed, profiles), name: trimmed, eq: structuredClone(tone.eq) };
       profiles.push(profile);
       settings().tone = { ...tone, source: profile.id };
       if (state.snapshot.tone) state.snapshot.tone.source = profile.id;
@@ -195,8 +192,8 @@ export function createMockBackend(state: MockState = initialState()) {
       const { gain, noiseCancellation, ncStrength, boostDb } = scene;
       if (s.live) Object.assign(s.live, { gain, noiseCancellation, ncStrength });
       if (scene.tone) {
-        const known = knowsEq(scene.tone.source);
-        const tone = { ...scene.tone, source: known ? scene.tone.source : detect(scene.tone.eq, settings().profiles) };
+        const source = detect(scene.tone.eq, settings().profiles, scene.tone.source);
+        const tone = { ...scene.tone, source };
         s.tone = structuredClone(tone);
         settings().tone = structuredClone(tone);
       }
