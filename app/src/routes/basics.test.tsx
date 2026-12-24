@@ -131,6 +131,16 @@ describe("system volume", () => {
     expect(screen.queryByText(/Das System steht auf/)).not.toBeInTheDocument();
   });
 
+  it("goes up to its maximum", async () => {
+    const { backend, user } = await renderApp("/");
+    const volume = await screen.findByRole("slider", { name: "Mikrofon-Lautstärke (System)" });
+    await waitFor(() => expect(volume).not.toHaveAttribute("data-disabled"));
+    volume.focus();
+    await user.keyboard("{End}");
+    await waitFor(() => expect(backend.state.snapshot.boostDb).toBe(18));
+    expect(await screen.findByText("200 %", { selector: ".font-mono" })).toBeInTheDocument();
+  });
+
   it("says on every page that the system muted the microphone", async () => {
     const { backend, user } = await renderApp("/light", (b) => {
       b.state.snapshot.sourceMuted = true;

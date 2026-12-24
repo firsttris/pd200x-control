@@ -94,6 +94,8 @@ function LevelPanel({ muted, canMute, onMute }: { muted: boolean; canMute: boole
 }
 
 const MAX_PERCENT = dbToPercent(MAX_BOOST_DB);
+/** 200 % is a little more than the maximum in dB, which the core refuses to exceed. */
+const volumeDb = (percent: number) => Math.min(MAX_BOOST_DB, percentToDb(percent));
 
 /** The Flatpak cannot restart pipewire-pulse itself (`pipewire::RESTART_COMMAND`). */
 const RESTART_PULSE = "systemctl --user restart pipewire-pulse";
@@ -115,7 +117,7 @@ function BoostControl({
   const [confirm, setConfirm] = useState<boolean | null>(null);
   const available = boostDb !== null;
   const db = num(boostDb);
-  const draft = useDraft(dbToPercent(db), (p) => setBoost.mutateAsync(percentToDb(p)), { ms: 120 });
+  const draft = useDraft(dbToPercent(db), (p) => setBoost.mutateAsync(volumeDb(p)), { ms: 120 });
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2.5">
@@ -130,7 +132,7 @@ function BoostControl({
         </label>
         <span className="text-xs text-muted-foreground max-sm:hidden">{m.basics_boost_hint()}</span>
         <span className="ml-auto text-xs text-muted-foreground">
-          {draft.value > 0 && formatDb(percentToDb(draft.value), { signed: true })}
+          {draft.value > 0 && formatDb(volumeDb(draft.value), { signed: true })}
         </span>
         <Value className="ml-0">{draft.value} %</Value>
       </div>
