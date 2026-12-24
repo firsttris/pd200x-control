@@ -11,3 +11,8 @@ GenericName=Microphone settings
 Keywords=maono;pd200x;pd200xs;pd100x;pd300x;microphone;mic;usb;gain;eq;equalizer;noise;rgb;pipewire;maono link;
 Terminal=false
 Type=Application
+Actions=toggle-mute;
+
+[Desktop Action toggle-mute]
+Name=Toggle mute
+Exec={{exec}} --toggle-mute

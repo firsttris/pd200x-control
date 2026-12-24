@@ -1,4 +1,5 @@
-//! Reads the EQ files MAONO Link imports and exports, so presets from Maono's website work here.
+//! Reads the EQ files MAONO Link imports and exports, so presets from Maono's website work here, and
+//! writes the `.cfg` kind.
 //! The format comes from the files Maono offers for download:
 //!
 //! - `.cfg` (PD200W, faq.maono.com/docs/PD200W-microphone-eq): JSON whose `curve_contains` holds the
@@ -11,7 +12,7 @@
 //! files give 4 and 3 there, others 0.
 
 use serde::de::DeserializeOwned;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
 use crate::model::{EqBand, FilterType, HPF_INDEX};
@@ -41,7 +42,7 @@ enum File {
     Curve(Curve),
 }
 
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 struct Curve {
     #[serde(rename = "HPF")]
     hpf: String,
@@ -54,7 +55,7 @@ struct Curve {
     bypass: bool,
 }
 
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 struct Point {
     #[serde(rename = "Gain")]
     gain: f32,
@@ -84,6 +85,35 @@ pub fn parse(text: &str) -> Result<MaonoPreset> {
     }
     let name = if name.trim().is_empty() { curve.curve_name } else { name };
     Ok(MaonoPreset { name: name.trim().to_string(), eq })
+}
+
+/// `eq` (7 bands) as the text of a `.cfg` file, which [`parse`] and MAONO Link read.
+pub fn to_cfg(name: &str, eq: &[EqBand]) -> String {
+    let points: Vec<String> = eq.iter().map(|b| text(&point(b))).collect();
+    let (map_points, passes) = points.split_at(HPF_INDEX);
+    let curve = Curve {
+        hpf: passes[0].clone(),
+        lpf: passes[1].clone(),
+        map_points: map_points.to_vec(),
+        curve_name: name.to_string(),
+        bypass: false,
+    };
+    serde_json::json!({ "InfoName": name, "curve_contains": text(&curve), "device_name": "PD200X" }).to_string()
+}
+
+fn text(value: &impl Serialize) -> String {
+    serde_json::to_string(value).expect("numbers and text are always JSON")
+}
+
+fn point(b: &EqBand) -> Point {
+    let kind = match b.filter {
+        FilterType::Peaking => 0,
+        FilterType::LowShelf => 1,
+        FilterType::HighShelf => 2,
+        FilterType::LowPass => 3,
+        FilterType::HighPass => 4,
+    };
+    Point { gain: b.gain_db, q: b.q, bypass: !b.enabled, frequency: f32::from(b.frequency), kind }
 }
 
 fn json<T: DeserializeOwned>(text: &str) -> Result<T> {
@@ -229,6 +259,16 @@ mod tests {
 
         let six = vec![point(0, 280.0, -5.0, 1.5, false); 6];
         assert!(matches!(parse(&curve(&six).to_string()), Err(Error::PresetTooManyBands(6))));
+    }
+
+    #[test]
+    fn what_is_written_reads_back() {
+        let eq = parse(&cfg("Podcast", &curve(&five()))).unwrap().eq;
+        for eq in [eq, crate::presets::NATURAL.to_vec()] {
+            let text = to_cfg("Mein \"Podcast\" ä", &eq);
+            assert_eq!(parse(&text).unwrap(), MaonoPreset { name: "Mein \"Podcast\" ä".into(), eq });
+            assert!(!text.contains("00000"), "short numbers: {text}");
+        }
     }
 
     #[test]

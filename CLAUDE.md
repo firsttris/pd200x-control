@@ -89,7 +89,7 @@ that fails without it.
 - "Microphone volume (system)" is the PipeWire source volume (cubic: 175 % = +14.6 dB), the same
   control as the desktop's sound settings; never call it something extra.
 - Outside Tauri the frontend runs against the in-memory mock backend (`just dev-mock`); Vitest,
-  Playwright and the screenshots use it. It must behave like `hub.rs`.
+  Playwright and the screenshots use it. It must behave like `hub/`.
 - Colours are tokens in `app/src/styles.css`, light and dark (follows the system).
 - Releases start with **Actions → Bump version**; the version lives in `Cargo.toml` and
   `app/package.json`.

@@ -1,0 +1,25 @@
+# Maintainer: firsttris
+# Made by packaging/aur/update.sh in https://github.com/firsttris/pd200x-control; change it there.
+pkgname=pd200x-control-bin
+pkgver=0.1.18
+pkgrel=1
+pkgdesc='Control the Maono PD200X/PD200XS USB microphone: gain, EQ, noise cancellation, ring light'
+arch=('x86_64')
+url='https://github.com/firsttris/pd200x-control'
+license=('GPL-3.0-only')
+depends=('glib2' 'glibc' 'gtk3' 'libgcc' 'pipewire' 'webkit2gtk-4.1' 'wireplumber')
+optdepends=('libayatana-appindicator: tray icon'
+            'pipewire-pulse: protect the microphone volume from apps')
+provides=('pd200x-control')
+conflicts=('pd200x-control')
+options=('!strip')
+source=("$url/releases/download/v$pkgver/pd200x-control_${pkgver}_amd64.deb"
+        "$url/releases/download/v$pkgver/pd200x-cli-$pkgver-x86_64-linux.tar.gz")
+sha256sums=('5212bda31eafbef495ced822a9c3b90c504c86b25de2452da7755335bf24f25e'
+            'c5d51d7bafbc87c905efb44036a0b15adeda0af388d91b6a39106423963f033d')
+
+package() {
+  # makepkg has unpacked the .deb itself, but not the archive in it.
+  bsdtar -xf data.tar.* -C "$pkgdir"
+  install -Dm755 pd200x -t "$pkgdir/usr/bin"
+}

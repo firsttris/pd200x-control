@@ -174,6 +174,11 @@ impl Device {
         }
     }
 
+    /// Only the mute, for the tray, which asks every second.
+    pub fn read_mute(&self) -> Result<bool> {
+        Ok(self.read(Setting::Mute)?.is_some_and(|v| v != 0))
+    }
+
     /// Everything the device can be asked for. What the model's map does not know reads as off / 0;
     /// [`registers::Features`] tells which values are real.
     pub fn read_live(&self) -> Result<LiveState> {
@@ -183,7 +188,7 @@ impl Device {
             None => 0,
         };
         Ok(LiveState {
-            mute: self.read(Setting::Mute)?.is_some_and(|v| v != 0),
+            mute: self.read_mute()?,
             gain: self.read(Setting::Gain)?.unwrap_or(0).min(100) as u8,
             monitor: self.read(Setting::Monitor)? == Some(0),
             headphone: self.read(Setting::Headphone)?.unwrap_or(0).min(100) as u8,
@@ -247,9 +252,9 @@ impl Device {
     /// Records the level for `duration` and returns every value (dBFS).
     pub fn capture(&self, duration: Duration) -> Result<Vec<f32>> {
         self.ensure_alive()?;
-        self.shared.meter.lock().unwrap().start_capture();
+        let capture = self.shared.meter.lock().unwrap().start_capture();
         thread::sleep(duration);
-        let values = self.shared.meter.lock().unwrap().take_capture();
+        let values = self.shared.meter.lock().unwrap().take_capture(capture);
         self.ensure_alive()?;
         Ok(values)
     }
@@ -514,6 +519,20 @@ mod tests {
         let values = dev.capture(Duration::from_millis(250)).unwrap();
         assert!(!values.is_empty());
         assert!(values.iter().all(|v| (*v - -20.0).abs() < 0.11));
+    }
+
+    /// The level finder was cancelled and started again: the first one still listens.
+    #[test]
+    fn overlapping_captures_each_get_their_values() {
+        let (dev, sim) = open();
+        sim.speak(-20.0);
+        let (first, second) = thread::scope(|s| {
+            let first = s.spawn(|| dev.capture(Duration::from_millis(400)).unwrap());
+            thread::sleep(Duration::from_millis(200));
+            let second = s.spawn(|| dev.capture(Duration::from_millis(600)).unwrap());
+            (first.join().unwrap().len(), second.join().unwrap().len())
+        });
+        assert!(first >= 3 && second > first, "{first} and {second} values");
     }
 
     #[test]

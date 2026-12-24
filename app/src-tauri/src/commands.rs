@@ -7,10 +7,10 @@ use tauri::State;
 
 use pd200x_core::calibrate::Proposal;
 use pd200x_core::level::Level;
-use pd200x_core::model::Profile;
+use pd200x_core::model::{Profile, Scene};
 use pd200x_core::Change;
 
-use crate::hub::{CmdError, CmdResult, Hub, RecordingStatus, Snapshot};
+use crate::hub::{CmdError, CmdResult, Hub, RecordingStatus, Slot, Snapshot};
 
 pub type AppState = Arc<Hub>;
 
@@ -43,13 +43,20 @@ pub async fn apply_eq(state: State<'_, AppState>, id: String) -> CmdResult<()> {
 }
 
 #[tauri::command]
-pub fn save_profile(state: State<'_, AppState>, name: String) -> CmdResult<Profile> {
-    state.save_profile(&name)
+pub async fn save_profile(state: State<'_, AppState>, name: String) -> CmdResult<Profile> {
+    blocking(&state, move |hub| hub.save_profile(&name)).await
 }
 
 #[tauri::command]
 pub fn import_profile(state: State<'_, AppState>, text: String, fallback_name: String) -> CmdResult<Profile> {
     state.import_profile(&text, &fallback_name)
+}
+
+/// Asks where to save an own profile as a file; `false` when the dialog was cancelled.
+#[tauri::command]
+pub async fn export_profile(window: tauri::WebviewWindow, state: State<'_, AppState>, id: String) -> CmdResult<bool> {
+    let (file, text) = state.export_profile(&id)?;
+    blocking(&state, move |_| crate::save_dialog::save(&window, &file, &text)).await
 }
 
 #[tauri::command]
@@ -63,8 +70,38 @@ pub fn delete_profile(state: State<'_, AppState>, id: String) -> CmdResult<()> {
 }
 
 #[tauri::command]
+pub fn restore_profile(state: State<'_, AppState>, profile: Profile, index: u32) -> CmdResult<()> {
+    state.restore_profile(profile, index)
+}
+
+#[tauri::command]
+pub async fn save_scene(state: State<'_, AppState>, name: String) -> CmdResult<Scene> {
+    blocking(&state, move |hub| hub.save_scene(&name)).await
+}
+
+#[tauri::command]
+pub async fn apply_scene(state: State<'_, AppState>, id: String) -> CmdResult<()> {
+    blocking(&state, move |hub| hub.apply_scene(&id)).await
+}
+
+#[tauri::command]
+pub fn delete_scene(state: State<'_, AppState>, id: String) -> CmdResult<()> {
+    state.delete_scene(&id)
+}
+
+#[tauri::command]
+pub fn restore_scene(state: State<'_, AppState>, scene: Scene, index: u32) -> CmdResult<()> {
+    state.restore_scene(scene, index)
+}
+
+#[tauri::command]
 pub async fn set_boost(state: State<'_, AppState>, db: f32) -> CmdResult<()> {
     blocking(&state, move |hub| hub.set_boost(db)).await
+}
+
+#[tauri::command]
+pub async fn set_source_muted(state: State<'_, AppState>, muted: bool) -> CmdResult<()> {
+    blocking(&state, move |hub| hub.set_source_muted(muted)).await
 }
 
 #[tauri::command]
@@ -83,13 +120,18 @@ pub fn set_restore_on_connect(state: State<'_, AppState>, on: bool) -> CmdResult
 }
 
 #[tauri::command]
+pub fn set_autostart(state: State<'_, AppState>, on: bool) -> CmdResult<()> {
+    state.set_autostart(on)
+}
+
+#[tauri::command]
 pub async fn set_protected(state: State<'_, AppState>, on: bool) -> CmdResult<()> {
     blocking(&state, move |hub| hub.set_protected(on)).await
 }
 
 #[tauri::command]
-pub async fn start_recording(state: State<'_, AppState>) -> CmdResult<()> {
-    blocking(&state, |hub| hub.start_recording()).await
+pub async fn start_recording(state: State<'_, AppState>, slot: Slot) -> CmdResult<()> {
+    blocking(&state, move |hub| hub.start_recording(slot)).await
 }
 
 #[tauri::command]
@@ -98,8 +140,8 @@ pub async fn stop_recording(state: State<'_, AppState>) -> CmdResult<RecordingSt
 }
 
 #[tauri::command]
-pub async fn play_recording(state: State<'_, AppState>) -> CmdResult<()> {
-    blocking(&state, |hub| hub.play_recording()).await
+pub async fn play_recording(state: State<'_, AppState>, slot: Slot) -> CmdResult<()> {
+    blocking(&state, move |hub| hub.play_recording(slot)).await
 }
 
 #[tauri::command]

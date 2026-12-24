@@ -43,14 +43,15 @@ fn status_as_json() {
 #[test]
 fn eq_preset_and_dynamics_are_saved() {
     let tmp = tempfile::tempdir().unwrap();
+    // Every call gets a new simulated microphone, so each saves only its own change.
     pd200x(tmp.path()).args(["eq", "natural"]).assert().success();
-    pd200x(tmp.path()).args(["compressor", "-9"]).assert().success();
-    pd200x(tmp.path()).args(["limiter", "off"]).assert().success();
     let s = settings(tmp.path());
     assert_eq!(s["tone"]["source"], "natural");
     assert_eq!(s["tone"]["eq"][2]["frequency"], 1320);
-    assert_eq!(s["tone"]["compressor"]["thresholdDb"], -9.0);
-    assert_eq!(s["tone"]["limiter"]["enabled"], false);
+    pd200x(tmp.path()).args(["compressor", "-9"]).assert().success();
+    assert_eq!(settings(tmp.path())["tone"]["compressor"]["thresholdDb"], -9.0);
+    pd200x(tmp.path()).args(["limiter", "off"]).assert().success();
+    assert_eq!(settings(tmp.path())["tone"]["limiter"]["enabled"], false);
     pd200x(tmp.path()).arg("restore").assert().success().stdout(contains("Restored"));
 }
 
@@ -58,11 +59,12 @@ fn eq_preset_and_dynamics_are_saved() {
 fn light_settings_are_saved() {
     let tmp = tempfile::tempdir().unwrap();
     pd200x(tmp.path()).args(["light", "cyan"]).assert().success();
-    pd200x(tmp.path()).args(["light", "brightness", "80"]).assert().success();
+    assert_eq!(settings(tmp.path())["lighting"]["color"], "cyan");
     pd200x(tmp.path()).args(["light", "linkage", "on"]).assert().success();
+    pd200x(tmp.path()).args(["light", "brightness", "80"]).assert().success();
     let s = settings(tmp.path());
-    assert_eq!(s["lighting"]["color"], "cyan");
     assert_eq!(s["lighting"]["brightness"], 80);
+    // Kept in the settings: the microphone does not report it
     assert_eq!(s["lighting"]["linkage"], true);
 }
 
@@ -148,4 +150,21 @@ fn a_pd300x_refuses_what_is_not_mapped_without_saving_it() {
     pd300x(tmp.path()).args(["monitor", "on"]).assert().failure().stderr(contains("Not supported yet"));
     pd300x(tmp.path()).args(["eq", "natural"]).assert().failure().stderr(contains("not supported yet on the PD300X"));
     assert!(!tmp.path().join("pd200x-control/settings.json").exists());
+}
+
+#[test]
+fn scenes_are_saved_listed_applied_and_deleted() {
+    let tmp = tempfile::tempdir().unwrap();
+    pd200x(tmp.path()).args(["scene", "list"]).assert().success();
+    pd200x(tmp.path()).args(["scene", "save", "Meeting"]).assert().success();
+    let s = settings(tmp.path());
+    assert_eq!(s["scenes"][0]["id"], "meeting");
+    assert_eq!(s["scenes"][0]["tone"]["eq"].as_array().unwrap().len(), 7);
+    pd200x(tmp.path()).args(["eq", "natural"]).assert().success();
+    pd200x(tmp.path()).args(["scene", "meeting"]).assert().success();
+    assert_eq!(settings(tmp.path())["tone"], s["scenes"][0]["tone"]);
+    pd200x(tmp.path()).args(["scene", "Stream"]).assert().failure();
+    pd200x(tmp.path()).args(["scene", "save"]).assert().failure();
+    pd200x(tmp.path()).args(["scene", "delete", "Meeting"]).assert().success();
+    assert_eq!(settings(tmp.path())["scenes"].as_array().unwrap().len(), 0);
 }

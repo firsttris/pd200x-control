@@ -14,16 +14,25 @@ export const commands = {
 	applyEq: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("apply_eq", { id }, options)),
 	saveProfile: (name: string, options?: InvokeOptions) => typedError<Profile, CmdError>(__TAURI_INVOKE("save_profile", { name }, options)),
 	importProfile: (text: string, fallbackName: string, options?: InvokeOptions) => typedError<Profile, CmdError>(__TAURI_INVOKE("import_profile", { text, fallbackName }, options)),
+	/** Asks where to save an own profile as a file; `false` when the dialog was cancelled. */
+	exportProfile: (id: string, options?: InvokeOptions) => typedError<boolean, CmdError>(__TAURI_INVOKE("export_profile", { id }, options)),
 	renameProfile: (id: string, name: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("rename_profile", { id, name }, options)),
 	deleteProfile: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("delete_profile", { id }, options)),
+	restoreProfile: (profile: Profile, index: number, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("restore_profile", { profile, index }, options)),
+	saveScene: (name: string, options?: InvokeOptions) => typedError<Scene_Serialize, CmdError>(__TAURI_INVOKE("save_scene", { name }, options)),
+	applyScene: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("apply_scene", { id }, options)),
+	deleteScene: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("delete_scene", { id }, options)),
+	restoreScene: (scene: Scene_Deserialize, index: number, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("restore_scene", { scene, index }, options)),
 	setBoost: (db: number | null, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_boost", { db }, options)),
+	setSourceMuted: (muted: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_source_muted", { muted }, options)),
 	calibrate: (seconds: number, options?: InvokeOptions) => typedError<Proposal, CmdError>(__TAURI_INVOKE("calibrate", { seconds }, options)),
 	applyCalibration: (gain: number, boostDb: number | null, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("apply_calibration", { gain, boostDb }, options)),
 	setRestoreOnConnect: (on: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_restore_on_connect", { on }, options)),
+	setAutostart: (on: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_autostart", { on }, options)),
 	setProtected: (on: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_protected", { on }, options)),
-	startRecording: (options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("start_recording", undefined, options)),
+	startRecording: (slot: Slot, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("start_recording", { slot }, options)),
 	stopRecording: (options?: InvokeOptions) => typedError<RecordingStatus_Serialize, CmdError>(__TAURI_INVOKE("stop_recording", undefined, options)),
-	playRecording: (options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("play_recording", undefined, options)),
+	playRecording: (slot: Slot, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("play_recording", { slot }, options)),
 	recordingStatus: (options?: InvokeOptions) => typedError<RecordingStatus_Serialize, CmdError>(__TAURI_INVOKE("recording_status", undefined, options)),
 };
 
@@ -195,31 +204,68 @@ export type RecordingInfo = {
 	waveform: (number | null)[],
 };
 
-export type RecordingState = "idle" | "recording" | "ready" | "playing";
+export type RecordingState = "idle" | "recording" | "playing";
 
-/**  The test recording, polled while its card is on screen. */
+/**  The test recordings, polled while their card is on screen. */
 export type RecordingStatus = RecordingStatus_Serialize | RecordingStatus_Deserialize;
 
-/**  The test recording, polled while its card is on screen. */
+/**  The test recordings, polled while their card is on screen. */
 export type RecordingStatus_Deserialize = {
 	state: RecordingState,
+	/**  The one that is recorded or played. */
+	slot?: Slot | null,
 	/**  Since the recording or the playback started. */
 	elapsedMs: number,
-	/**  The last finished recording. */
-	info?: RecordingInfo | null,
+	/**  What is recorded in A. */
+	a?: RecordingInfo | null,
+	b?: RecordingInfo | null,
 };
 
-/**  The test recording, polled while its card is on screen. */
+/**  The test recordings, polled while their card is on screen. */
 export type RecordingStatus_Serialize = {
 	state: RecordingState,
+	/**  The one that is recorded or played. */
+	slot: Slot | null,
 	/**  Since the recording or the playback started. */
 	elapsedMs: number,
-	/**  The last finished recording. */
-	info: RecordingInfo | null,
+	/**  What is recorded in A. */
+	a: RecordingInfo | null,
+	b: RecordingInfo | null,
 };
 
 /**  The colours of the ring light, in firmware order. */
 export type RgbColor = "white" | "red" | "orange" | "yellow" | "green" | "cyan" | "blue" | "purple" | "rainbow";
+
+/**  Everything for one use (meeting, stream, …) under a name, switched together. */
+export type Scene = Scene_Serialize | Scene_Deserialize;
+
+/**  Everything for one use (meeting, stream, …) under a name, switched together. */
+export type Scene_Deserialize = {
+	id: string,
+	name: string,
+	gain: number,
+	noiseCancellation: boolean,
+	ncStrength: number,
+	/**  The system volume in dB; `None` when PipeWire had no source for the microphone. */
+	boostDb?: number | null,
+	/**  `None` on a model whose EQ is not mapped. */
+	tone?: Tone_Deserialize | null,
+	lighting?: Lighting | null,
+};
+
+/**  Everything for one use (meeting, stream, …) under a name, switched together. */
+export type Scene_Serialize = {
+	id: string,
+	name: string,
+	gain: number,
+	noiseCancellation: boolean,
+	ncStrength: number,
+	/**  The system volume in dB; `None` when PipeWire had no source for the microphone. */
+	boostDb: number | null,
+	/**  `None` on a model whose EQ is not mapped. */
+	tone: Tone_Serialize | null,
+	lighting: Lighting | null,
+};
 
 /**  Everything the app keeps in `settings.json`. */
 export type Settings = Settings_Serialize | Settings_Deserialize;
@@ -233,6 +279,7 @@ export type Settings_Deserialize = {
 	tone?: Tone_Deserialize | null,
 	lighting?: Lighting | null,
 	profiles?: Profile[],
+	scenes?: Scene_Deserialize[],
 	/**
 	 *  Send `tone` and `lighting` to the microphone when it is plugged in. Off
 	 *  by default: the microphone keeps its settings and the app reads them.
@@ -251,6 +298,7 @@ export type Settings_Serialize = {
 	tone: Tone_Serialize | null,
 	lighting: Lighting | null,
 	profiles: Profile[],
+	scenes: Scene_Serialize[],
 	/**
 	 *  Send `tone` and `lighting` to the microphone when it is plugged in. Off
 	 *  by default: the microphone keeps its settings and the app reads them.
@@ -259,6 +307,9 @@ export type Settings_Serialize = {
 	/**  The software boost to go back to when it is switched on again. */
 	boostDb: number | null,
 };
+
+/**  Which of the two recordings. */
+export type Slot = "a" | "b";
 
 /**  What the window shows; polled about once a second. */
 export type Snapshot = Snapshot_Serialize | Snapshot_Deserialize;
@@ -271,13 +322,18 @@ export type Snapshot_Deserialize = {
 	device?: DeviceInfo | null,
 	/**  Why there is no microphone (an error kind), `None` when connected. */
 	problem?: string | null,
-	/**  The software boost in dB; `None` when PipeWire has no source for it. */
+	/**
+	 *  The system volume in dB: 0 is 100 %, above is the software boost, below an app or the user
+	 *  turned it down; `None` when PipeWire has no source for it.
+	 */
 	boostDb?: number | null,
 	/**
 	 *  PipeWire's capture node failed, mostly because another program holds the microphone:
 	 *  recordings and what apps hear stay silent.
 	 */
 	sourceFailed: boolean,
+	/**  The microphone is muted in the system, whatever its own mute button says. */
+	sourceMuted: boolean,
 	/**  Apps (Teams, Slack, browsers) may not change the microphone volume. */
 	protected: boolean,
 	/**
@@ -285,10 +341,16 @@ export type Snapshot_Deserialize = {
 	 *  after switching `protected`.
 	 */
 	sandboxed: boolean,
+	/**  The app starts in the tray at login; `None` where it cannot arrange that (Flatpak). */
+	autostart?: boolean | null,
+	/**  The command that mutes and unmutes, for a keyboard shortcut of the desktop. */
+	muteCommand?: string | null,
 	/**  EQ and dynamics as the microphone has them (read when it connects). */
 	tone?: Tone_Deserialize | null,
 	/**  The ring light as the microphone has it. */
 	lighting?: Lighting | null,
+	/**  The id of the scene that is set now, if any. */
+	scene?: string | null,
 	settings: Settings_Deserialize,
 };
 
@@ -300,13 +362,18 @@ export type Snapshot_Serialize = {
 	device: DeviceInfo | null,
 	/**  Why there is no microphone (an error kind), `None` when connected. */
 	problem: string | null,
-	/**  The software boost in dB; `None` when PipeWire has no source for it. */
+	/**
+	 *  The system volume in dB: 0 is 100 %, above is the software boost, below an app or the user
+	 *  turned it down; `None` when PipeWire has no source for it.
+	 */
 	boostDb: number | null,
 	/**
 	 *  PipeWire's capture node failed, mostly because another program holds the microphone:
 	 *  recordings and what apps hear stay silent.
 	 */
 	sourceFailed: boolean,
+	/**  The microphone is muted in the system, whatever its own mute button says. */
+	sourceMuted: boolean,
 	/**  Apps (Teams, Slack, browsers) may not change the microphone volume. */
 	protected: boolean,
 	/**
@@ -314,10 +381,16 @@ export type Snapshot_Serialize = {
 	 *  after switching `protected`.
 	 */
 	sandboxed: boolean,
+	/**  The app starts in the tray at login; `None` where it cannot arrange that (Flatpak). */
+	autostart: boolean | null,
+	/**  The command that mutes and unmutes, for a keyboard shortcut of the desktop. */
+	muteCommand: string | null,
 	/**  EQ and dynamics as the microphone has them (read when it connects). */
 	tone: Tone_Serialize | null,
 	/**  The ring light as the microphone has it. */
 	lighting: Lighting | null,
+	/**  The id of the scene that is set now, if any. */
+	scene: string | null,
 	settings: Settings_Serialize,
 };
 

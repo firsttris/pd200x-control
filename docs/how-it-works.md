@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
   subgraph App["Desktop app (Tauri 2)"]
-    UI["React UI<br/>Basics · Sound · Light"] -- "typed commands" --> Hub["hub.rs<br/>device, settings, PipeWire, recording"]
+    UI["React UI<br/>Basics · Sound · Light"] -- "typed commands" --> Hub["hub/<br/>device, settings, PipeWire, recording"]
   end
   CLI["pd200x (CLI)"] --> Core
   Hub --> Core["pd200x-core"]
@@ -100,6 +100,8 @@ is JSON; its `curve_contains` is JSON text with `HPF`, `LPF` and the parametric 
 again JSON text with `frequence`, `Gain`, `Q`, `blnBypass` and `type` (0 peak, 1 low shelf, 2 high
 shelf; not the numbers of the firmware). A `.equ` is that curve alone, XORed with a fixed key and
 Base64-encoded. In `HPF` and `LPF` the type differs from file to file, so their place decides.
+The export of an own profile writes a `.cfg`. It is checked against the import here, not against MAONO
+Link itself.
 
 ## The system microphone volume
 
@@ -108,9 +110,14 @@ is missing) by its name, `alsa_input.usb-352f_PD200X…`. `wpctl set-volume <id>
 PipeWire volumes are cubic: 1.75 means an amplitude of 1.75³ ≈ 5.36, that is +14.6 dB, which the
 desktops show as 175 %. WirePlumber keeps it across restarts.
 
+While the window is on screen, one `pw-dump` every two seconds gives the volume (`channelVolumes` of
+the node, amplitudes), whether the source is muted and its state; in the tray PipeWire is left alone.
+The microphone reports its level before this volume, so the app adds it: the live level and its
+target zone are what apps get. `pd200x level` shows the microphone's own level.
+
 When another program opens the microphone's ALSA device directly, PipeWire's node for it goes to
 the `error` state ("Device or resource busy") and records silence. The app reads the node's state
-from `pw-dump` every few seconds and then says that another program is using the microphone.
+from the same `pw-dump` and then says that another program is using the microphone.
 
 ### Protection from apps
 
@@ -128,11 +135,25 @@ peak (a single bump or click does not count). The difference to −9 dB goes to 
 first (0.42 dB per step, up to 100) and the rest to the system volume (up to +18 dB); when it is too
 loud, the system volume comes down first.
 
+## Dragging
+
+While a slider or an EQ point is dragged the app shows the new value at once and sends one value at a
+time, at most a dozen a second and always the last one (`app/src/lib/draft.ts`). It reads the state
+back once the dragging has stopped.
+
+## The app and the command line together
+
+Both write `settings.json`, each time from what is in the file at that moment and under a lock
+(`settings.lock`), so neither loses the other's changes. EQ, dynamics and light are saved as the
+microphone has them, never filled up with defaults. The app looks at the file once a second and
+before it changes or saves one of these; when someone else saved it, it reads EQ, dynamics and light
+from the microphone again.
+
 ## The test recording
 
-`pw-record --target <PD200X source> --format s16 --rate 48000 --channels 1` writes a WAV file to a
-private directory (mode 0700, made on the first recording) in the temporary folder, stopped after 30
-seconds at the latest with SIGINT, so the WAV header is complete. The core reads it back for the
+`pw-record --target <PD200X source> --format s16 --rate 48000 --channels 1` writes a WAV file (one for A,
+one for B) to a private directory (mode 0700, made on the first recording) in the temporary folder, stopped after 30
+seconds at the latest (the watcher checks that, also with another page open) with SIGINT, so the WAV header is complete. The core reads it back for the
 peak, the RMS average and a 120-point waveform. `pw-play` plays it on the default output.
 
 ## What is stored where
@@ -143,4 +164,4 @@ peak, the RMS average and a 120-point waveform. `pw-play` plays it on the defaul
 | WirePlumber | the system microphone volume |
 | `~/.config/pipewire/pipewire-pulse.conf.d/` | "Protect from apps", when it is on |
 | `~/.config/pd200x-control/settings.json` | own EQ profiles, the last EQ, dynamics and light the app set, "light off while muted", the options (the Flatpak: below `~/.var/app/io.github.firsttris.pd200x-control/config/`) |
-| The temporary folder | the test recording, until the app quits |
+| The temporary folder | the test recordings A and B, until the app quits |

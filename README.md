@@ -63,14 +63,16 @@ Short per area; the details are on the linked page of the [documentation](https:
 | 🎚️ [Level](https://firsttris.github.io/pd200x-control/app.html#basics) | Live level meter in dBFS with the target zone for speech (−12 to −6 dB) and the peak, microphone gain with MAONO's distance hints, mute like the button on the microphone |
 | 🔊 [System volume](https://firsttris.github.io/pd200x-control/quiet-microphone.html) | The PipeWire microphone volume up to 200 %, the same control as your desktop's sound settings; **Protect from apps** stops Teams, Slack and browsers from turning it down in a call |
 | 🎯 [Find my level](https://firsttris.github.io/pd200x-control/how-it-works.html#the-level-finder) | Five seconds of speech, a proposal for gain and volume, applied when you agree |
-| ⏺️ [Test recording](https://firsttris.github.io/pd200x-control/app.html#test-recording) | Up to 30 seconds with waveform, peak, average and a verdict, recorded from PipeWire as apps hear you |
-| 🎛️ [Sound](https://firsttris.github.io/pd200x-control/app.html#sound) | The eight MAONO profiles (Flat, Low cut, Mid boost, Bright, Natural, Classic, Deep, …) with their curves, your own profiles, **import of MAONO Link EQ files** (`.cfg`, `.equ`), a 7-band EQ to drag, scroll or type, high-pass and low-pass, compressor and limiter |
+| ⏺️ [Test recording](https://firsttris.github.io/pd200x-control/app.html#test-recording) | Up to 30 seconds with waveform, peak, average and a verdict, recorded from PipeWire as apps hear you; a second one to compare A with B |
+| 🎛️ [Sound](https://firsttris.github.io/pd200x-control/app.html#sound) | The eight MAONO profiles (Flat, Low cut, Mid boost, Bright, Natural, Classic, Deep, …) with their curves, your own profiles, **import of MAONO Link EQ files** (`.cfg`, `.equ`) and export, a 7-band EQ to drag, scroll or type, high-pass and low-pass, compressor and limiter |
 | 🎧 [Monitoring](https://firsttris.github.io/pd200x-control/app.html#basics) | Headphone monitoring and its volume, noise cancellation and its strength |
 | 🌈 [Light](https://firsttris.github.io/pd200x-control/app.html#light) | Ring light on or off, nine colours including rainbow, brightness, **light off while muted** to see at a glance whether people can hear you |
+| 🎬 [Scenes](https://firsttris.github.io/pd200x-control/app.html#scenes) | Gain, volume, noise cancellation, sound and light under one name, for meetings, streaming, …; switched in the window, in the tray or with `pd200x scene meeting` |
 | ⌨️ [Command line](https://firsttris.github.io/pd200x-control/command-line.html) | `pd200x status`, `pd200x eq natural`, `pd200x light cyan`, `pd200x calibrate`, … for scripts and hotkeys |
 
 Also: reads the microphone on connect and detects the active profile, plug it in at any time;
-[tray](https://firsttris.github.io/pd200x-control/app.html#tray) with mute, start hidden in the tray with `--hidden`;
+[tray](https://firsttris.github.io/pd200x-control/app.html#tray) that shows and toggles mute, start in the tray at login,
+a command to [mute with a key](https://firsttris.github.io/pd200x-control/app.html#mute-with-a-key);
 German and English, light and dark theme; no daemon, no cloud, no account, no driver: it talks to the microphone
 through hidraw.
 
@@ -227,7 +229,7 @@ screenshots and releases on [Development](https://firsttris.github.io/pd200x-con
 |---|---|
 | `crates/core` | The logic: USB protocol, device, level meter, presets, PipeWire, calibration, recording, settings, simulator |
 | `crates/cli` | The `pd200x` command, a thin layer over the core |
-| `app/src-tauri` | Tauri commands, the app logic over the core (`hub.rs`), the tray |
+| `app/src-tauri` | Tauri commands, the app logic over the core (`hub/`), the tray |
 | `app/src` | React frontend: pages, components, typed bindings, EQ math, mock backend |
 | `app/messages` | The German and English texts (Paraglide JS) |
 | `packaging` · `flatpak` | udev rule, desktop entry, icon, toolbox script; the Flatpak manifest |

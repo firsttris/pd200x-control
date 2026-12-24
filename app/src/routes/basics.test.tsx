@@ -118,3 +118,42 @@ describe("source failed", () => {
     expect(await screen.findByText("Ein anderes Programm benutzt das Mikrofon")).toBeInTheDocument();
   });
 });
+
+describe("system volume", () => {
+  it("shows what an app turned down and sets it back", async () => {
+    const { backend, user } = await renderApp("/", (b) => {
+      b.state.snapshot.boostDb = -31.4;
+    });
+    expect(await screen.findByText(/Das System steht auf 30 %/)).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: "Mikrofon-Lautstärke (System)" })).toHaveAttribute("aria-valuenow", "30");
+    await user.click(screen.getByRole("button", { name: "Auf 100 % stellen" }));
+    await waitFor(() => expect(backend.state.snapshot.boostDb).toBe(0));
+    expect(screen.queryByText(/Das System steht auf/)).not.toBeInTheDocument();
+  });
+
+  it("goes up to its maximum", async () => {
+    const { backend, user } = await renderApp("/");
+    const volume = await screen.findByRole("slider", { name: "Mikrofon-Lautstärke (System)" });
+    await waitFor(() => expect(volume).not.toHaveAttribute("data-disabled"));
+    volume.focus();
+    await user.keyboard("{End}");
+    await waitFor(() => expect(backend.state.snapshot.boostDb).toBe(18));
+    expect(await screen.findByText("200 %", { selector: ".font-mono" })).toBeInTheDocument();
+  });
+
+  it("says on every page that the system muted the microphone", async () => {
+    const { backend, user } = await renderApp("/light", (b) => {
+      b.state.snapshot.sourceMuted = true;
+    });
+    expect(await screen.findByText("Das Mikrofon ist im System stummgeschaltet")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Stummschaltung aufheben" }));
+    await waitFor(() => expect(backend.state.snapshot.sourceMuted).toBe(false));
+  });
+
+  it("is in the live level: the peak is where apps get it", async () => {
+    await renderApp("/", (b) => {
+      b.state.snapshot.boostDb = 12.5;
+    });
+    expect(await screen.findByText("−9,0")).toHaveClass("text-success");
+  });
+});

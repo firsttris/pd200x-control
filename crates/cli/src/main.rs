@@ -1,6 +1,7 @@
 //! `pd200x`: the Maono PD200X/PD200XS from the command line.
 
 mod commands;
+mod scene;
 mod ui;
 
 use clap::{Parser, Subcommand, ValueEnum};
@@ -78,6 +79,11 @@ pub enum Cmd {
         /// Apply the proposal right away
         #[arg(long)]
         apply: bool,
+    },
+    /// Scenes: `list`, `save <name>`, `delete <name>`, or the name of one to apply it
+    Scene {
+        #[arg(required = true)]
+        args: Vec<String>,
     },
     /// Send the saved tone and lighting to the microphone again
     Restore,

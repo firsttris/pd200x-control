@@ -38,7 +38,7 @@ libayatana-appindicator3-dev pipewire-bin`.
 |---|---|
 | `crates/core` | protocol, device, level meter, presets, PipeWire, calibration, recording, settings, simulator |
 | `crates/cli` | the `pd200x` command |
-| `app/src-tauri` | Tauri commands (`commands.rs`), the app logic over the core (`hub.rs`), the tray |
+| `app/src-tauri` | Tauri commands (`commands.rs`), the app logic over the core (`hub/`), the tray |
 | `app/src` | React frontend: `routes/` (pages), `components/`, `lib/` (bindings, queries, EQ math, mock backend) |
 | `app/messages` | the German and English texts (Paraglide JS) |
 | `packaging` | udev rule, desktop entry, icon, toolbox script, the AppImage's AppStream metadata |
@@ -55,6 +55,9 @@ How the pieces fit is on [How it works](how-it-works.md).
   the app's hub with a fake PipeWire and fake `pw-record`/`pw-play`.
 - **Vitest**: the EQ curve against known biquad responses, number formatting, the optimistic
   snapshot updates, the mock backend, and every page clicked through against the mock backend.
+- **Shared cases** (`app/shared-cases/commands.json`): sequences of commands with what they answer. The
+  hub's tests and the mock backend's both run them, so the mock keeps behaving like the app; add a case
+  when a command changes.
 - **Playwright**: the frontend in Chromium (and WebKit in CI, like Tauri's WebKitGTK) against the
   mock backend: level meter, dragging sliders and EQ points, the level finder, profiles, light,
   the test recording, English and German. Its runner runs on Bun (`bun --bun playwright test`), as
@@ -62,7 +65,7 @@ How the pieces fit is on [How it works](how-it-works.md).
   Bun a CommonJS spec would stop at the TypeScript syntax.
 - **The bindings test** fails when `bindings.ts` no longer matches the Rust commands.
 
-The mock backend (`app/src/lib/mock/backend.ts`) must behave like `hub.rs`: what one does, the other
+The mock backend (`app/src/lib/mock/backend.ts`) must behave like `hub/`: what one does, the other
 does too. Presets, defaults and limits come from Rust as constants in the bindings, so neither side
 repeats them.
 
@@ -132,10 +135,34 @@ builds behave as before:
   program name is the app ID (so the desktop matches the window to the desktop file), and the tray
   icon goes to `$XDG_RUNTIME_DIR/app/<app ID>`, the one folder the host's tray can read.
 
-Still open: a Flathub submission (it needs exceptions for `--device=all` and the
-`xdg-config/pipewire/pipewire-pulse.conf.d:create` permission), and a test with the real microphone
-on GNOME and KDE. The system microphone volume from the sandbox was measured against PipeWire with
+Still open: a test with the real microphone on GNOME and KDE, and a
+[Flathub submission](https://docs.flathub.org/docs/for-app-authors/submission):
+
+- Its [requirements](https://docs.flathub.org/docs/for-app-authors/requirements) allow no
+  AI-generated or AI-assisted content in the manifest, want AI-generated parts of the app disclosed,
+  and want the pull request, its commits and its answers written by a person. The manifest here has
+  to be written anew by a person for that.
+- There the app comes from a git source with the release's tag and commit instead of `type: dir`.
+- The pull request has to explain `--device=all` (hidraw has no narrower permission) and
+  `xdg-config/pipewire/pipewire-pulse.conf.d:create` ("Protect from apps"); the
+  [linter](https://docs.flathub.org/docs/for-app-authors/linter) may want exceptions for them.
+
+The system microphone volume from the sandbox was measured against PipeWire with
 WirePlumber 0.5.18 (works) and 0.4.17 (the volume does not change).
+
+## AUR
+
+`packaging/aur` holds the package `pd200x-control-bin`: the app, the udev rule and the CLI from the
+release's `.deb` and archive. It is not published yet; that takes an AUR account with an SSH key.
+After a release:
+
+```sh
+packaging/aur/update.sh 0.1.18
+```
+
+writes the version and the checksums from the release into `PKGBUILD` and `.SRCINFO`. On Arch, check
+it with `makepkg -si` and `namcap`, then push both files to
+`ssh://aur@aur.archlinux.org/pd200x-control-bin.git` (branch `master`).
 
 ## Releases
 

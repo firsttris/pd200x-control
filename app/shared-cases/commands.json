@@ -1,0 +1,318 @@
+[
+  {
+    "name": "an own profile is saved, recognised, deleted and restored",
+    "steps": [
+      ["apply_eq", { "id": "natural" }],
+      ["save_profile", { "name": "  Podcast " }, { "ok": { "id": "podcast", "name": "Podcast" } }],
+      [
+        "snapshot",
+        {},
+        {
+          "ok": {
+            "tone": { "source": "podcast" },
+            "settings": { "tone": { "source": "podcast" }, "profiles": [{ "id": "podcast" }] }
+          }
+        }
+      ],
+      ["save_profile", { "name": "Podcast" }, { "ok": { "id": "podcast-2" } }],
+      ["save_profile", { "name": " " }, { "error": "invalidValue" }],
+      ["rename_profile", { "id": "podcast-2", "name": "Second" }],
+      ["rename_profile", { "id": "podcast-2", "name": " " }, { "error": "invalidValue" }],
+      ["rename_profile", { "id": "nope", "name": "X" }, { "error": "invalidValue" }],
+      ["delete_profile", { "id": "podcast-2" }],
+      ["snapshot", {}, { "ok": { "tone": { "source": "podcast" }, "settings": { "tone": { "source": null } } } }],
+      ["delete_profile", { "id": "podcast" }],
+      ["snapshot", {}, { "ok": { "tone": { "source": "natural" }, "settings": { "profiles": [] } } }],
+      ["apply_eq", { "id": "podcast" }, { "error": "invalidValue" }]
+    ]
+  },
+  {
+    "name": "an EQ band changes the sound and forgets the profile",
+    "steps": [
+      ["apply_eq", { "id": "deep" }],
+      [
+        "apply_change",
+        {
+          "change": {
+            "kind": "eqBand",
+            "value": {
+              "index": 2,
+              "band": { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": 4, "q": 1.5 }
+            }
+          }
+        }
+      ],
+      [
+        "snapshot",
+        {},
+        {
+          "ok": {
+            "tone": {
+              "source": null,
+              "eq": [
+                {},
+                {},
+                { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": 4, "q": 1.5 },
+                {},
+                {},
+                {},
+                {}
+              ]
+            },
+            "settings": { "tone": { "source": null } }
+          }
+        }
+      ],
+      [
+        "apply_change",
+        {
+          "change": {
+            "kind": "eqBand",
+            "value": {
+              "index": 7,
+              "band": { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": 4, "q": 1.5 }
+            }
+          }
+        },
+        { "error": "invalidValue" }
+      ]
+    ]
+  },
+  {
+    "name": "values out of range are refused and change nothing",
+    "steps": [
+      ["apply_change", { "change": { "kind": "gain", "value": 55 } }],
+      ["apply_change", { "change": { "kind": "gain", "value": 101 } }, { "error": "invalidValue" }],
+      ["apply_change", { "change": { "kind": "headphone", "value": 101 } }, { "error": "invalidValue" }],
+      ["apply_change", { "change": { "kind": "rgbBrightness", "value": 101 } }, { "error": "invalidValue" }],
+      ["apply_change", { "change": { "kind": "ncStrength", "value": 41 } }, { "error": "invalidValue" }],
+      ["set_boost", { "db": 40 }, { "error": "invalidValue" }],
+      ["snapshot", {}, { "ok": { "live": { "gain": 55 } } }]
+    ]
+  },
+  {
+    "name": "the switches and the light follow",
+    "steps": [
+      ["apply_change", { "change": { "kind": "mute", "value": true } }],
+      ["apply_change", { "change": { "kind": "noiseCancellation", "value": true } }],
+      ["apply_change", { "change": { "kind": "ncStrength", "value": 7 } }],
+      ["apply_change", { "change": { "kind": "headphone", "value": 12 } }],
+      ["apply_change", { "change": { "kind": "monitor", "value": false } }],
+      ["apply_change", { "change": { "kind": "rgbColor", "value": "purple" } }],
+      ["apply_change", { "change": { "kind": "rgbBrightness", "value": 30 } }],
+      ["apply_change", { "change": { "kind": "linkage", "value": true } }],
+      ["apply_change", { "change": { "kind": "compressor", "value": { "enabled": true, "thresholdDb": -20 } } }],
+      [
+        "snapshot",
+        {},
+        {
+          "ok": {
+            "live": { "mute": true, "noiseCancellation": true, "ncStrength": 7, "headphone": 12, "monitor": false },
+            "lighting": { "color": "purple", "brightness": 30, "linkage": true },
+            "tone": { "compressor": { "enabled": true, "thresholdDb": -20 } },
+            "settings": { "lighting": { "color": "purple", "brightness": 30, "linkage": true } }
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "name": "the system volume is remembered when it amplifies",
+    "steps": [
+      ["set_boost", { "db": 12 }],
+      ["snapshot", {}, { "ok": { "boostDb": 12, "settings": { "boostDb": 12 } } }],
+      ["set_boost", { "db": 0 }],
+      ["snapshot", {}, { "ok": { "boostDb": 0, "settings": { "boostDb": 12 } } }],
+      ["set_boost", { "db": -6 }],
+      ["snapshot", {}, { "ok": { "boostDb": -6, "settings": { "boostDb": 12 } } }],
+      ["set_source_muted", { "muted": true }],
+      ["snapshot", {}, { "ok": { "sourceMuted": true } }],
+      ["apply_calibration", { "gain": 90, "boostDb": 8 }],
+      ["snapshot", {}, { "ok": { "live": { "gain": 90 }, "boostDb": 8, "settings": { "boostDb": 8 } } }]
+    ]
+  },
+  {
+    "name": "a scene brings everything back",
+    "steps": [
+      ["apply_change", { "change": { "kind": "gain", "value": 80 } }],
+      ["apply_change", { "change": { "kind": "rgbColor", "value": "red" } }],
+      ["apply_eq", { "id": "classic" }],
+      ["set_boost", { "db": 9 }],
+      ["save_scene", { "name": " " }, { "error": "invalidValue" }],
+      [
+        "save_scene",
+        { "name": "Meeting" },
+        { "ok": { "id": "meeting", "gain": 80, "boostDb": 9, "tone": { "source": "classic" } } }
+      ],
+      ["snapshot", {}, { "ok": { "scene": "meeting" } }],
+      ["apply_change", { "change": { "kind": "mute", "value": true } }],
+      ["snapshot", {}, { "ok": { "scene": "meeting" } }],
+      ["apply_change", { "change": { "kind": "gain", "value": 20 } }],
+      ["apply_change", { "change": { "kind": "rgbColor", "value": "blue" } }],
+      ["apply_eq", { "id": "flat" }],
+      ["set_boost", { "db": 0 }],
+      ["snapshot", {}, { "ok": { "scene": null } }],
+      ["apply_scene", { "id": "meeting" }],
+      [
+        "snapshot",
+        {},
+        {
+          "ok": {
+            "scene": "meeting",
+            "live": { "gain": 80, "mute": true },
+            "boostDb": 9,
+            "lighting": { "color": "red" },
+            "tone": { "source": "classic" },
+            "settings": { "tone": { "source": "classic" }, "lighting": { "color": "red" } }
+          }
+        }
+      ],
+      ["apply_change", { "change": { "kind": "gain", "value": 60 } }],
+      ["save_scene", { "name": "MEETING" }, { "ok": { "id": "meeting", "gain": 60 } }],
+      ["snapshot", {}, { "ok": { "settings": { "scenes": [{ "id": "meeting", "name": "MEETING" }] } } }],
+      ["delete_scene", { "id": "meeting" }],
+      ["snapshot", {}, { "ok": { "scene": null, "settings": { "scenes": [] } } }],
+      ["apply_scene", { "id": "meeting" }, { "error": "invalidValue" }]
+    ]
+  },
+  {
+    "name": "a scene outlives the profile it was made with",
+    "steps": [
+      ["apply_eq", { "id": "bright" }],
+      [
+        "apply_change",
+        {
+          "change": {
+            "kind": "eqBand",
+            "value": {
+              "index": 2,
+              "band": { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": 4, "q": 1.5 }
+            }
+          }
+        }
+      ],
+      ["save_profile", { "name": "Mine" }],
+      ["save_scene", { "name": "Stream" }],
+      ["delete_profile", { "id": "mine" }],
+      ["apply_eq", { "id": "flat" }],
+      ["apply_scene", { "id": "stream" }],
+      [
+        "snapshot",
+        {},
+        {
+          "ok": {
+            "scene": "stream",
+            "tone": {
+              "source": null,
+              "eq": [
+                {},
+                {},
+                { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": 4, "q": 1.5 },
+                {},
+                {},
+                {},
+                {}
+              ]
+            }
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a saved profile stays as it is when the EQ is changed",
+    "steps": [
+      [
+        "apply_change",
+        {
+          "change": {
+            "kind": "eqBand",
+            "value": {
+              "index": 2,
+              "band": { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": 4, "q": 1.5 }
+            }
+          }
+        }
+      ],
+      ["save_profile", { "name": "Mine" }],
+      [
+        "apply_change",
+        {
+          "change": {
+            "kind": "eqBand",
+            "value": {
+              "index": 2,
+              "band": { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": -6, "q": 1.5 }
+            }
+          }
+        }
+      ],
+      [
+        "snapshot",
+        {},
+        {
+          "ok": {
+            "tone": { "source": null },
+            "settings": { "profiles": [{ "id": "mine", "eq": [{}, {}, { "gainDb": 4 }, {}, {}, {}, {}] }] }
+          }
+        }
+      ]
+    ]
+  },
+  {
+    "name": "a scene does not take another profile of the same name for its own",
+    "steps": [
+      [
+        "apply_change",
+        {
+          "change": {
+            "kind": "eqBand",
+            "value": {
+              "index": 2,
+              "band": { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": 4, "q": 1.5 }
+            }
+          }
+        }
+      ],
+      ["save_profile", { "name": "Mine" }],
+      ["save_scene", { "name": "Stream" }],
+      ["delete_profile", { "id": "mine" }],
+      [
+        "apply_change",
+        {
+          "change": {
+            "kind": "eqBand",
+            "value": {
+              "index": 2,
+              "band": { "enabled": true, "filter": "peaking", "frequency": 300, "gainDb": -6, "q": 1.5 }
+            }
+          }
+        }
+      ],
+      ["save_profile", { "name": "Mine" }],
+      ["apply_scene", { "id": "stream" }],
+      ["snapshot", {}, { "ok": { "scene": "stream", "tone": { "source": null } } }]
+    ]
+  },
+  {
+    "name": "two test recordings",
+    "steps": [
+      ["play_recording", { "slot": "a" }, { "error": "invalidValue" }],
+      ["start_recording", { "slot": "a" }],
+      ["start_recording", { "slot": "b" }],
+      ["recording_status", {}, { "ok": { "state": "recording", "slot": "b", "b": null } }],
+      ["stop_recording", {}, { "ok": { "state": "idle", "slot": null, "a": {}, "b": {} } }]
+    ]
+  },
+  {
+    "name": "a file that is no preset",
+    "steps": [["import_profile", { "text": "hello", "fallbackName": "x" }, { "error": "presetFormat" }]]
+  },
+  {
+    "name": "the options",
+    "steps": [
+      ["set_restore_on_connect", { "on": true }],
+      ["snapshot", {}, { "ok": { "settings": { "restoreOnConnect": true } } }]
+    ]
+  }
+]

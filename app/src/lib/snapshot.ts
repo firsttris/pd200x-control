@@ -1,7 +1,7 @@
 /**
  * How a change shows in the snapshot, before the device confirms it: used
  * for optimistic updates and by the mock backend. Mirrors `remember` in
- * src-tauri/src/hub.rs plus the live registers.
+ * src-tauri/src/hub plus the live registers.
  */
 import { type Change, DEFAULT_LIGHTING, DEFAULT_TONE, type Lighting, type Snapshot, type Tone } from "./bindings";
 

@@ -1,5 +1,5 @@
-//! The software boost: the volume of the microphone's PipeWire source above
-//! 100 %. WirePlumber keeps the volume across restarts by itself.
+//! The system volume of the microphone: its PipeWire source, above 100 % (the
+//! software boost) and below. WirePlumber keeps it across restarts by itself.
 //!
 //! `wpctl` volumes are cubic: 1.75 means an amplitude of 1.75³ ≈ 5.36, that is
 //! +14.6 dB (`pw-dump` shows the cube as `channelVolumes`).
@@ -8,6 +8,7 @@ use std::io;
 use std::path::Path;
 use std::process::Command;
 
+use crate::model::round1;
 use crate::{Error, Result};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -37,16 +38,34 @@ impl Runner for SystemRunner {
 
 /// The boost never goes beyond this (2.0 = +18 dB).
 pub const MAX_BOOST_DB: f32 = 18.0;
+/// Volume 0 (1 % is −120 dB): a finite number, so it survives JSON.
+pub const SILENT_DB: f32 = -120.0;
 
 pub fn volume_to_db(volume: f32) -> f32 {
     if volume <= 0.0 {
-        return f32::NEG_INFINITY;
+        return SILENT_DB;
     }
-    60.0 * volume.log10()
+    (60.0 * volume.log10()).max(SILENT_DB)
 }
 
 pub fn db_to_volume(db: f32) -> f32 {
+    if db <= SILENT_DB {
+        return 0.0;
+    }
     10f32.powf(db / 60.0)
+}
+
+/// The microphone's capture node as PipeWire has it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Source {
+    pub id: u32,
+    /// The volume in dB: 0 is 100 %, above is the software boost.
+    pub volume_db: f32,
+    /// Muted in the system, whatever the microphone's own mute says.
+    pub muted: bool,
+    /// The node is in the `error` state, as when another program opened the ALSA device directly
+    /// ("Device or resource busy", #40): recordings and what apps hear stay silent.
+    pub failed: bool,
 }
 
 /// A capture node of the microphone: Maono (its vendor id, or the name when the device reports
@@ -68,20 +87,24 @@ fn find_source_node(pw_dump: &str) -> Option<serde_json::Value> {
     })
 }
 
+fn node_id(node: &serde_json::Value) -> Option<u32> {
+    u32::try_from(node.get("id")?.as_u64()?).ok()
+}
+
 /// The id of the microphone's capture node in `pw-dump` output.
 pub fn find_source(pw_dump: &str) -> Option<u32> {
-    u32::try_from(find_source_node(pw_dump)?.get("id")?.as_u64()?).ok()
+    node_id(&find_source_node(pw_dump)?)
 }
 
-/// The capture node is in the `error` state, as when another program opened the ALSA device
-/// directly ("Device or resource busy", #40): recordings and the system level stay empty then.
-pub fn source_failed(pw_dump: &str) -> bool {
-    find_source_node(pw_dump).is_some_and(|o| o.pointer("/info/state").and_then(|s| s.as_str()) == Some("error"))
-}
-
-/// Whether the microphone's capture node failed; `false` without `pw-dump` or without the node.
-pub fn is_source_failed(runner: &dyn Runner) -> bool {
-    run(runner, "pw-dump", &[]).is_ok_and(|dump| source_failed(&dump))
+/// Volume and mute from the node's `Props`; `channelVolumes` are amplitudes, the cube of `wpctl`'s volume.
+fn node_volume(node: &serde_json::Value) -> Option<(f32, bool)> {
+    let props = node.pointer("/info/params/Props")?.as_array()?;
+    props.iter().find_map(|p| {
+        let volumes = p.get("channelVolumes")?.as_array()?;
+        let loudest = volumes.iter().filter_map(|v| v.as_f64()).reduce(f64::max)?;
+        let muted = p.get("mute").and_then(|m| m.as_bool()).unwrap_or(false);
+        Some((round1(volume_to_db(loudest.cbrt() as f32)), muted))
+    })
 }
 
 /// The id from `wpctl status -n`, for systems without `pw-dump`:
@@ -100,8 +123,9 @@ pub fn find_source_in_status(status: &str) -> Option<u32> {
 }
 
 /// `Volume: 1.75` or `Volume: 1.75 [MUTED]`.
-pub fn parse_volume(wpctl: &str) -> Option<f32> {
-    wpctl.split_whitespace().skip_while(|w| *w != "Volume:").nth(1)?.parse().ok()
+fn parse_volume(wpctl: &str) -> Option<(f32, bool)> {
+    let volume = wpctl.split_whitespace().skip_while(|w| *w != "Volume:").nth(1)?.parse().ok()?;
+    Some((round1(volume_to_db(volume)), wpctl.contains("[MUTED]")))
 }
 
 fn run(runner: &dyn Runner, program: &str, args: &[&str]) -> Result<String> {
@@ -124,23 +148,46 @@ pub fn source_id(runner: &dyn Runner) -> Result<u32> {
     }
 }
 
-/// The current boost in dB (0 when the volume is at or below 100 %).
-pub fn get_boost(runner: &dyn Runner) -> Result<f32> {
-    let id = source_id(runner)?.to_string();
-    let out = run(runner, "wpctl", &["get-volume", &id])?;
-    let volume = parse_volume(&out)
-        .ok_or_else(|| Error::ToolFailed { tool: "wpctl".into(), message: format!("unexpected output: {out}") })?;
-    Ok((volume_to_db(volume).max(0.0) * 10.0).round() / 10.0)
+/// The microphone's source with its volume, from a single `pw-dump`; `wpctl` is only asked when
+/// the dump does not have the volume.
+pub fn source(runner: &dyn Runner) -> Result<Source> {
+    let node = match run(runner, "pw-dump", &[]) {
+        Ok(dump) => Some(find_source_node(&dump).ok_or(Error::NoAudioSource)?),
+        Err(Error::ToolMissing(_)) => None,
+        Err(e) => return Err(e),
+    };
+    let id = match &node {
+        Some(node) => node_id(node).ok_or(Error::NoAudioSource)?,
+        None => source_id(runner)?,
+    };
+    let (volume_db, muted) = match node.as_ref().and_then(node_volume) {
+        Some(found) => found,
+        None => {
+            let out = run(runner, "wpctl", &["get-volume", &id.to_string()])?;
+            parse_volume(&out).ok_or_else(|| Error::ToolFailed {
+                tool: "wpctl".into(),
+                message: format!("unexpected output: {out}"),
+            })?
+        }
+    };
+    let state = node.as_ref().and_then(|n| n.pointer("/info/state")).and_then(|s| s.as_str());
+    Ok(Source { id, volume_db, muted, failed: state == Some("error") })
 }
 
-/// Sets the boost (0 = 100 %).
-pub fn set_boost(runner: &dyn Runner, db: f32) -> Result<()> {
-    if !(0.0..=MAX_BOOST_DB).contains(&db) {
-        return Err(Error::InvalidValue(format!("boost 0–{MAX_BOOST_DB} dB")));
+/// Sets the volume (0 = 100 %, above is the boost, [`SILENT_DB`] is 0 %).
+pub fn set_volume(runner: &dyn Runner, db: f32) -> Result<()> {
+    if !(SILENT_DB..=MAX_BOOST_DB).contains(&db) {
+        return Err(Error::InvalidValue(format!("volume up to +{MAX_BOOST_DB} dB")));
     }
     let id = source_id(runner)?.to_string();
     let volume = format!("{:.4}", db_to_volume(db));
     run(runner, "wpctl", &["set-volume", &id, &volume]).map(|_| ())
+}
+
+/// Mutes the source in the system, or lifts that.
+pub fn set_muted(runner: &dyn Runner, muted: bool) -> Result<()> {
+    let id = source_id(runner)?.to_string();
+    run(runner, "wpctl", &["set-mute", &id, if muted { "1" } else { "0" }]).map(|_| ())
 }
 
 /// The drop-in that keeps apps from changing microphone volumes, relative to
@@ -234,7 +281,7 @@ mod tests {
         assert!((volume_to_db(1.75) - 14.58).abs() < 0.01);
         assert!((db_to_volume(14.58) - 1.75).abs() < 0.001);
         assert_eq!(volume_to_db(1.0), 0.0);
-        assert_eq!(volume_to_db(0.0), f32::NEG_INFINITY);
+        assert_eq!((volume_to_db(0.0), db_to_volume(SILENT_DB)), (SILENT_DB, 0.0));
     }
 
     #[test]
@@ -260,16 +307,36 @@ mod tests {
         assert_eq!(find_source(&dump.replace("Maono", "Other")), None);
     }
 
+    fn dump_with(info: &str) -> String {
+        format!(
+            r#"[{{"id": 61, "info": {{{info}, "props": {{"media.class": "Audio/Source", "node.name": "alsa_input.usb-352f_PD200X_Podcast_Microphone-00.mono-fallback"}}}}}}]"#
+        )
+    }
+
+    /// Answers `pw-dump` alone: `wpctl` must not be needed.
+    struct Dump(String);
+
+    impl Runner for Dump {
+        fn run(&self, program: &str, _: &[&str]) -> io::Result<Output> {
+            assert_eq!(program, "pw-dump");
+            Ok(Output { success: true, stdout: self.0.clone(), stderr: String::new() })
+        }
+    }
+
     #[test]
-    fn notices_a_failed_source() {
-        assert!(!source_failed(DUMP));
-        assert!(!is_source_failed(&fake("Volume: 1.00")));
+    fn one_dump_tells_volume_mute_and_state() {
+        let props = |volume: f64, mute: bool| {
+            format!(
+                r#""state": "running", "params": {{"Props": [{{"device": "x"}}, {{"mute": {mute}, "channelVolumes": [{volume}]}}]}}"#
+            )
+        };
+        let read = |info: String| source(&Dump(dump_with(&info))).unwrap();
+        // 175 % is an amplitude of 5.36; Teams at 30 % is 0.027
+        let loud = Source { id: 61, volume_db: 14.6, muted: false, failed: false };
+        assert_eq!(read(props(5.359_375, false)), loud);
+        assert_eq!(read(props(0.027, true)), Source { volume_db: -31.4, muted: true, ..loud });
         // As pw-dump showed it while another program held the ALSA device (#40)
-        let busy = r#"[{"id": 61, "info": {"state": "error", "error": "Device or resource busy", "props": {"media.class": "Audio/Source", "node.name": "alsa_input.usb-352f_PD200X_Podcast_Microphone-00.mono-fallback"}}}]"#;
-        assert!(source_failed(busy));
-        assert_eq!(find_source(busy), Some(61));
-        assert!(!source_failed(&busy.replace("PD200X", "Other")));
-        assert!(!source_failed("not json"));
+        assert!(read(props(1.0, false).replace("running", "error")).failed);
     }
 
     #[test]
@@ -283,18 +350,22 @@ mod tests {
 
     #[test]
     fn parses_wpctl_volume() {
-        assert_eq!(parse_volume("Volume: 1.75\n"), Some(1.75));
-        assert_eq!(parse_volume("Volume: 0.40 [MUTED]"), Some(0.40));
+        assert_eq!(parse_volume("Volume: 1.75\n"), Some((14.6, false)));
+        assert_eq!(parse_volume("Volume: 0.40 [MUTED]"), Some((-23.9, true)));
         assert_eq!(parse_volume("garbage"), None);
     }
 
     #[test]
-    fn reads_and_sets_the_boost() {
+    fn reads_and_sets_the_volume_with_wpctl() {
         let f = fake("Volume: 1.75\n");
-        assert_eq!(get_boost(&f).unwrap(), 14.6);
-        set_boost(&f, 12.0).unwrap();
+        assert_eq!(source(&f).unwrap(), Source { id: 105, volume_db: 14.6, muted: false, failed: false });
+        set_volume(&f, 12.0).unwrap();
         assert_eq!(f.calls.lock().unwrap().last().unwrap(), "wpctl set-volume 105 1.5849");
-        assert!(set_boost(&f, 30.0).is_err());
+        set_volume(&f, -31.4).unwrap();
+        assert_eq!(f.calls.lock().unwrap().last().unwrap(), "wpctl set-volume 105 0.2997");
+        assert!(set_volume(&f, 30.0).is_err());
+        set_muted(&f, false).unwrap();
+        assert_eq!(f.calls.lock().unwrap().last().unwrap(), "wpctl set-mute 105 0");
     }
 
     #[test]
@@ -327,11 +398,6 @@ mod tests {
     }
 
     #[test]
-    fn quieter_than_100_percent_is_no_boost() {
-        assert_eq!(get_boost(&fake("Volume: 0.80")).unwrap(), 0.0);
-    }
-
-    #[test]
     fn missing_tools_are_named() {
         struct Missing;
         impl Runner for Missing {
@@ -339,6 +405,6 @@ mod tests {
                 Err(io::ErrorKind::NotFound.into())
             }
         }
-        assert!(matches!(get_boost(&Missing), Err(Error::ToolMissing(t)) if t == "wpctl"));
+        assert!(matches!(source(&Missing), Err(Error::ToolMissing(t)) if t == "wpctl"));
     }
 }

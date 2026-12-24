@@ -244,6 +244,23 @@ pub struct Profile {
     pub eq: Vec<EqBand>,
 }
 
+/// Everything for one use (meeting, stream, …) under a name, switched together.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "camelCase")]
+pub struct Scene {
+    pub id: String,
+    pub name: String,
+    pub gain: u8,
+    pub noise_cancellation: bool,
+    pub nc_strength: u8,
+    /// The system volume in dB; `None` when PipeWire had no source for the microphone.
+    pub boost_db: Option<f32>,
+    /// `None` on a model whose EQ is not mapped.
+    pub tone: Option<Tone>,
+    pub lighting: Option<Lighting>,
+}
+
 /// Everything the app keeps in `settings.json`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "specta", derive(specta::Type))]
@@ -254,6 +271,7 @@ pub struct Settings {
     pub tone: Option<Tone>,
     pub lighting: Option<Lighting>,
     pub profiles: Vec<Profile>,
+    pub scenes: Vec<Scene>,
     /// Send `tone` and `lighting` to the microphone when it is plugged in. Off
     /// by default: the microphone keeps its settings and the app reads them.
     pub restore_on_connect: bool,
@@ -263,7 +281,14 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { tone: None, lighting: None, profiles: Vec::new(), restore_on_connect: false, boost_db: 10.0 }
+        Settings {
+            tone: None,
+            lighting: None,
+            profiles: Vec::new(),
+            scenes: Vec::new(),
+            restore_on_connect: false,
+            boost_db: 10.0,
+        }
     }
 }
 

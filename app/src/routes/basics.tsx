@@ -1,7 +1,7 @@
 import { CircleAlert, Mic, MicOff } from "lucide-react";
 import { useState } from "react";
 import { CalibrateDialog } from "@/components/calibrate-dialog";
-import { LevelMeter, METER_SCALE } from "@/components/level-meter";
+import { inTarget, LevelMeter, MeterScale } from "@/components/level-meter";
 import { RecordingCard } from "@/components/recording-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle, Value } from "@/components/ui/card";
@@ -10,65 +10,92 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { UnsupportedNote } from "@/components/unsupported-note";
 import { MAX_BOOST_DB } from "@/lib/bindings";
+import { useDraft } from "@/lib/draft";
 import { featuresOf, modelOf } from "@/lib/features";
 import { dbToPercent, formatDb, formatNumber, percentToDb } from "@/lib/format";
-import { useApply, useDraft, useLevel, useSetBoost, useSetProtected, useSnapshot } from "@/lib/queries";
-import { cn, num } from "@/lib/utils";
+import { useApply, useLevel, useSetBoost, useSetProtected, useSnapshot } from "@/lib/queries";
+import { cn, num, useMediaQuery } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
 function LevelPanel({ muted, canMute, onMute }: { muted: boolean; canMute: boolean; onMute: () => void }) {
   const level = useLevel();
+  // A narrow window has the panel on top of the cards: a lying meter leaves room for them.
+  const beside = useMediaQuery("(min-width: 1024px)");
   const peak = num(level.peakDb, -60);
-  const inTarget = peak >= -12 && peak <= -6;
+  const numbers = (
+    <div className="grid grid-cols-2 gap-2 max-lg:w-56">
+      <div className="rounded-xl border bg-card p-2.5">
+        <div className="text-[11px] text-muted-foreground">{m.basics_peak()}</div>
+        <div
+          className={cn(
+            "font-mono text-lg tabular-nums",
+            inTarget(peak) && "text-success",
+            level.clipping && "text-danger",
+          )}
+        >
+          {formatNumber(peak, 1)}
+        </div>
+      </div>
+      <div className="rounded-xl border bg-card p-2.5">
+        <div className="text-[11px] text-muted-foreground">{m.basics_current()}</div>
+        <div className="font-mono text-lg tabular-nums">{formatNumber(num(level.currentDb, -60), 1)}</div>
+      </div>
+    </div>
+  );
+  const target = (
+    <p className="text-[11px] text-muted-foreground">
+      {m.basics_target()} <span className="font-medium whitespace-nowrap text-success">−12 … −6 dB</span>
+    </p>
+  );
+  const mute = (
+    <Button
+      size="lg"
+      variant={muted ? "destructive" : "outline"}
+      aria-pressed={muted}
+      disabled={!canMute}
+      onClick={onMute}
+      className={cn("whitespace-normal max-lg:h-auto max-lg:flex-1 lg:w-full", muted && "border border-danger/50")}
+    >
+      {muted ? <MicOff aria-hidden /> : <Mic aria-hidden />}
+      {muted ? m.basics_muted() : m.basics_mute()}
+    </Button>
+  );
   return (
-    <aside className="flex w-full shrink-0 flex-col gap-3 border-b p-4 lg:w-64 lg:border-r lg:border-b-0">
-      <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{m.basics_level()}</h2>
-      <div className="flex min-h-48 flex-1 gap-3 max-lg:h-56">
-        <div className="flex w-7 flex-col justify-between py-0.5 text-right font-mono text-[11px] text-muted-foreground">
-          {METER_SCALE.map((db) => (
-            <span key={db}>{formatNumber(db)}</span>
-          ))}
-        </div>
-        <LevelMeter level={level} className="w-11 rounded-lg border bg-card-inset p-1" />
-        <div className="flex flex-col gap-1 pt-6">
-          <span className="text-[11px] text-muted-foreground">{m.basics_target()}</span>
-          <span className="text-xs font-medium text-success">−12 … −6 dB</span>
-        </div>
+    <aside className="flex w-full shrink-0 flex-col gap-3 border-b p-4 sm:px-6 lg:w-64 lg:border-r lg:border-b-0 lg:px-4">
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{m.basics_level()}</h2>
+        <span className="text-[11px] text-muted-foreground">{m.basics_level_hint()}</span>
+        {!beside && <div className="ml-auto">{target}</div>}
       </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl border bg-card p-2.5">
-          <div className="text-[11px] text-muted-foreground">{m.basics_peak()}</div>
-          <div
-            className={cn(
-              "font-mono text-lg tabular-nums",
-              inTarget && "text-success",
-              level.clipping && "text-danger",
-            )}
-          >
-            {formatNumber(peak, 1)}
+      {beside ? (
+        <>
+          <div className="flex min-h-48 flex-1 gap-2">
+            <MeterScale />
+            <LevelMeter level={level} className="w-11 rounded-lg border bg-card-inset p-1" />
+            <div className="w-24 pt-[9%] pl-1 leading-relaxed">{target}</div>
           </div>
-        </div>
-        <div className="rounded-xl border bg-card p-2.5">
-          <div className="text-[11px] text-muted-foreground">{m.basics_current()}</div>
-          <div className="font-mono text-lg tabular-nums">{formatNumber(num(level.currentDb, -60), 1)}</div>
-        </div>
-      </div>
-      <Button
-        size="lg"
-        variant={muted ? "destructive" : "outline"}
-        aria-pressed={muted}
-        disabled={!canMute}
-        onClick={onMute}
-        className={cn("w-full whitespace-normal", muted && "border border-danger/50")}
-      >
-        {muted ? <MicOff aria-hidden /> : <Mic aria-hidden />}
-        {muted ? m.basics_muted() : m.basics_mute()}
-      </Button>
+          {numbers}
+          {mute}
+        </>
+      ) : (
+        <>
+          <div>
+            <LevelMeter level={level} orientation="horizontal" count={60} className="mb-1.5 h-6" />
+            <MeterScale orientation="horizontal" />
+          </div>
+          <div className="flex items-stretch gap-3">
+            {numbers}
+            {mute}
+          </div>
+        </>
+      )}
     </aside>
   );
 }
 
 const MAX_PERCENT = dbToPercent(MAX_BOOST_DB);
+/** 200 % is a little more than the maximum in dB, which the core refuses to exceed. */
+const volumeDb = (percent: number) => Math.min(MAX_BOOST_DB, percentToDb(percent));
 
 /** The Flatpak cannot restart pipewire-pulse itself (`pipewire::RESTART_COMMAND`). */
 const RESTART_PULSE = "systemctl --user restart pipewire-pulse";
@@ -90,7 +117,7 @@ function BoostControl({
   const [confirm, setConfirm] = useState<boolean | null>(null);
   const available = boostDb !== null;
   const db = num(boostDb);
-  const draft = useDraft(dbToPercent(db), (p) => setBoost.mutate(percentToDb(p)), 120);
+  const draft = useDraft(dbToPercent(db), (p) => setBoost.mutateAsync(volumeDb(p)), { ms: 120 });
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2.5">
@@ -105,14 +132,14 @@ function BoostControl({
         </label>
         <span className="text-xs text-muted-foreground max-sm:hidden">{m.basics_boost_hint()}</span>
         <span className="ml-auto text-xs text-muted-foreground">
-          {formatDb(percentToDb(draft.value), { signed: true })}
+          {draft.value > 0 && formatDb(volumeDb(draft.value), { signed: true })}
         </span>
         <Value className="ml-0">{draft.value} %</Value>
       </div>
       <Slider
         id="boost"
         aria-label={m.basics_boost()}
-        min={100}
+        min={0}
         max={MAX_PERCENT}
         step={5}
         disabled={!available}
@@ -121,7 +148,7 @@ function BoostControl({
         onValueCommit={draft.commit}
       />
       <div className="flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
-        <span>100 %</span>
+        <span>0 %</span>
         {available ? (
           <div className="flex items-center gap-2" title={m.basics_protect_hint()}>
             <Switch
@@ -141,6 +168,17 @@ function BoostControl({
         )}
         <span>{MAX_PERCENT} %</span>
       </div>
+      {db < 0 && (
+        <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-warning">
+          <span className="flex items-center gap-1.5">
+            <CircleAlert className="size-3.5 shrink-0" aria-hidden />
+            {m.basics_volume_low({ percent: dbToPercent(db) })}
+          </span>
+          <Button variant="outline" size="sm" onClick={() => setBoost.mutate(0)}>
+            {m.basics_volume_reset()}
+          </Button>
+        </div>
+      )}
       <Dialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
         <DialogContent>
           <DialogTitle>{m.basics_protect()}</DialogTitle>
@@ -189,7 +227,7 @@ function SliderRow({
   max: number;
   disabled: boolean;
   suffix?: string;
-  onSend: (v: number) => void;
+  onSend: (v: number) => Promise<unknown>;
 }) {
   const draft = useDraft(value, onSend);
   return (
@@ -250,7 +288,7 @@ export function BasicsPage() {
                 value={gain}
                 max={100}
                 disabled={!connected || !f.gain}
-                onSend={(v) => apply.mutate({ kind: "gain", value: v })}
+                onSend={(v) => apply.mutateAsync({ kind: "gain", value: v })}
               />
               {connected && !f.gain && <UnsupportedNote model={model} />}
               <div className="grid grid-cols-3 text-center text-[11px] text-muted-foreground">
@@ -295,7 +333,7 @@ export function BasicsPage() {
                 value={live?.headphone ?? 0}
                 max={100}
                 disabled={!connected || !f.headphone}
-                onSend={(v) => apply.mutate({ kind: "headphone", value: v })}
+                onSend={(v) => apply.mutateAsync({ kind: "headphone", value: v })}
               />
             </Card>
 
@@ -319,7 +357,7 @@ export function BasicsPage() {
                 max={40}
                 suffix=" / 40"
                 disabled={!connected || !f.noiseCancellation || !live?.noiseCancellation}
-                onSend={(v) => apply.mutate({ kind: "ncStrength", value: v })}
+                onSend={(v) => apply.mutateAsync({ kind: "ncStrength", value: v })}
               />
               {connected && !f.noiseCancellation && <UnsupportedNote model={model} />}
             </Card>

@@ -8,3 +8,8 @@ Icon=pd200x-control
 Categories=AudioVideo;Audio;Settings;
 Keywords=maono;pd200x;pd200xs;pd100x;pd300x;microphone;mic;gain;eq;rgb;
 StartupWMClass=pd200x-control
+Actions=toggle-mute;
+
+[Desktop Action toggle-mute]
+Name=Toggle mute
+Exec=@BIN_DIR@/pd200x-control.AppImage --toggle-mute

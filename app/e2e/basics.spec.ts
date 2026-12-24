@@ -33,6 +33,24 @@ test("dragging the gain slider sends the new value", async ({ app }) => {
   await expect.poll(() => mockState<number>(app, "snapshot.live.gain")).toBeLessThan(60);
 });
 
+test("a slider dragged back to where it was still follows the microphone", async ({ app }) => {
+  const thumb = app.getByRole("slider", { name: "Mikrofon-Gain" });
+  await expect(thumb).toHaveAttribute("aria-valuenow", "100");
+  const box = (await thumb.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await app.mouse.move(x, y);
+  await app.mouse.down();
+  await app.mouse.move(x - 200, y, { steps: 4 });
+  await expect(thumb).not.toHaveAttribute("aria-valuenow", "100");
+  await app.mouse.move(x + 100, y, { steps: 4 });
+  await expect(thumb).toHaveAttribute("aria-valuenow", "100");
+  await app.mouse.up();
+  await expect.poll(() => mockState<number>(app, "snapshot.live.gain")).toBe(100);
+  // Someone turns the knob
+  await mock(app, "state.snapshot.live.gain = 40");
+  await expect(thumb).toHaveAttribute("aria-valuenow", "40");
+});
+
 test("a PD300X shows its name and only the controls it is known to have", async ({ app }) => {
   await mock(
     app,

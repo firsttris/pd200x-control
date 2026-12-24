@@ -41,7 +41,9 @@ describe("Klang", () => {
   it("the mouse wheel changes Q", async () => {
     const { backend } = await renderApp("/sound");
     const handle = await screen.findByRole("slider", { name: "Band 1" });
-    fireEvent.wheel(handle, { deltaY: -100 });
+    // Kept from the page, which would scroll
+    expect(fireEvent.wheel(handle, { deltaY: -100 })).toBe(false);
+    expect(fireEvent.wheel(screen.getByRole("group", { name: "Equalizer-Kurve" }), { deltaY: -100 })).toBe(true);
     await waitFor(() => expect(lastChange(backend)).toMatchObject({ value: { index: 0 } }));
   });
 
@@ -66,8 +68,15 @@ describe("Klang", () => {
     await user.type(name, "Talk{Enter}");
     await waitFor(() => expect(backend.state.snapshot.settings.profiles?.[0].name).toBe("Talk"));
 
+    await user.click(await screen.findByRole("button", { name: "Profil Talk als Datei speichern" }));
+    expect(await screen.findByText("Profil „Talk“ gespeichert")).toBeInTheDocument();
+
     await user.click(await screen.findByRole("button", { name: "Talk löschen" }));
     await waitFor(() => expect(backend.state.snapshot.settings.profiles).toHaveLength(0));
+
+    await user.click(await screen.findByRole("button", { name: "Rückgängig" }));
+    await waitFor(() => expect(backend.state.snapshot.settings.profiles?.[0].name).toBe("Talk"));
+    expect(await screen.findByRole("button", { name: "Talk" })).toBeInTheDocument();
   });
 
   it("imports MAONO Link files and names the ones it cannot read", async () => {

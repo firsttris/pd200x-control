@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { maonoCfg, maonoEqu } from "@/test/maono";
 import { PD300X_FEATURES } from "../features";
-import { createMockBackend, propose, uniqueId } from "./backend";
+import { createMockBackend } from "./backend";
+import { propose, uniqueId } from "./rules";
 
 const backend = () => createMockBackend();
 
 describe("mock backend", () => {
-  it("refuses what the plugged-in model does not know, like hub.rs", async () => {
+  it("refuses what the plugged-in model does not know, like the hub", async () => {
     const b = backend();
     b.state.latency = 0;
     b.state.snapshot.device = { model: "PD300X", features: { ...PD300X_FEATURES } };
@@ -118,13 +119,24 @@ describe("mock recording", () => {
     vi.useFakeTimers({ now: new Date("2026-06-15T09:42:00Z"), toFake: ["Date"] });
     const b = createMockBackend();
     b.state.latency = 0;
-    await expect(b.invoke("play_recording", {})).rejects.toMatchObject({ kind: "invalidValue" });
-    await b.invoke("start_recording", {});
+    await expect(b.invoke("play_recording", { slot: "a" })).rejects.toMatchObject({ kind: "invalidValue" });
+    await b.invoke("start_recording", { slot: "a" });
     b.state.recording.startedAt -= 31_000;
-    expect(await b.invoke("recording_status", {})).toMatchObject({ state: "ready", info: { durationMs: 31_000 } });
-    await b.invoke("play_recording", {});
+    expect(await b.invoke("recording_status", {})).toMatchObject({ state: "idle", a: { durationMs: 31_000 } });
+    await b.invoke("play_recording", { slot: "a" });
     b.state.recording.startedAt -= 40_000;
-    expect(await b.invoke("recording_status", {})).toMatchObject({ state: "ready" });
+    expect(await b.invoke("recording_status", {})).toMatchObject({ state: "idle" });
     vi.useRealTimers();
+  });
+
+  it("keeps two to compare; starting one ends the other", async () => {
+    const b = backend();
+    b.state.latency = 0;
+    await b.invoke("start_recording", { slot: "a" });
+    await b.invoke("start_recording", { slot: "b" });
+    const status = await b.invoke("recording_status", {});
+    expect(status).toMatchObject({ state: "recording", slot: "b", a: { durationMs: 300 }, b: null });
+    await b.invoke("play_recording", { slot: "b" });
+    expect(await b.invoke("recording_status", {})).toMatchObject({ state: "playing", slot: "b" });
   });
 });

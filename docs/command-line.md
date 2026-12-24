@@ -1,11 +1,13 @@
 # Command line
 
 `pd200x` does everything the app does. It shares the settings with the app
-(`~/.config/pd200x-control/settings.json`), so both show the same profiles.
+(`~/.config/pd200x-control/settings.json`), so both show the same profiles; a running app follows
+what `pd200x` changes within a second. A command changes only its own setting: `pd200x compressor -9`
+leaves the EQ on the microphone as it is.
 
 ```text
 pd200x status [--json]            what the microphone reports and has, the system volume
-pd200x level [--seconds 10]       live level meter in the terminal
+pd200x level [--seconds 10]       live level meter in the terminal (before the system volume)
 pd200x gain <0-100>               hardware gain
 pd200x mute on|off|toggle
 pd200x monitor on|off             headphone monitoring
@@ -23,6 +25,8 @@ pd200x boost [<0-18>|off]         system microphone volume above 100 %, in dB; w
 pd200x protect [on|off]           keep apps (Teams, Slack, browsers) from changing the volume
 pd200x calibrate [--seconds 5] [--apply]
                                   measure your speech, propose gain and system volume
+pd200x scene list|<name>          the scenes, or set one (gain, volume, noise, sound and light)
+pd200x scene save|delete <name>   save what is set now under a name, or delete that scene
 pd200x restore                    send the saved sound and light to the microphone again
 ```
 
@@ -50,7 +54,8 @@ $ pd200x boost 14.6        # the 175 % from the desktop's sound settings
 $ pd200x light cyan && pd200x light brightness 70
 ```
 
-`--json` on `status` gives the live state, the system volume in dB and the settings for scripts:
+`--json` on `status` gives the live state, the system volume in dB (0 is 100 %), whether the system
+muted the microphone and the settings for scripts:
 
 ```sh
 pd200x status --json | jq '.live.gain'
