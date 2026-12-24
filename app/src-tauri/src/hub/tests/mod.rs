@@ -240,6 +240,17 @@ fn imports_maono_files_as_own_profiles_without_a_microphone() {
     assert_eq!(saved.tone, None);
 }
 
+#[test]
+fn an_exported_file_is_never_hidden() {
+    let tmp = tempfile::tempdir().unwrap();
+    let hub = hub_on(tmp.path(), &Simulator::new());
+    for name in ["...", ". .night"] {
+        let id = hub.save_profile(name).unwrap().id;
+        let file = hub.export_profile(&id).unwrap().0;
+        assert!(!file.starts_with('.'), "{name} becomes {file}");
+    }
+}
+
 /// A hub on the simulator, whose registers outlive it like the microphone's.
 fn hub_on(dir: &std::path::Path, sim: &Simulator) -> Hub {
     let sim = sim.clone();

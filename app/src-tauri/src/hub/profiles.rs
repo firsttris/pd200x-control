@@ -68,7 +68,8 @@ impl Hub {
         let profile = profile.ok_or_else(|| CmdError::from(Error::InvalidValue(format!("profile {id}"))))?;
         let file: String = profile.name.chars().map(|c| if c == '/' || c.is_control() { '-' } else { c }).collect();
         // A leading dot would hide the file.
-        let file = format!("{}.cfg", file.trim_start_matches('.').trim());
+        let file = file.trim_start_matches(|c: char| c == '.' || c.is_whitespace()).trim_end();
+        let file = format!("{}.cfg", if file.is_empty() { "EQ" } else { file });
         Ok((file, maono_preset::to_cfg(&profile.name, &profile.eq)))
     }
 
