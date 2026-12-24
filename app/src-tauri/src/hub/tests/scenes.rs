@@ -54,3 +54,42 @@ fn a_scene_sets_on_a_pd300x_what_it_knows() {
     hub.apply_scene("loud").unwrap();
     assert_eq!(hub.snapshot().live.unwrap().gain, 80);
 }
+
+#[test]
+fn a_scene_from_the_tray_sets_the_volume_of_a_source_that_came_later() {
+    let tmp = tempfile::tempdir().unwrap();
+    let sim = Simulator::new();
+    let window = hub_on(tmp.path(), &sim);
+    window.connect();
+    window.refresh_source();
+    window.set_boost(12.0).unwrap();
+    window.save_scene("Meeting").unwrap();
+    // Started hidden before PipeWire had the microphone: nobody looks, so its volume was not read.
+    let tray = hub_on(tmp.path(), &sim);
+    tray.connect();
+    tray.apply_scene("meeting").unwrap();
+    assert_eq!(tray.snapshot().boost_db, Some(12.0));
+}
+
+/// Another program set the system volume beyond what this app does.
+struct VeryLoud;
+
+impl Runner for VeryLoud {
+    fn run(&self, program: &str, args: &[&str]) -> std::io::Result<pipewire::Output> {
+        let out = FakePipeWire.run(program, args)?;
+        Ok(pipewire::Output { stdout: out.stdout.replace("Volume: 1.0", "Volume: 2.5"), ..out })
+    }
+}
+
+#[test]
+fn a_scene_saved_at_a_very_high_volume_can_be_applied() {
+    let tmp = tempfile::tempdir().unwrap();
+    let sim = Simulator::new();
+    let open: Opener = Box::new(move || Ok(Device::new(Box::new(sim.clone()))));
+    let hub = Hub::new(tmp.path().to_path_buf(), native(), Box::new(VeryLoud), Box::new(FakeSpawner), open);
+    hub.connect();
+    hub.refresh_source();
+    hub.save_scene("Loud").unwrap();
+    assert_eq!(hub.snapshot().scene.as_deref(), Some("loud"));
+    hub.apply_scene("loud").unwrap();
+}

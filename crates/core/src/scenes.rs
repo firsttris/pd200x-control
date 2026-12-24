@@ -3,9 +3,10 @@
 
 use crate::changes::{lighting_changes, tone_changes};
 use crate::model::{Dynamics, Lighting, LiveState, Scene, Tone};
-use crate::{presets, Change};
+use crate::{pipewire, presets, Change};
 
-/// What is set now, as a scene without an id.
+/// What is set now, as a scene without an id. A system volume above what this app sets (another
+/// program did) becomes its maximum, or the scene could not be applied.
 pub fn capture(
     name: &str,
     live: &LiveState,
@@ -19,7 +20,7 @@ pub fn capture(
         gain: live.gain,
         noise_cancellation: live.noise_cancellation,
         nc_strength: live.nc_strength,
-        boost_db,
+        boost_db: boost_db.map(|db| db.min(pipewire::MAX_BOOST_DB)),
         tone,
         lighting,
     }

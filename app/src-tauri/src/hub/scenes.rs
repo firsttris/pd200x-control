@@ -49,6 +49,10 @@ impl Hub {
             s.lighting = scene.lighting.or(s.lighting);
             Ok(())
         })?;
+        if scene.boost_db.is_some() {
+            // With the window hidden nobody reads it: the microphone may have come later.
+            self.refresh_source();
+        }
         let has_source = self.source.lock().unwrap().is_some();
         match scene.boost_db.filter(|_| has_source) {
             Some(db) => self.set_boost(db),
