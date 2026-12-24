@@ -151,3 +151,20 @@ fn a_pd300x_refuses_what_is_not_mapped_without_saving_it() {
     pd300x(tmp.path()).args(["eq", "natural"]).assert().failure().stderr(contains("not supported yet on the PD300X"));
     assert!(!tmp.path().join("pd200x-control/settings.json").exists());
 }
+
+#[test]
+fn scenes_are_saved_listed_applied_and_deleted() {
+    let tmp = tempfile::tempdir().unwrap();
+    pd200x(tmp.path()).args(["scene", "list"]).assert().success();
+    pd200x(tmp.path()).args(["scene", "save", "Meeting"]).assert().success();
+    let s = settings(tmp.path());
+    assert_eq!(s["scenes"][0]["id"], "meeting");
+    assert_eq!(s["scenes"][0]["tone"]["eq"].as_array().unwrap().len(), 7);
+    pd200x(tmp.path()).args(["eq", "natural"]).assert().success();
+    pd200x(tmp.path()).args(["scene", "meeting"]).assert().success();
+    assert_eq!(settings(tmp.path())["tone"], s["scenes"][0]["tone"]);
+    pd200x(tmp.path()).args(["scene", "Stream"]).assert().failure();
+    pd200x(tmp.path()).args(["scene", "save"]).assert().failure();
+    pd200x(tmp.path()).args(["scene", "delete", "Meeting"]).assert().success();
+    assert_eq!(settings(tmp.path())["scenes"].as_array().unwrap().len(), 0);
+}

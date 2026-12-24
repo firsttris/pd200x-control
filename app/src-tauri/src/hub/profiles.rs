@@ -113,21 +113,6 @@ impl Hub {
     }
 }
 
-/// `podcast`, `podcast-2`, … from the name.
-pub(super) fn unique_id(name: &str, profiles: &[Profile]) -> String {
-    let base: String = name
-        .to_lowercase()
-        .chars()
-        .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
-        .collect::<String>()
-        .split('-')
-        .filter(|p| !p.is_empty())
-        .collect::<Vec<_>>()
-        .join("-");
-    let base = if base.is_empty() || presets::find(&base).is_some() { format!("profile-{base}") } else { base };
-    let taken = |id: &str| profiles.iter().any(|p| p.id == id);
-    if !taken(&base) {
-        return base;
-    }
-    (2..).map(|n| format!("{base}-{n}")).find(|id| !taken(id)).expect("some number is free")
+fn unique_id(name: &str, profiles: &[Profile]) -> String {
+    presets::unique_id(name, |id| profiles.iter().any(|p| p.id == id))
 }

@@ -5,6 +5,7 @@
 mod onboard;
 mod profiles;
 mod recording;
+mod scenes;
 mod startup;
 #[cfg(test)]
 mod tests;
@@ -207,6 +208,7 @@ impl Hub {
             .map(|d| DeviceInfo { model: d.model().name().to_string(), features: Features::of(d.model()) });
         let onboard = self.onboard.lock().unwrap().clone();
         Snapshot {
+            scene: live.as_ref().and_then(|l| self.active_scene(l)),
             live,
             device,
             source_failed: source.is_some_and(|s| s.failed),

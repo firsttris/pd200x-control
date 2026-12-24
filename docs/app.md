@@ -120,6 +120,15 @@ The ring light on or off, nine colours (including a rainbow) and the brightness.
 muted** turns the ring dark whenever the microphone is muted, so you see at a glance whether people
 can hear you.
 
+## Scenes
+
+A scene keeps the gain, the system volume, noise cancellation, the sound (EQ, compressor, limiter)
+and the light under a name, say *Meeting* and *Stream*. **Scenes** at the top saves the current
+settings and switches between the saved ones; so does the tray menu, and `pd200x scene` on the
+[command line](command-line.md). The button shows the name of the scene that is set. Saving under a
+name that exists replaces that scene; a deleted one can be taken back with **Undo**. Mute,
+monitoring and the headphone volume are not part of a scene.
+
 ## Menu
 
 - **Send sound and light again when plugged in**: off by default, because the microphone keeps its
@@ -135,7 +144,8 @@ can hear you.
 
 ## Tray
 
-Where the desktop has a tray, the app adds an icon with **Muted**, **Open window** and **Quit**.
+Where the desktop has a tray, the app adds an icon with **Muted**, the [scenes](#scenes),
+**Open window** and **Quit**.
 While the microphone is muted, by the app or by its own button, the icon has a red bar and **Muted**
 a check mark. Closing the window then keeps the app in the tray; quit it from there.
 

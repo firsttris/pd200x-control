@@ -12,21 +12,21 @@ use pd200x_core::pipewire::{self, SystemRunner};
 use pd200x_core::registers::{self, Features, Setting};
 use pd200x_core::{calibrate, flatpak, presets, sim, store, Change, Device};
 
-use crate::{ui, Cmd, Toggle};
+use crate::{scene, ui, Cmd, Toggle};
 
 /// `PD200X_SIMULATOR=1` (or `=pd300x`) uses a simulated microphone (tests, trying without hardware).
-fn open_device() -> Result<Device> {
+pub fn open_device() -> Result<Device> {
     if let Some((sim, model)) = sim::Simulator::from_env() {
         return Ok(Device::with_model(Box::new(sim), model));
     }
     Ok(Device::open_system()?)
 }
 
-fn config_dir() -> Result<PathBuf> {
+pub fn config_dir() -> Result<PathBuf> {
     store::system_config_dir().context("neither XDG_CONFIG_HOME nor HOME is set")
 }
 
-fn update_settings(f: impl FnOnce(&mut Settings)) -> Result<()> {
+pub fn update_settings(f: impl FnOnce(&mut Settings)) -> Result<()> {
     store::update(&config_dir()?, |s| {
         f(s);
         Ok::<_, pd200x_core::Error>(())
@@ -35,7 +35,7 @@ fn update_settings(f: impl FnOnce(&mut Settings)) -> Result<()> {
 }
 
 /// For switching the boost on again; as in the app, 0 is off and not remembered.
-fn remember_boost(db: f32) -> Result<()> {
+pub fn remember_boost(db: f32) -> Result<()> {
     if db > 0.0 {
         update_settings(|s| s.boost_db = db)?;
     }
@@ -250,6 +250,7 @@ pub fn run(cmd: Cmd) -> Result<()> {
             Ok(())
         }
         Cmd::Boost { value } => boost(value.as_deref()),
+        Cmd::Scene { args } => scene::run(&args),
         Cmd::Protect { state } => {
             let home = pipewire::system_config_home().context("neither XDG_CONFIG_HOME nor HOME is set")?;
             match state {
@@ -300,7 +301,9 @@ pub fn run(cmd: Cmd) -> Result<()> {
                 Cmd::Light { args } => light(&d, &args),
                 Cmd::Calibrate { seconds, apply } => calibrate_cmd(&d, seconds, apply),
                 Cmd::Restore => restore(&d),
-                Cmd::Status { .. } | Cmd::Boost { .. } | Cmd::Protect { .. } => unreachable!("handled above"),
+                Cmd::Status { .. } | Cmd::Boost { .. } | Cmd::Scene { .. } | Cmd::Protect { .. } => {
+                    unreachable!("handled above")
+                }
             }
         }
     }

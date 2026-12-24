@@ -169,5 +169,13 @@
   "shortcut_copied": "Command copied",
   "shortcut_copy_failed": "Copying did not work. Select the command and copy it with Ctrl+C.",
   "shortcut_kde": "KDE: System Settings → Keyboard → Shortcuts → Add New → Command",
-  "shortcut_gnome": "GNOME: Settings → Keyboard → Keyboard Shortcuts → Custom Shortcuts"
+  "shortcut_gnome": "GNOME: Settings → Keyboard → Keyboard Shortcuts → Custom Shortcuts",
+  "scene_title": "Scenes",
+  "scene_text": "A scene keeps the gain, system volume, noise cancellation, sound and light, and sets all of it again with one click, say for meetings and for streaming.",
+  "scene_save_label": "Save the current settings as",
+  "scene_placeholder": "e.g. Meeting",
+  "scene_replace": "Replace",
+  "scene_delete": "Delete the scene {name}",
+  "scene_deleted": "Deleted the scene “{name}”",
+  "scene_applied": "Set the scene “{name}”"
 }

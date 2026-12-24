@@ -25,6 +25,8 @@ pd200x boost [<0-18>|off]         system microphone volume above 100 %, in dB; w
 pd200x protect [on|off]           keep apps (Teams, Slack, browsers) from changing the volume
 pd200x calibrate [--seconds 5] [--apply]
                                   measure your speech, propose gain and system volume
+pd200x scene list|<name>          the scenes, or set one (gain, volume, noise, sound and light)
+pd200x scene save|delete <name>   save what is set now under a name, or delete that scene
 pd200x restore                    send the saved sound and light to the microphone again
 ```
 

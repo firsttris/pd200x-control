@@ -29,6 +29,10 @@ macro_rules! pd200x_commands {
             rename_profile,
             delete_profile,
             restore_profile,
+            save_scene,
+            apply_scene,
+            delete_scene,
+            restore_scene,
             set_boost,
             set_source_muted,
             calibrate,
@@ -101,6 +105,7 @@ fn watch(hub: Arc<hub::Hub>, app: tauri::AppHandle) {
             loop {
                 check(&hub);
                 tray::show_mute(&app, hub.is_muted());
+                tray::show_scenes(&app, hub.scene_list());
                 if read.is_none_or(|t| hub.is_watched() && t.elapsed() >= SOURCE_REFRESH) {
                     hub.refresh_source();
                     read = Some(Instant::now());

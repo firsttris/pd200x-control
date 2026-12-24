@@ -169,5 +169,13 @@
   "shortcut_copied": "Befehl kopiert",
   "shortcut_copy_failed": "Kopieren ging nicht. Markiere den Befehl und kopiere ihn mit Strg+C.",
   "shortcut_kde": "KDE: Systemeinstellungen → Tastatur → Kurzbefehle → Neu hinzufügen → Befehl",
-  "shortcut_gnome": "GNOME: Einstellungen → Tastatur → Tastenkürzel → Eigene Tastenkürzel"
+  "shortcut_gnome": "GNOME: Einstellungen → Tastatur → Tastenkürzel → Eigene Tastenkürzel",
+  "scene_title": "Szenen",
+  "scene_text": "Eine Szene merkt sich Gain, System-Lautstärke, Rauschunterdrückung, Klang und Licht und stellt alles mit einem Klick wieder ein – etwa für Meetings und fürs Streamen.",
+  "scene_save_label": "Aktuelle Einstellungen speichern als",
+  "scene_placeholder": "z. B. Meeting",
+  "scene_replace": "Ersetzen",
+  "scene_delete": "Szene {name} löschen",
+  "scene_deleted": "Szene „{name}“ gelöscht",
+  "scene_applied": "Szene „{name}“ eingestellt"
 }

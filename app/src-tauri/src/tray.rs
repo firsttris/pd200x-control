@@ -1,11 +1,11 @@
-//! The tray icon with its menu: mute, open the window, quit. A native menu,
+//! The tray icon with its menu: mute, scenes, open the window, quit. A native menu,
 //! because a popup window cannot be placed next to the tray on Wayland.
-//! Icon and menu show whether the microphone is muted; the watcher keeps them up to date.
+//! Icon and menu show what is set on the microphone; the watcher keeps them up to date.
 
 use std::sync::{Arc, Mutex};
 
 use tauri::image::Image;
-use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{TrayIcon, TrayIconBuilder};
 use tauri::{AppHandle, Manager, Runtime};
 
@@ -16,6 +16,7 @@ use crate::hub::Hub;
 struct Labels {
     mute: &'static str,
     muted: &'static str,
+    scenes: &'static str,
     open: &'static str,
     quit: &'static str,
 }
@@ -23,9 +24,15 @@ struct Labels {
 /// German for a `de*` locale, English otherwise (the tray cannot ask the web view).
 fn labels(locale: &str) -> Labels {
     if locale.to_ascii_lowercase().starts_with("de") {
-        Labels { mute: "Stummgeschaltet", muted: "pd200x-control – stumm", open: "Fenster öffnen", quit: "Beenden" }
+        Labels {
+            mute: "Stummgeschaltet",
+            muted: "pd200x-control – stumm",
+            scenes: "Szenen",
+            open: "Fenster öffnen",
+            quit: "Beenden",
+        }
     } else {
-        Labels { mute: "Muted", muted: "pd200x-control – muted", open: "Open window", quit: "Quit" }
+        Labels { mute: "Muted", muted: "pd200x-control – muted", scenes: "Scenes", open: "Open window", quit: "Quit" }
     }
 }
 
@@ -85,10 +92,19 @@ fn appindicator_available() -> bool {
     true
 }
 
+/// Id, name and whether it is set now ([`Hub::scene_list`]).
+type SceneItem = (String, String, bool);
+
+/// The menu ids of the scenes start with this.
+const SCENE: &str = "scene:";
+
 /// What the tray needs to follow the microphone.
 pub struct Tray<R: Runtime> {
     icon: TrayIcon<R>,
     mute: CheckMenuItem<R>,
+    scenes: Submenu<R>,
+    /// Id, name and whether it is set, as in the menu.
+    listed: Mutex<Vec<SceneItem>>,
     normal: Image<'static>,
     muted: Image<'static>,
     muted_tooltip: &'static str,
@@ -109,6 +125,40 @@ pub fn show_mute<R: Runtime>(app: &AppHandle<R>, muted: Option<bool>) {
     let _ = tray.mute.set_enabled(muted.is_some());
     let _ = tray.icon.set_icon(Some(if on { tray.muted.clone() } else { tray.normal.clone() }));
     let _ = tray.icon.set_tooltip(Some(if on { tray.muted_tooltip } else { "pd200x-control" }));
+}
+
+/// Lists the scenes in the submenu, when they or the one that is set changed.
+pub fn show_scenes<R: Runtime>(app: &AppHandle<R>, scenes: Vec<SceneItem>) {
+    let Some(tray) = app.try_state::<Tray<R>>() else { return };
+    let mut listed = tray.listed.lock().unwrap();
+    if *listed == scenes {
+        return;
+    }
+    for item in tray.scenes.items().unwrap_or_default() {
+        let _ = tray.scenes.remove(&item);
+    }
+    for (id, name, set) in &scenes {
+        // `&` marks a shortcut letter in a menu; doubled it is itself.
+        let name = name.replace('&', "&&");
+        if let Ok(item) = CheckMenuItem::with_id(app, format!("{SCENE}{id}"), name, true, *set, None::<&str>) {
+            let _ = tray.scenes.append(&item);
+        }
+    }
+    let _ = tray.scenes.set_enabled(!scenes.is_empty());
+    *listed = scenes;
+}
+
+fn apply_scene<R: Runtime>(app: &AppHandle<R>, id: String) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let hub = app.state::<Arc<Hub>>().inner().clone();
+        let _ = hub.apply_scene(&id);
+        // As with the mute, GTK has moved the check mark by itself.
+        if let Some(tray) = app.try_state::<Tray<R>>() {
+            tray.listed.lock().unwrap().clear();
+        }
+        show_scenes(&app, hub.scene_list());
+    });
 }
 
 /// Mutes or unmutes, off the main thread since it waits for the microphone.
@@ -153,9 +203,10 @@ pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<bool> {
     }
     let l = labels(&system_locale());
     let mute = CheckMenuItem::with_id(app, "mute", l.mute, false, false, None::<&str>)?;
+    let scenes = Submenu::with_id(app, "scenes", l.scenes, false)?;
     let open = MenuItem::with_id(app, "open", l.open, true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", l.quit, true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&mute, &open, &PredefinedMenuItem::separator(app)?, &quit])?;
+    let menu = Menu::with_items(app, &[&mute, &scenes, &open, &PredefinedMenuItem::separator(app)?, &quit])?;
     let mut tray =
         TrayIconBuilder::with_id("main").tooltip("pd200x-control").menu(&menu).on_menu_event(|app, event| match event
             .id
@@ -164,7 +215,11 @@ pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<bool> {
             "mute" => toggle_mute(app),
             "open" => show_window(app),
             "quit" => app.exit(0),
-            _ => {}
+            id => {
+                if let Some(id) = id.strip_prefix(SCENE) {
+                    apply_scene(app, id.to_string());
+                }
+            }
         });
     let normal = app.default_window_icon().map_or_else(
         || Image::new_owned(vec![0; 4], 1, 1),
@@ -178,7 +233,16 @@ pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<bool> {
         tray = tray.temp_dir_path(dir.join("tray-icon"));
     }
     let icon = tray.build(app)?;
-    app.manage(Tray { icon, mute, normal, muted, muted_tooltip: l.muted, shown: Mutex::new(None) });
+    app.manage(Tray {
+        icon,
+        mute,
+        scenes,
+        listed: Mutex::new(Vec::new()),
+        normal,
+        muted,
+        muted_tooltip: l.muted,
+        shown: Mutex::new(None),
+    });
     Ok(true)
 }
 

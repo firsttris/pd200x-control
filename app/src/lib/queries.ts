@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { m } from "@/paraglide/messages";
 import { api, errorMessage } from "./api";
-import { type Change, commands, type Level, type Profile, type Snapshot } from "./bindings";
+import { type Change, commands, type Level, type Profile, type Scene, type Snapshot } from "./bindings";
 import { withChange } from "./snapshot";
 
 const SNAPSHOT = ["snapshot"] as const;
@@ -112,6 +112,31 @@ export function useDeleteProfile() {
     await api.deleteProfile(profile.id);
     toast(m.sound_deleted({ name: profile.name }), {
       action: { label: m.common_undo(), onClick: () => restore.mutate({ profile, index }) },
+      duration: 8000,
+    });
+  });
+}
+
+export function useSaveScene() {
+  return useSnapshotMutation((name: string) => api.saveScene(name));
+}
+
+export function useApplyScene() {
+  return useSnapshotMutation(async ({ id, name }: { id: string; name: string }) => {
+    await api.applyScene(id);
+    toast.success(m.scene_applied({ name }));
+  });
+}
+
+/** Like [`useDeleteProfile`]. */
+export function useDeleteScene() {
+  const restore = useSnapshotMutation(({ scene, index }: { scene: Scene; index: number }) =>
+    api.restoreScene(scene, index),
+  );
+  return useSnapshotMutation(async ({ scene, index }: { scene: Scene; index: number }) => {
+    await api.deleteScene(scene.id);
+    toast(m.scene_deleted({ name: scene.name }), {
+      action: { label: m.common_undo(), onClick: () => restore.mutate({ scene, index }) },
       duration: 8000,
     });
   });

@@ -67,6 +67,7 @@ Short per area; the details are on the linked page of the [documentation](https:
 | 🎛️ [Sound](https://firsttris.github.io/pd200x-control/app.html#sound) | The eight MAONO profiles (Flat, Low cut, Mid boost, Bright, Natural, Classic, Deep, …) with their curves, your own profiles, **import of MAONO Link EQ files** (`.cfg`, `.equ`), a 7-band EQ to drag, scroll or type, high-pass and low-pass, compressor and limiter |
 | 🎧 [Monitoring](https://firsttris.github.io/pd200x-control/app.html#basics) | Headphone monitoring and its volume, noise cancellation and its strength |
 | 🌈 [Light](https://firsttris.github.io/pd200x-control/app.html#light) | Ring light on or off, nine colours including rainbow, brightness, **light off while muted** to see at a glance whether people can hear you |
+| 🎬 [Scenes](https://firsttris.github.io/pd200x-control/app.html#scenes) | Gain, volume, noise cancellation, sound and light under one name, for meetings, streaming, …; switched in the window, in the tray or with `pd200x scene meeting` |
 | ⌨️ [Command line](https://firsttris.github.io/pd200x-control/command-line.html) | `pd200x status`, `pd200x eq natural`, `pd200x light cyan`, `pd200x calibrate`, … for scripts and hotkeys |
 
 Also: reads the microphone on connect and detects the active profile, plug it in at any time;

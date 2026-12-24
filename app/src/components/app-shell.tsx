@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 import { AppMenu } from "./app-menu";
 import { ConnectionBanner, SourceFailedBanner, SourceMutedBanner } from "./connection-banner";
+import { SceneDialog } from "./scene-dialog";
 import { ShortcutDialog } from "./shortcut-dialog";
 
 const TABS = [
@@ -24,7 +25,7 @@ function DeviceChip() {
     <div className="flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-[13px] text-muted-foreground">
       <span className={cn("size-2 rounded-full", connected ? "bg-success" : "bg-danger")} aria-hidden />
       <span className="font-medium text-foreground">{modelOf(data)}</span>
-      <span className="max-sm:hidden">{connected ? m.device_connected() : m.device_disconnected()}</span>
+      <span className="max-md:hidden">{connected ? m.device_connected() : m.device_disconnected()}</span>
     </div>
   );
 }
@@ -59,9 +60,10 @@ export function AppShell() {
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-5 py-2.5">
         <div className="flex items-center gap-2.5">
           <Mic className="size-[22px] text-accent" aria-hidden />
-          <span className="text-[15px] font-semibold">pd200x-control</span>
+          <span className="text-[15px] font-semibold max-md:sr-only">pd200x-control</span>
         </div>
         <DeviceChip />
+        <SceneDialog />
         <HeaderMute />
         <nav
           aria-label={m.nav_label()}

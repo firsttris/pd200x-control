@@ -69,6 +69,8 @@ pub struct Snapshot {
     pub tone: Option<Tone>,
     /// The ring light as the microphone has it.
     pub lighting: Option<Lighting>,
+    /// The id of the scene that is set now, if any.
+    pub scene: Option<String>,
     pub settings: Settings,
 }
 

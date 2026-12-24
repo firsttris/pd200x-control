@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { maonoCfg, maonoEqu } from "@/test/maono";
 import { PD300X_FEATURES } from "../features";
-import { createMockBackend, propose, uniqueId } from "./backend";
+import { createMockBackend } from "./backend";
+import { propose, uniqueId } from "./rules";
 
 const backend = () => createMockBackend();
 
 describe("mock backend", () => {
-  it("refuses what the plugged-in model does not know, like hub.rs", async () => {
+  it("refuses what the plugged-in model does not know, like the hub", async () => {
     const b = backend();
     b.state.latency = 0;
     b.state.snapshot.device = { model: "PD300X", features: { ...PD300X_FEATURES } };

@@ -131,10 +131,36 @@ pub fn detect(eq: &[EqBand], settings: &Settings) -> Option<String> {
     candidates.into_iter().find(|(_, c)| same_eq(eq, c)).map(|(id, _)| id)
 }
 
+/// An id from the name that is neither `taken` nor a preset's: `podcast`, `podcast-2`, …
+pub fn unique_id(name: &str, taken: impl Fn(&str) -> bool) -> String {
+    let base: String = name
+        .to_lowercase()
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
+        .collect::<String>()
+        .split('-')
+        .filter(|p| !p.is_empty())
+        .collect::<Vec<_>>()
+        .join("-");
+    let base = if base.is_empty() || find(&base).is_some() { format!("profile-{base}") } else { base };
+    if !taken(&base) {
+        return base;
+    }
+    (2..).map(|n| format!("{base}-{n}")).find(|id| !taken(id)).expect("some number is free")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::model::{HPF_INDEX, LPF_INDEX};
+
+    #[test]
+    fn ids_from_names() {
+        assert_eq!(unique_id("Podcast (eigen)", |_| false), "podcast-eigen");
+        assert_eq!(unique_id("Podcast", |id| id == "podcast"), "podcast-2");
+        assert_eq!(unique_id("Natural", |_| false), "profile-natural");
+        assert_eq!(unique_id("!!!", |_| false), "profile-");
+    }
 
     #[test]
     fn every_preset_keeps_band_order() {

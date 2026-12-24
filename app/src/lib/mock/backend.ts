@@ -14,16 +14,16 @@ import {
   MAX_RECORDING_SECONDS,
   PRESETS,
   type Profile,
-  type Proposal,
   type RecordingInfo,
   type RecordingStatus,
+  type Scene,
   type Snapshot,
-  TARGET_PEAK_DB,
   type Tone,
 } from "../bindings";
 import { ALL_FEATURES, featureOf } from "../features";
 import { toneOf, withChange } from "../snapshot";
 import { parseMaonoPreset } from "./maono-preset";
+import { activeScene, captureScene, detect, fakeRecording, propose, round1, uniqueId } from "./rules";
 
 type Args = Record<string, unknown>;
 
@@ -45,73 +45,6 @@ function fail(kind: string, message = kind): never {
   throw { kind, message } satisfies CmdError;
 }
 
-const round1 = (v: number) => Math.round(v * 10) / 10;
-const DB_PER_GAIN_STEP = 0.42;
-
-/** Same rules as `calibrate::propose` in the core. */
-export function propose(peak: number, gain: number, volumeDb: number): Proposal {
-  const boostDb = Math.max(0, volumeDb);
-  let needed = TARGET_PEAK_DB - (peak + boostDb);
-  let newGain = gain;
-  let newBoost = boostDb;
-  if (needed > 0) {
-    const fromGain = Math.min(needed, (100 - newGain) * DB_PER_GAIN_STEP);
-    newGain += fromGain / DB_PER_GAIN_STEP;
-    needed -= fromGain;
-    newBoost += needed;
-  } else {
-    const fromBoost = Math.min(-needed, newBoost);
-    newBoost -= fromBoost;
-    needed += fromBoost;
-    newGain += needed / DB_PER_GAIN_STEP;
-  }
-  newGain = Math.round(Math.min(100, Math.max(0, newGain)));
-  newBoost = round1(Math.min(MAX_BOOST_DB, Math.max(0, newBoost)));
-  return {
-    measuredPeakDb: round1(peak),
-    gain: newGain,
-    boostDb: newBoost,
-    expectedPeakDb: round1(peak + (newGain - gain) * DB_PER_GAIN_STEP + newBoost),
-  };
-}
-
-/** `podcast`, `podcast-2`, … like `unique_id` in the hub. */
-export function uniqueId(name: string, profiles: Profile[]): string {
-  let base = name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  if (!base || PRESETS.some((p) => p.id === base)) base = `profile-${base}`;
-  const taken = (id: string) => profiles.some((p) => p.id === id);
-  if (!taken(base)) return base;
-  let n = 2;
-  while (taken(`${base}-${n}`)) n++;
-  return `${base}-${n}`;
-}
-
-/** Which own profile or preset sounds like this, like `presets::detect` in the core. */
-function detect(eq: EqBand[], profiles: Profile[] = []): string | null {
-  const presets = PRESETS as unknown as { id: string; eq: EqBand[] }[];
-  const same = (a: EqBand, b: EqBand) =>
-    a.enabled === b.enabled &&
-    (!a.enabled ||
-      (a.filter === b.filter &&
-        a.frequency === b.frequency &&
-        Math.abs((a.gainDb ?? 0) - (b.gainDb ?? 0)) < 0.05 &&
-        Math.abs((a.q ?? 1) - (b.q ?? 1)) < 0.011));
-  return [...profiles, ...presets].find((p) => p.eq.every((band, i) => same(band, eq[i])))?.id ?? null;
-}
-
-/** A recording of the simulated voice: peaks at `voiceDb` plus the boost. */
-export function fakeRecording(durationMs: number, peakDb: number): RecordingInfo {
-  const scale = 10 ** (peakDb / 20);
-  const waveform = Array.from({ length: 120 }, (_, i) => {
-    const speech = Math.abs(Math.sin(i * 0.37) * Math.sin(i * 0.11));
-    return Math.round(Math.min(1, scale * (0.15 + speech * 0.85)) * 1000) / 1000;
-  });
-  return { durationMs: Math.round(durationMs), peakDb: round1(peakDb), meanDb: round1(peakDb - 16), waveform };
-}
-
 export function initialState(): MockState {
   return {
     snapshot: {
@@ -128,7 +61,8 @@ export function initialState(): MockState {
       // As a microphone reports it: flat EQ, cyan ring
       tone: { ...(structuredClone(DEFAULT_TONE) as unknown as Tone), source: "flat" },
       lighting: { enabled: true, brightness: 70, color: "cyan", linkage: false },
-      settings: { tone: null, lighting: null, profiles: [], restoreOnConnect: false, boostDb: 10 },
+      scene: null,
+      settings: { tone: null, lighting: null, profiles: [], scenes: [], restoreOnConnect: false, boostDb: 10 },
     },
     problem: null,
     voiceDb: -21.5,
@@ -160,9 +94,13 @@ export function createMockBackend(state: MockState = initialState()) {
     return { currentDb: withVolume(current), peakDb, clipping: peakDb >= -1 };
   };
 
+  const knowsEq = (id: string | null | undefined) =>
+    PRESETS.some((p) => p.id === id) || !!settings().profiles?.some((p) => p.id === id);
+
   const handlers: Record<string, (args: Args) => unknown> = {
     snapshot: () => {
       const s = structuredClone(state.snapshot);
+      s.scene = s.live && !state.problem ? activeScene(s.settings.scenes, captureScene(s, s.live)) : null;
       return state.problem ? { ...s, live: null, device: null, tone: null, lighting: null, problem: state.problem } : s;
     },
     level,
@@ -226,6 +164,50 @@ export function createMockBackend(state: MockState = initialState()) {
       if (profiles.some((q) => q.id === p.id)) fail("invalidValue", `profile ${p.id}`);
       settings().profiles = [...profiles.slice(0, Number(index)), p, ...profiles.slice(Number(index))];
       if (state.snapshot.tone) state.snapshot.tone.source ??= detect(state.snapshot.tone.eq, settings().profiles);
+      return null;
+    },
+    save_scene: ({ name }) => {
+      needDevice();
+      const trimmed = String(name).trim();
+      const live = state.snapshot.live;
+      if (!trimmed || !live) fail("invalidValue", "empty name");
+      const scenes = settings().scenes ?? [];
+      const old = scenes.find((s) => s.name.toLowerCase() === trimmed.toLowerCase());
+      const scene: Scene = {
+        ...captureScene(state.snapshot, live, trimmed),
+        id: old?.id ?? uniqueId(trimmed, scenes),
+      };
+      settings().scenes = old ? scenes.map((s) => (s === old ? scene : s)) : [...scenes, scene];
+      return scene;
+    },
+    apply_scene: ({ id }) => {
+      const scene = settings().scenes?.find((s) => s.id === id);
+      if (!scene) fail("invalidValue", `scene ${id}`);
+      needDevice();
+      const s = state.snapshot;
+      const { gain, noiseCancellation, ncStrength, boostDb } = scene;
+      if (s.live) Object.assign(s.live, { gain, noiseCancellation, ncStrength });
+      if (scene.tone) {
+        const known = knowsEq(scene.tone.source);
+        const tone = { ...scene.tone, source: known ? scene.tone.source : detect(scene.tone.eq, settings().profiles) };
+        s.tone = structuredClone(tone);
+        settings().tone = structuredClone(tone);
+      }
+      if (scene.lighting) {
+        s.lighting = { ...scene.lighting };
+        settings().lighting = { ...scene.lighting };
+      }
+      return boostDb != null && s.boostDb !== null ? handlers.set_boost({ db: boostDb }) : null;
+    },
+    delete_scene: ({ id }) => {
+      settings().scenes = (settings().scenes ?? []).filter((s) => s.id !== id);
+      return null;
+    },
+    restore_scene: ({ scene, index }) => {
+      const back = structuredClone(scene) as Scene;
+      const scenes = settings().scenes ?? [];
+      if (scenes.some((s) => s.id === back.id)) fail("invalidValue", `scene ${back.id}`);
+      settings().scenes = [...scenes.slice(0, Number(index)), back, ...scenes.slice(Number(index))];
       return null;
     },
     set_boost: ({ db }) => {

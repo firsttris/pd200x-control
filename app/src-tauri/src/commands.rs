@@ -7,7 +7,7 @@ use tauri::State;
 
 use pd200x_core::calibrate::Proposal;
 use pd200x_core::level::Level;
-use pd200x_core::model::Profile;
+use pd200x_core::model::{Profile, Scene};
 use pd200x_core::Change;
 
 use crate::hub::{CmdError, CmdResult, Hub, RecordingStatus, Snapshot};
@@ -65,6 +65,26 @@ pub fn delete_profile(state: State<'_, AppState>, id: String) -> CmdResult<()> {
 #[tauri::command]
 pub fn restore_profile(state: State<'_, AppState>, profile: Profile, index: u32) -> CmdResult<()> {
     state.restore_profile(profile, index)
+}
+
+#[tauri::command]
+pub async fn save_scene(state: State<'_, AppState>, name: String) -> CmdResult<Scene> {
+    blocking(&state, move |hub| hub.save_scene(&name)).await
+}
+
+#[tauri::command]
+pub async fn apply_scene(state: State<'_, AppState>, id: String) -> CmdResult<()> {
+    blocking(&state, move |hub| hub.apply_scene(&id)).await
+}
+
+#[tauri::command]
+pub fn delete_scene(state: State<'_, AppState>, id: String) -> CmdResult<()> {
+    state.delete_scene(&id)
+}
+
+#[tauri::command]
+pub fn restore_scene(state: State<'_, AppState>, scene: Scene, index: u32) -> CmdResult<()> {
+    state.restore_scene(scene, index)
 }
 
 #[tauri::command]

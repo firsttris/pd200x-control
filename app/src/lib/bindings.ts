@@ -17,6 +17,10 @@ export const commands = {
 	renameProfile: (id: string, name: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("rename_profile", { id, name }, options)),
 	deleteProfile: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("delete_profile", { id }, options)),
 	restoreProfile: (profile: Profile, index: number, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("restore_profile", { profile, index }, options)),
+	saveScene: (name: string, options?: InvokeOptions) => typedError<Scene_Serialize, CmdError>(__TAURI_INVOKE("save_scene", { name }, options)),
+	applyScene: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("apply_scene", { id }, options)),
+	deleteScene: (id: string, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("delete_scene", { id }, options)),
+	restoreScene: (scene: Scene_Deserialize, index: number, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("restore_scene", { scene, index }, options)),
 	setBoost: (db: number | null, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_boost", { db }, options)),
 	setSourceMuted: (muted: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_source_muted", { muted }, options)),
 	calibrate: (seconds: number, options?: InvokeOptions) => typedError<Proposal, CmdError>(__TAURI_INVOKE("calibrate", { seconds }, options)),
@@ -224,6 +228,37 @@ export type RecordingStatus_Serialize = {
 /**  The colours of the ring light, in firmware order. */
 export type RgbColor = "white" | "red" | "orange" | "yellow" | "green" | "cyan" | "blue" | "purple" | "rainbow";
 
+/**  Everything for one use (meeting, stream, …) under a name, switched together. */
+export type Scene = Scene_Serialize | Scene_Deserialize;
+
+/**  Everything for one use (meeting, stream, …) under a name, switched together. */
+export type Scene_Deserialize = {
+	id: string,
+	name: string,
+	gain: number,
+	noiseCancellation: boolean,
+	ncStrength: number,
+	/**  The system volume in dB; `None` when PipeWire had no source for the microphone. */
+	boostDb?: number | null,
+	/**  `None` on a model whose EQ is not mapped. */
+	tone?: Tone_Deserialize | null,
+	lighting?: Lighting | null,
+};
+
+/**  Everything for one use (meeting, stream, …) under a name, switched together. */
+export type Scene_Serialize = {
+	id: string,
+	name: string,
+	gain: number,
+	noiseCancellation: boolean,
+	ncStrength: number,
+	/**  The system volume in dB; `None` when PipeWire had no source for the microphone. */
+	boostDb: number | null,
+	/**  `None` on a model whose EQ is not mapped. */
+	tone: Tone_Serialize | null,
+	lighting: Lighting | null,
+};
+
 /**  Everything the app keeps in `settings.json`. */
 export type Settings = Settings_Serialize | Settings_Deserialize;
 
@@ -236,6 +271,7 @@ export type Settings_Deserialize = {
 	tone?: Tone_Deserialize | null,
 	lighting?: Lighting | null,
 	profiles?: Profile[],
+	scenes?: Scene_Deserialize[],
 	/**
 	 *  Send `tone` and `lighting` to the microphone when it is plugged in. Off
 	 *  by default: the microphone keeps its settings and the app reads them.
@@ -254,6 +290,7 @@ export type Settings_Serialize = {
 	tone: Tone_Serialize | null,
 	lighting: Lighting | null,
 	profiles: Profile[],
+	scenes: Scene_Serialize[],
 	/**
 	 *  Send `tone` and `lighting` to the microphone when it is plugged in. Off
 	 *  by default: the microphone keeps its settings and the app reads them.
@@ -301,6 +338,8 @@ export type Snapshot_Deserialize = {
 	tone?: Tone_Deserialize | null,
 	/**  The ring light as the microphone has it. */
 	lighting?: Lighting | null,
+	/**  The id of the scene that is set now, if any. */
+	scene?: string | null,
 	settings: Settings_Deserialize,
 };
 
@@ -339,6 +378,8 @@ export type Snapshot_Serialize = {
 	tone: Tone_Serialize | null,
 	/**  The ring light as the microphone has it. */
 	lighting: Lighting | null,
+	/**  The id of the scene that is set now, if any. */
+	scene: string | null,
 	settings: Settings_Serialize,
 };
 
