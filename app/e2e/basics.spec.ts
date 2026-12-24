@@ -46,9 +46,11 @@ test("a slider dragged back to where it was still follows the microphone", async
   await expect(thumb).toHaveAttribute("aria-valuenow", "100");
   await app.mouse.up();
   await expect.poll(() => mockState<number>(app, "snapshot.live.gain")).toBe(100);
-  // Someone turns the knob
-  await mock(app, "state.snapshot.live.gain = 40");
-  await expect(thumb).toHaveAttribute("aria-valuenow", "40");
+  // Someone turns the knob; again when the slider's last value, still on its way, undid that.
+  await expect(async () => {
+    await mock(app, "state.snapshot.live.gain = 40");
+    await expect(thumb).toHaveAttribute("aria-valuenow", "40", { timeout: 1500 });
+  }).toPass({ timeout: 10_000 });
 });
 
 test("a PD300X shows its name and only the controls it is known to have", async ({ app }) => {
