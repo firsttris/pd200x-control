@@ -33,4 +33,26 @@ describe("Szenen", () => {
     await user.click(await screen.findByRole("button", { name: "Rückgängig" }));
     await waitFor(() => expect(state().settings.scenes).toHaveLength(1));
   });
+
+  it("does not show the id of a profile that is gone", async () => {
+    const { user } = await renderApp("/sound", ({ state: { snapshot } }) => {
+      const tone = { ...snapshot.tone!, source: "my-voice" };
+      snapshot.settings.scenes = [
+        {
+          id: "stream",
+          name: "Stream",
+          gain: 80,
+          noiseCancellation: false,
+          ncStrength: 0,
+          boostDb: 0,
+          tone,
+          lighting: null,
+        },
+      ];
+    });
+    await user.click(await screen.findByRole("button", { name: "Szenen" }));
+    expect(await screen.findByRole("button", { name: "Stream" })).toHaveTextContent(
+      "Gain 80 · 100 % · Eigene Einstellung",
+    );
+  });
 });

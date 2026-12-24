@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import type { Scene } from "@/lib/bindings";
+import { PRESETS, type Scene } from "@/lib/bindings";
 import { dbToPercent } from "@/lib/format";
 import { useApplyScene, useDeleteScene, useSaveScene, useSnapshot } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -16,10 +16,12 @@ function useSummary() {
   return (scene: Scene) => {
     const source = scene.tone?.source;
     const own = data?.settings.profiles?.find((p) => p.id === source)?.name;
+    // The profile the EQ came from may be gone by now.
+    const preset = PRESETS.some((p) => p.id === source) && source ? presetName(source) : m.sound_custom();
     return [
       `Gain ${scene.gain}`,
       scene.boostDb != null && `${dbToPercent(scene.boostDb)} %`,
-      scene.tone && (source ? (own ?? presetName(source)) : m.sound_custom()),
+      scene.tone && (own ?? preset),
     ]
       .filter(Boolean)
       .join(" · ");
