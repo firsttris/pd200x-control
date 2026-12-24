@@ -1,11 +1,11 @@
-//! The test recording: one file in a private temporary directory, recorded with pw-record and
-//! played with pw-play.
+//! The test recordings: two files in a private temporary directory, A and B to compare, recorded
+//! with pw-record and played with pw-play.
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use pd200x_core::recording::{self, Process, RecordingInfo};
@@ -18,38 +18,61 @@ use super::{CmdResult, Hub};
 pub enum RecordingState {
     Idle,
     Recording,
-    Ready,
     Playing,
 }
 
-/// The test recording, polled while its card is on screen.
+/// Which of the two recordings.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum Slot {
+    A,
+    B,
+}
+
+/// The test recordings, polled while their card is on screen.
 #[derive(Debug, Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct RecordingStatus {
     pub state: RecordingState,
+    /// The one that is recorded or played.
+    pub slot: Option<Slot>,
     /// Since the recording or the playback started.
     pub elapsed_ms: u32,
-    /// The last finished recording.
-    pub info: Option<RecordingInfo>,
+    /// What is recorded in A.
+    pub a: Option<RecordingInfo>,
+    pub b: Option<RecordingInfo>,
 }
 
-pub(super) enum Rec {
-    Idle,
-    Recording { process: Box<dyn Process>, started: Instant },
-    Ready(RecordingInfo),
-    Playing { process: Box<dyn Process>, started: Instant, info: RecordingInfo },
+pub(super) struct Running {
+    pub(super) recording: bool,
+    pub(super) slot: Slot,
+    pub(super) process: Box<dyn Process>,
+    pub(super) started: Instant,
+}
+
+#[derive(Default)]
+pub(super) struct Rec {
+    pub(super) running: Option<Running>,
+    takes: [Option<RecordingInfo>; 2],
+}
+
+impl Rec {
+    fn take(&mut self, slot: Slot) -> &mut Option<RecordingInfo> {
+        &mut self.takes[slot as usize]
+    }
 }
 
 impl Hub {
-    /// Starts a test recording from the microphone's PipeWire source; stops a playback first.
-    pub fn start_recording(&self) -> CmdResult<()> {
+    /// Starts a test recording from the microphone's PipeWire source; stops what runs first.
+    pub fn start_recording(&self, slot: Slot) -> CmdResult<()> {
         let mut rec = self.rec.lock().unwrap();
-        finish(&mut rec);
+        self.stop(&mut rec)?;
         let source = pipewire::source_id(self.runner.as_ref())?;
-        let path = self.rec_path().map_err(Error::from)?;
+        let path = self.rec_path(slot).map_err(Error::from)?;
+        *rec.take(slot) = None;
         let _ = std::fs::remove_file(&path);
         let process = recording::start_recording(self.spawner.as_ref(), source, &path)?;
-        *rec = Rec::Recording { process, started: Instant::now() };
+        rec.running = Some(Running { recording: true, slot, process, started: Instant::now() });
         Ok(())
     }
 
@@ -61,63 +84,59 @@ impl Hub {
     }
 
     fn stop(&self, rec: &mut Rec) -> CmdResult<()> {
-        match std::mem::replace(rec, Rec::Idle) {
-            Rec::Recording { mut process, .. } => {
-                process.interrupt();
-                process.wait();
-                *rec = Rec::Ready(recording::analyze_file(&self.rec_path().map_err(Error::from)?)?);
-            }
-            Rec::Playing { mut process, info, .. } => {
-                process.interrupt();
-                process.wait();
-                *rec = Rec::Ready(info);
-            }
-            other => *rec = other,
+        let Some(running) = end(rec) else { return Ok(()) };
+        if running.recording {
+            let path = self.rec_path(running.slot).map_err(Error::from)?;
+            *rec.take(running.slot) = Some(recording::analyze_file(&path)?);
         }
         Ok(())
     }
 
-    pub fn play_recording(&self) -> CmdResult<()> {
+    /// Plays a recording from its start; a playback of the other one makes way for it.
+    pub fn play_recording(&self, slot: Slot) -> CmdResult<()> {
         let mut rec = self.rec.lock().unwrap();
         self.stop(&mut rec)?;
-        let Rec::Ready(info) = &*rec else {
+        if rec.take(slot).is_none() {
             return Err(Error::InvalidValue("no recording".into()).into());
-        };
-        let info = info.clone();
-        let path = self.rec_path().map_err(Error::from)?;
+        }
+        let path = self.rec_path(slot).map_err(Error::from)?;
         let process = recording::start_playback(self.spawner.as_ref(), &path)?;
-        *rec = Rec::Playing { process, started: Instant::now(), info };
+        rec.running = Some(Running { recording: false, slot, process, started: Instant::now() });
         Ok(())
     }
 
-    /// Where the recording stands; stops it at the time limit and notices
+    /// Where the recordings stand; stops one at the time limit and notices
     /// when a playback has ended. The watcher thread asks too, so the limit holds
     /// while the card is not on screen.
     pub fn recording_status(&self) -> CmdResult<RecordingStatus> {
         let mut rec = self.rec.lock().unwrap();
-        let over = match &mut *rec {
-            Rec::Recording { started, .. } => started.elapsed() >= Duration::from_secs(recording::MAX_SECONDS.into()),
-            Rec::Playing { process, .. } => process.finished(),
-            _ => false,
-        };
+        let limit = Duration::from_secs(recording::MAX_SECONDS.into());
+        let over = rec.running.as_mut().is_some_and(|r| {
+            if r.recording {
+                r.started.elapsed() >= limit
+            } else {
+                r.process.finished()
+            }
+        });
         if over {
             self.stop(&mut rec)?;
         }
         Ok(status_of(&rec))
     }
 
-    /// Stops what runs and deletes the file (when the app quits).
+    /// Stops what runs and deletes the files (when the app quits).
     pub fn cleanup(&self) {
         let mut rec = self.rec.lock().unwrap();
-        finish(&mut rec);
-        // Dropping the guard removes the directory with the recording in it.
+        end(&mut rec);
+        rec.takes = [None, None];
+        // Dropping the guard removes the directory with the recordings in it.
         self.rec_dir.lock().unwrap().take();
     }
 
     /// The recording's file, in a private (0700) directory made on first use:
     /// not a predictable name in the shared temporary folder, and a temporary
     /// folder that cannot be written only fails the recording, not the start.
-    pub(super) fn rec_path(&self) -> std::io::Result<PathBuf> {
+    pub(super) fn rec_path(&self, slot: Slot) -> std::io::Result<PathBuf> {
         let mut dir = self.rec_dir.lock().unwrap();
         if dir.is_none() {
             *dir = Some(
@@ -127,36 +146,36 @@ impl Hub {
                     .tempdir_in(&self.temp_dir)?,
             );
         }
-        Ok(dir.as_ref().unwrap().path().join("recording.wav"))
+        let name = match slot {
+            Slot::A => "recording-a.wav",
+            Slot::B => "recording-b.wav",
+        };
+        Ok(dir.as_ref().unwrap().path().join(name))
     }
 }
 
-/// Ends a running process without analysing; a finished recording stays.
-fn finish(rec: &mut Rec) {
-    match std::mem::replace(rec, Rec::Idle) {
-        Rec::Recording { mut process, .. } => {
-            process.interrupt();
-            process.wait();
-        }
-        Rec::Playing { mut process, info, .. } => {
-            process.interrupt();
-            process.wait();
-            *rec = Rec::Ready(info);
-        }
-        other => *rec = other,
-    }
+/// Ends the running process, if there is one.
+fn end(rec: &mut Rec) -> Option<Running> {
+    let mut running = rec.running.take()?;
+    running.process.interrupt();
+    running.process.wait();
+    Some(running)
 }
 
 fn status_of(rec: &Rec) -> RecordingStatus {
-    let ms = |t: &Instant| t.elapsed().as_millis().min(u128::from(u32::MAX)) as u32;
-    match rec {
-        Rec::Idle => RecordingStatus { state: RecordingState::Idle, elapsed_ms: 0, info: None },
-        Rec::Recording { started, .. } => {
-            RecordingStatus { state: RecordingState::Recording, elapsed_ms: ms(started), info: None }
-        }
-        Rec::Ready(info) => RecordingStatus { state: RecordingState::Ready, elapsed_ms: 0, info: Some(info.clone()) },
-        Rec::Playing { started, info, .. } => {
-            RecordingStatus { state: RecordingState::Playing, elapsed_ms: ms(started), info: Some(info.clone()) }
-        }
+    let [a, b] = rec.takes.clone();
+    let running = rec.running.as_ref();
+    RecordingStatus {
+        state: running.map_or(RecordingState::Idle, |r| {
+            if r.recording {
+                RecordingState::Recording
+            } else {
+                RecordingState::Playing
+            }
+        }),
+        slot: running.map(|r| r.slot),
+        elapsed_ms: running.map_or(0, |r| r.started.elapsed().as_millis().min(u128::from(u32::MAX)) as u32),
+        a,
+        b,
     }
 }

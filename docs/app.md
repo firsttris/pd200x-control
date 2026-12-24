@@ -70,7 +70,11 @@ microphone's own monitoring cannot do that: it comes from the microphone before 
 
 After recording you see the peak and the average in dB and a short verdict: *rather quiet*, *well
 balanced* or *very loud*. The waveform is scaled to the loudest part, so quiet recordings show their
-shape too. The recording is a temporary file that is deleted when the app quits.
+shape too. The recordings are temporary files that are deleted when the app quits.
+
+To hear what a change does, make a second recording: pick **B**, change the EQ, the noise
+cancellation or the distance, say the same again, and switch between **A** and **B** while it
+plays.
 
 ## Sound
 

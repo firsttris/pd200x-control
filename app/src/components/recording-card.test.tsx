@@ -19,8 +19,33 @@ describe("Probeaufnahme", () => {
 
     await user.click(screen.getByRole("button", { name: "Abspielen" }));
     await user.click(await screen.findByRole("button", { name: "Wiedergabe stoppen" }));
-    await waitFor(() => expect(backend.state.recording.state).toBe("ready"));
+    await waitFor(() => expect(backend.state.recording.state).toBe("idle"));
     expect(await screen.findByRole("button", { name: "Neu aufnehmen" })).toBeInTheDocument();
+  });
+
+  it("compares two recordings, switching while one plays", async () => {
+    const { backend, user } = await renderApp("/");
+    const running = () => [backend.state.recording.state, backend.state.recording.slot];
+    const record = async (name: string) => {
+      await user.click(await screen.findByRole("button", { name }));
+      await user.click(await screen.findByRole("button", { name: "Stopp" }));
+    };
+    expect(screen.queryByRole("group", { name: "Aufnahmen vergleichen" })).toBeNull();
+    await record("Aufnehmen");
+    await user.click(await screen.findByRole("button", { name: "Aufnahme B" }));
+    expect(screen.getByText(/etwas ändern, dasselbe noch einmal sprechen/)).toBeInTheDocument();
+    backend.state.voiceDb = -9;
+    await record("Aufnehmen");
+    expect(await screen.findByText("Gut ausgesteuert.")).toBeInTheDocument();
+    // Long enough to still play when the other one is picked
+    for (const take of [backend.state.recording.a, backend.state.recording.b]) if (take) take.durationMs = 20_000;
+
+    await user.click(screen.getByRole("button", { name: "Abspielen" }));
+    await screen.findByRole("button", { name: "Wiedergabe stoppen" });
+    expect(running()).toEqual(["playing", "b"]);
+    await user.click(screen.getByRole("button", { name: "Aufnahme A" }));
+    await waitFor(() => expect(running()).toEqual(["playing", "a"]));
+    expect(await screen.findByText("Eher leise – „Pegel einmessen“ oben hilft.")).toBeInTheDocument();
   });
 
   it("judges loud and good recordings", async () => {

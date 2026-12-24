@@ -10,7 +10,7 @@ use pd200x_core::level::Level;
 use pd200x_core::model::{Profile, Scene};
 use pd200x_core::Change;
 
-use crate::hub::{CmdError, CmdResult, Hub, RecordingStatus, Snapshot};
+use crate::hub::{CmdError, CmdResult, Hub, RecordingStatus, Slot, Snapshot};
 
 pub type AppState = Arc<Hub>;
 
@@ -123,8 +123,8 @@ pub async fn set_protected(state: State<'_, AppState>, on: bool) -> CmdResult<()
 }
 
 #[tauri::command]
-pub async fn start_recording(state: State<'_, AppState>) -> CmdResult<()> {
-    blocking(&state, |hub| hub.start_recording()).await
+pub async fn start_recording(state: State<'_, AppState>, slot: Slot) -> CmdResult<()> {
+    blocking(&state, move |hub| hub.start_recording(slot)).await
 }
 
 #[tauri::command]
@@ -133,8 +133,8 @@ pub async fn stop_recording(state: State<'_, AppState>) -> CmdResult<RecordingSt
 }
 
 #[tauri::command]
-pub async fn play_recording(state: State<'_, AppState>) -> CmdResult<()> {
-    blocking(&state, |hub| hub.play_recording()).await
+pub async fn play_recording(state: State<'_, AppState>, slot: Slot) -> CmdResult<()> {
+    blocking(&state, move |hub| hub.play_recording(slot)).await
 }
 
 #[tauri::command]

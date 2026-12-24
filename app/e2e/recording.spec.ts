@@ -9,4 +9,10 @@ test("a test recording can be made and played back", async ({ app }) => {
   await expect(app.getByRole("button", { name: "Wiedergabe stoppen" })).toBeVisible();
   // The playback ends by itself after the recording's length
   await expect(app.getByRole("button", { name: "Abspielen" })).toBeVisible({ timeout: 5000 });
+  // A second one to compare
+  await app.getByRole("button", { name: "Aufnahme B" }).click();
+  await app.getByRole("button", { name: "Aufnehmen" }).click();
+  await app.getByRole("button", { name: "Stopp" }).click();
+  await app.getByRole("button", { name: "Aufnahme A" }).click();
+  await expect(app.getByRole("button", { name: "Neu aufnehmen" })).toBeVisible();
 });

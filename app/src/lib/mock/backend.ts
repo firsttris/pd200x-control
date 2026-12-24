@@ -14,9 +14,9 @@ import {
   MAX_RECORDING_SECONDS,
   PRESETS,
   type Profile,
-  type RecordingInfo,
   type RecordingStatus,
   type Scene,
+  type Slot,
   type Snapshot,
   type Tone,
 } from "../bindings";
@@ -37,8 +37,8 @@ export interface MockState {
   latency: number;
   /** Every command with its arguments, oldest first. */
   calls: { cmd: string; args: Args }[];
-  /** The test recording; `startedAt` is a Date.now() value. */
-  recording: { state: RecordingStatus["state"]; startedAt: number; info: RecordingInfo | null };
+  /** The test recordings; `startedAt` is a Date.now() value. */
+  recording: Omit<RecordingStatus, "elapsedMs"> & { startedAt: number };
 }
 
 function fail(kind: string, message = kind): never {
@@ -68,7 +68,7 @@ export function initialState(): MockState {
     voiceDb: -21.5,
     latency: 30,
     calls: [],
-    recording: { state: "idle", startedAt: 0, info: null },
+    recording: { state: "idle", slot: null, startedAt: 0, a: null, b: null },
   };
 }
 
@@ -234,42 +234,36 @@ export function createMockBackend(state: MockState = initialState()) {
       if (Number(boostDb) > 0) settings().boostDb = Number(boostDb);
       return null;
     },
-    start_recording: () => {
+    start_recording: ({ slot }) => {
       needDevice();
-      state.recording = { state: "recording", startedAt: Date.now(), info: state.recording.info };
+      handlers.stop_recording({});
+      const r = state.recording;
+      state.recording = { ...r, [slot as Slot]: null, state: "recording", slot: slot as Slot, startedAt: Date.now() };
       return null;
     },
     stop_recording: () => {
       const r = state.recording;
-      if (r.state === "recording") {
+      if (r.state === "recording" && r.slot) {
         const ms = Math.max(300, Date.now() - r.startedAt);
-        state.recording = {
-          state: "ready",
-          startedAt: 0,
-          info: fakeRecording(ms, state.voiceDb + (state.snapshot.boostDb ?? 0)),
-        };
-      } else if (r.state === "playing") {
-        state.recording = { ...r, state: "ready" };
+        r[r.slot] = fakeRecording(ms, state.voiceDb + (state.snapshot.boostDb ?? 0));
       }
+      state.recording = { ...r, state: "idle", slot: null };
       return handlers.recording_status({});
     },
-    play_recording: () => {
-      if (!state.recording.info) fail("invalidValue", "no recording");
-      state.recording = { ...state.recording, state: "playing", startedAt: Date.now() };
+    play_recording: ({ slot }) => {
+      handlers.stop_recording({});
+      if (!state.recording[slot as Slot]) fail("invalidValue", "no recording");
+      state.recording = { ...state.recording, state: "playing", slot: slot as Slot, startedAt: Date.now() };
       return null;
     },
     recording_status: (): RecordingStatus => {
+      const { state: now, slot, startedAt } = state.recording;
+      const elapsed = Date.now() - startedAt;
+      const length =
+        now === "recording" ? MAX_RECORDING_SECONDS * 1000 : ((slot && state.recording[slot]?.durationMs) ?? 0);
+      if (now !== "idle" && elapsed >= length) handlers.stop_recording({});
       const r = state.recording;
-      const elapsed = Date.now() - r.startedAt;
-      if (r.state === "recording" && elapsed >= MAX_RECORDING_SECONDS * 1000) handlers.stop_recording({});
-      if (r.state === "playing" && elapsed >= (r.info?.durationMs ?? 0)) state.recording = { ...r, state: "ready" };
-      const now = state.recording;
-      const active = now.state === "recording" || now.state === "playing";
-      return {
-        state: now.state,
-        elapsedMs: active ? Date.now() - now.startedAt : 0,
-        info: now.state === "recording" ? null : now.info,
-      };
+      return { state: r.state, slot: r.slot, elapsedMs: r.state === "idle" ? 0 : elapsed, a: r.a, b: r.b };
     },
     set_protected: ({ on }) => {
       state.snapshot.protected = Boolean(on);

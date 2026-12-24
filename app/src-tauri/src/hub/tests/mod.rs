@@ -1,6 +1,7 @@
 //! The hub against the simulator, a fake PipeWire and fake recording programs.
 
 mod in_step;
+mod recording;
 mod scenes;
 
 use std::os::unix::fs::PermissionsExt;
@@ -9,7 +10,7 @@ use super::*;
 use pd200x_core::changes::tone_changes;
 use pd200x_core::model::{Dynamics, MicModel, RgbColor};
 use pd200x_core::protocol::reg;
-use pd200x_core::recording::{self, Process};
+use pd200x_core::recording::{self as wav, Process};
 use pd200x_core::sim::Simulator;
 use pd200x_core::{presets, Error};
 
@@ -34,7 +35,7 @@ impl Spawner for FakeSpawner {
     fn spawn(&self, program: &str, args: &[String]) -> std::io::Result<Box<dyn Process>> {
         if program == "pw-record" {
             let samples: Vec<i16> = (0..48_000).map(|i| ((i as f32 * 0.05).sin() * 16_384.0) as i16).collect();
-            std::fs::write(args.last().unwrap(), recording::wav(48_000, &samples))?;
+            std::fs::write(args.last().unwrap(), wav::wav(48_000, &samples))?;
         }
         Ok(Box::new(FakeProcess { done: program == "pw-play" }))
     }
@@ -55,61 +56,6 @@ impl Runner for FakePipeWire {
 
 fn native() -> Host {
     Host { config_home: None, sandboxed: false, command: Some("/usr/bin/pd200x-control".into()) }
-}
-
-#[test]
-fn recording_directories_are_private_and_unique() {
-    let config = tempfile::tempdir().unwrap();
-    let make = || {
-        Hub::new(
-            config.path().to_path_buf(),
-            native(),
-            Box::new(NoPrograms),
-            Box::new(FakeSpawner),
-            Box::new(|| Err(Error::NotFound)),
-        )
-    };
-    let (first, second) = (make(), make());
-    let (first, second) = (first.rec_path().unwrap(), second.rec_path().unwrap());
-    assert_ne!(first.parent(), second.parent());
-    let mode = std::fs::metadata(first.parent().unwrap()).unwrap().permissions().mode();
-    assert_eq!(mode & 0o777, 0o700);
-}
-
-#[test]
-fn an_unwritable_temporary_folder_only_fails_the_recording() {
-    let config = tempfile::tempdir().unwrap();
-    let mut hub = Hub::new(
-        config.path().to_path_buf(),
-        native(),
-        Box::new(FakePipeWire),
-        Box::new(FakeSpawner),
-        Box::new(|| Err(Error::NotFound)),
-    );
-    hub.temp_dir = config.path().join("missing");
-    assert_eq!(hub.start_recording().unwrap_err().kind, "io");
-    assert_eq!(hub.recording_status().unwrap().state, RecordingState::Idle);
-}
-
-#[test]
-fn cleanup_removes_the_recording_directory_while_hub_is_shared() {
-    let config = tempfile::tempdir().unwrap();
-    let hub = Arc::new(Hub::new(
-        config.path().to_path_buf(),
-        native(),
-        Box::new(FakePipeWire),
-        Box::new(FakeSpawner),
-        Box::new(|| Err(Error::NotFound)),
-    ));
-    let watcher = hub.clone();
-    hub.start_recording().unwrap();
-    let path = hub.rec_path().unwrap();
-    let directory = path.parent().unwrap().to_path_buf();
-    assert!(path.exists());
-    hub.cleanup();
-    assert_eq!(watcher.recording_status().unwrap().state, RecordingState::Idle);
-    assert!(!path.exists());
-    assert!(!directory.exists());
 }
 
 /// Every program fails, so a test notices when one is run.
@@ -134,7 +80,7 @@ fn protection_in_the_flatpak_writes_to_the_host_config_without_restarting() {
         app_config.path().join("pd200x-control"),
         host,
         Box::new(NoPrograms),
-        Box::new(recording::SystemSpawner),
+        Box::new(wav::SystemSpawner),
         Box::new(|| Err(pd200x_core::Error::NotFound)),
     );
     hub.set_protected(true).unwrap();
@@ -156,55 +102,12 @@ fn protection_natively_restarts_pipewire_pulse() {
         host_config.path().join("pd200x-control"),
         host,
         Box::new(NoPrograms),
-        Box::new(recording::SystemSpawner),
+        Box::new(wav::SystemSpawner),
         Box::new(|| Err(pd200x_core::Error::NotFound)),
     );
     // The file is written, then the restart is tried (and fails here).
     assert_eq!(hub.set_protected(true).unwrap_err().kind, "io");
     assert!(host_config.path().join(pipewire::PROTECT_FILE).exists());
-}
-
-#[test]
-fn records_analyses_and_plays_back() {
-    let tmp = tempfile::tempdir().unwrap();
-    let hub = Hub::new(
-        tmp.path().to_path_buf(),
-        native(),
-        Box::new(FakePipeWire),
-        Box::new(FakeSpawner),
-        Box::new(|| Ok(Device::new(Box::new(Simulator::new())))),
-    );
-    assert_eq!(hub.recording_status().unwrap().state, RecordingState::Idle);
-    hub.start_recording().unwrap();
-    assert_eq!(hub.recording_status().unwrap().state, RecordingState::Recording);
-    let done = hub.stop_recording().unwrap();
-    assert_eq!(done.state, RecordingState::Ready);
-    let info = done.info.unwrap();
-    assert_eq!(info.duration_ms, 1000);
-    assert!((info.peak_db - -6.0).abs() < 0.2);
-
-    hub.play_recording().unwrap();
-    // The fake playback has ended by now; the status notices.
-    assert_eq!(hub.recording_status().unwrap().state, RecordingState::Ready);
-    let path = hub.rec_path().unwrap();
-    let directory = path.parent().unwrap().to_path_buf();
-    assert!(path.exists());
-    drop(hub);
-    assert!(!path.exists());
-    assert!(!directory.exists());
-}
-
-#[test]
-fn playing_without_a_recording_fails() {
-    let tmp = tempfile::tempdir().unwrap();
-    let hub = Hub::new(
-        tmp.path().to_path_buf(),
-        native(),
-        Box::new(FakePipeWire),
-        Box::new(FakeSpawner),
-        Box::new(|| Ok(Device::new(Box::new(Simulator::new())))),
-    );
-    assert_eq!(hub.play_recording().unwrap_err().kind, "invalidValue");
 }
 
 #[test]
@@ -218,7 +121,7 @@ fn reads_the_device_state_on_connect() {
         tmp.path().to_path_buf(),
         native(),
         Box::new(pipewire::SystemRunner),
-        Box::new(recording::SystemSpawner),
+        Box::new(wav::SystemSpawner),
         Box::new(move || Ok(Device::new(Box::new(s2.clone())))),
     );
     hub.connect();
@@ -298,7 +201,7 @@ fn restores_saved_settings_on_connect() {
         tmp.path().to_path_buf(),
         native(),
         Box::new(pipewire::SystemRunner),
-        Box::new(recording::SystemSpawner),
+        Box::new(wav::SystemSpawner),
         Box::new(move || Ok(Device::new(Box::new(s2.clone())))),
     );
     hub.connect();
@@ -353,18 +256,6 @@ fn the_level_does_not_wait_for_a_connecting_microphone() {
     assert!(asked.elapsed() < Duration::from_millis(50), "{:?}", asked.elapsed());
     thread.join().unwrap();
     assert!(hub.snapshot().live.is_some());
-}
-
-#[test]
-fn a_recording_ends_at_the_limit() {
-    let tmp = tempfile::tempdir().unwrap();
-    let hub = hub_on(tmp.path(), &Simulator::new());
-    hub.start_recording().unwrap();
-    if let Rec::Recording { started, .. } = &mut *hub.rec.lock().unwrap() {
-        *started -= Duration::from_secs(u64::from(recording::MAX_SECONDS));
-    }
-    crate::check(&hub);
-    assert!(matches!(*hub.rec.lock().unwrap(), Rec::Ready(_)));
 }
 
 #[test]

@@ -27,7 +27,7 @@ use pd200x_core::{flatpak, store, Change, Device};
 
 use onboard::{read_onboard, saved_changes};
 use recording::Rec;
-pub use recording::{RecordingState, RecordingStatus};
+pub use recording::{RecordingState, RecordingStatus, Slot};
 pub use types::{presets_info, CmdError, CmdResult, DeviceInfo, PresetInfo, Snapshot};
 
 pub type Opener = Box<dyn Fn() -> pd200x_core::Result<Device> + Send + Sync>;
@@ -104,7 +104,7 @@ impl Hub {
             host,
             runner,
             spawner,
-            rec: Mutex::new(Rec::Idle),
+            rec: Mutex::new(Rec::default()),
             temp_dir: std::env::temp_dir(),
             rec_dir: Mutex::new(None),
             open,

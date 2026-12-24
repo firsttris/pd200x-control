@@ -28,9 +28,9 @@ export const commands = {
 	setRestoreOnConnect: (on: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_restore_on_connect", { on }, options)),
 	setAutostart: (on: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_autostart", { on }, options)),
 	setProtected: (on: boolean, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("set_protected", { on }, options)),
-	startRecording: (options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("start_recording", undefined, options)),
+	startRecording: (slot: Slot, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("start_recording", { slot }, options)),
 	stopRecording: (options?: InvokeOptions) => typedError<RecordingStatus_Serialize, CmdError>(__TAURI_INVOKE("stop_recording", undefined, options)),
-	playRecording: (options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("play_recording", undefined, options)),
+	playRecording: (slot: Slot, options?: InvokeOptions) => typedError<null, CmdError>(__TAURI_INVOKE("play_recording", { slot }, options)),
 	recordingStatus: (options?: InvokeOptions) => typedError<RecordingStatus_Serialize, CmdError>(__TAURI_INVOKE("recording_status", undefined, options)),
 };
 
@@ -202,27 +202,33 @@ export type RecordingInfo = {
 	waveform: (number | null)[],
 };
 
-export type RecordingState = "idle" | "recording" | "ready" | "playing";
+export type RecordingState = "idle" | "recording" | "playing";
 
-/**  The test recording, polled while its card is on screen. */
+/**  The test recordings, polled while their card is on screen. */
 export type RecordingStatus = RecordingStatus_Serialize | RecordingStatus_Deserialize;
 
-/**  The test recording, polled while its card is on screen. */
+/**  The test recordings, polled while their card is on screen. */
 export type RecordingStatus_Deserialize = {
 	state: RecordingState,
+	/**  The one that is recorded or played. */
+	slot?: Slot | null,
 	/**  Since the recording or the playback started. */
 	elapsedMs: number,
-	/**  The last finished recording. */
-	info?: RecordingInfo | null,
+	/**  What is recorded in A. */
+	a?: RecordingInfo | null,
+	b?: RecordingInfo | null,
 };
 
-/**  The test recording, polled while its card is on screen. */
+/**  The test recordings, polled while their card is on screen. */
 export type RecordingStatus_Serialize = {
 	state: RecordingState,
+	/**  The one that is recorded or played. */
+	slot: Slot | null,
 	/**  Since the recording or the playback started. */
 	elapsedMs: number,
-	/**  The last finished recording. */
-	info: RecordingInfo | null,
+	/**  What is recorded in A. */
+	a: RecordingInfo | null,
+	b: RecordingInfo | null,
 };
 
 /**  The colours of the ring light, in firmware order. */
@@ -299,6 +305,9 @@ export type Settings_Serialize = {
 	/**  The software boost to go back to when it is switched on again. */
 	boostDb: number | null,
 };
+
+/**  Which of the two recordings. */
+export type Slot = "a" | "b";
 
 /**  What the window shows; polled about once a second. */
 export type Snapshot = Snapshot_Serialize | Snapshot_Deserialize;

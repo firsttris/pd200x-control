@@ -1,7 +1,8 @@
 import { Circle, Play, Square } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
-import { MAX_RECORDING_SECONDS, type RecordingInfo } from "@/lib/bindings";
+import { MAX_RECORDING_SECONDS, type RecordingInfo, type Slot } from "@/lib/bindings";
 import { formatDb } from "@/lib/format";
 import { useLevel, usePlayRecording, useRecording, useStartRecording, useStopRecording } from "@/lib/queries";
 import { cn, num } from "@/lib/utils";
@@ -54,18 +55,55 @@ function LiveMeter() {
   return <LevelMeter level={level} orientation="horizontal" count={40} className="h-16" />;
 }
 
-/** "Probeaufnahme": record up to 30 s through PipeWire and play it back. */
+/** Picks recording A or B; while one plays, the other one plays instead. */
+function SlotPicker({ slot, disabled, onPick }: { slot: Slot; disabled: boolean; onPick: (slot: Slot) => void }) {
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset brings its own layout
+    <div role="group" aria-label={m.recording_compare()} className="flex rounded-lg border bg-card-inset p-0.5">
+      {(["a", "b"] as const).map((s) => (
+        <button
+          key={s}
+          type="button"
+          aria-pressed={s === slot}
+          aria-label={m.recording_slot({ slot: s.toUpperCase() })}
+          disabled={disabled}
+          onClick={() => onPick(s)}
+          className={cn(
+            "h-8 w-9 rounded-md font-medium text-[13px] text-muted-foreground disabled:opacity-50",
+            s === slot ? "bg-accent-soft text-foreground" : "hover:text-foreground",
+          )}
+        >
+          {s.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** "Probeaufnahme": record up to 30 s through PipeWire and play it back; a second one to compare. */
 export function RecordingCard({ connected }: { connected: boolean }) {
   const { data } = useRecording();
   const start = useStartRecording();
   const stop = useStopRecording();
   const play = usePlayRecording();
   const state = data?.state ?? "idle";
-  const info = data?.info ?? null;
+  const [picked, setPicked] = useState<Slot>("a");
+  const slot = data?.slot ?? picked;
+  const info = data?.[slot] ?? null;
   const elapsed = data?.elapsedMs ?? 0;
   const recording = state === "recording";
   const playing = state === "playing";
   const progress = playing && info ? Math.min(1, elapsed / Math.max(1, info.durationMs)) : null;
+  const record = () => {
+    setPicked(slot);
+    start.mutate(slot);
+  };
+  const pick = (next: Slot) => {
+    setPicked(next);
+    if (!playing || next === slot) return;
+    if (data?.[next]) play.mutate(next);
+    else stop.mutate();
+  };
 
   return (
     <Card>
@@ -74,13 +112,15 @@ export function RecordingCard({ connected }: { connected: boolean }) {
         <span className="text-xs text-muted-foreground">{m.recording_hint()}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        {/* Nothing to compare before the first recording */}
+        {(data?.a || data?.b) && <SlotPicker slot={slot} disabled={recording} onPick={pick} />}
         {recording ? (
           <Button variant="destructive" className="border border-danger/50" onClick={() => stop.mutate()}>
             <Square aria-hidden />
             {m.recording_stop()}
           </Button>
         ) : (
-          <Button variant="outline" disabled={!connected || start.isPending} onClick={() => start.mutate()}>
+          <Button variant="outline" disabled={!connected || start.isPending} onClick={() => record()}>
             <Circle className="fill-danger text-danger" aria-hidden />
             {info ? m.recording_again() : m.recording_start()}
           </Button>
@@ -91,7 +131,7 @@ export function RecordingCard({ connected }: { connected: boolean }) {
             {m.recording_stop_playback()}
           </Button>
         ) : (
-          <Button variant="soft" disabled={!info || recording} onClick={() => play.mutate()}>
+          <Button variant="soft" disabled={!info || recording} onClick={() => play.mutate(slot)}>
             <Play aria-hidden />
             {m.recording_play()}
           </Button>
@@ -112,8 +152,8 @@ export function RecordingCard({ connected }: { connected: boolean }) {
         ) : info ? (
           <Waveform info={info} progress={progress} />
         ) : (
-          <p className="flex h-16 items-center justify-center text-[13px] text-muted-foreground">
-            {m.recording_empty()}
+          <p className="flex h-16 items-center justify-center text-center text-[13px] text-muted-foreground">
+            {data?.a || data?.b ? m.recording_empty_compare() : m.recording_empty()}
           </p>
         )}
       </div>

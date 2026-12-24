@@ -148,8 +148,8 @@ someone else saved it, it reads EQ, dynamics and light from the microphone again
 
 ## The test recording
 
-`pw-record --target <PD200X source> --format s16 --rate 48000 --channels 1` writes a WAV file to a
-private directory (mode 0700, made on the first recording) in the temporary folder, stopped after 30
+`pw-record --target <PD200X source> --format s16 --rate 48000 --channels 1` writes a WAV file (one for A,
+one for B) to a private directory (mode 0700, made on the first recording) in the temporary folder, stopped after 30
 seconds at the latest (the watcher checks that, also with another page open) with SIGINT, so the WAV header is complete. The core reads it back for the
 peak, the RMS average and a 120-point waveform. `pw-play` plays it on the default output.
 
@@ -161,4 +161,4 @@ peak, the RMS average and a 120-point waveform. `pw-play` plays it on the defaul
 | WirePlumber | the system microphone volume |
 | `~/.config/pipewire/pipewire-pulse.conf.d/` | "Protect from apps", when it is on |
 | `~/.config/pd200x-control/settings.json` | own EQ profiles, the last EQ, dynamics and light the app set, "light off while muted", the options (the Flatpak: below `~/.var/app/io.github.firsttris.pd200x-control/config/`) |
-| The temporary folder | the test recording, until the app quits |
+| The temporary folder | the test recordings A and B, until the app quits |

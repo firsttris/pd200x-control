@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { m } from "@/paraglide/messages";
 import { api, errorMessage } from "./api";
-import { type Change, commands, type Level, type Profile, type Scene, type Snapshot } from "./bindings";
+import { type Change, commands, type Level, type Profile, type Scene, type Slot, type Snapshot } from "./bindings";
 import { withChange } from "./snapshot";
 
 const SNAPSHOT = ["snapshot"] as const;
@@ -158,16 +158,16 @@ export function useSetAutostart() {
 
 const RECORDING = ["recording"] as const;
 
-/** The test recording; polled fast while it records or plays. */
+/** The test recordings; polled fast while it records or plays. */
 export function useRecording() {
   return useQuery({
     queryKey: RECORDING,
     queryFn: () => api.recordingStatus(),
-    refetchInterval: (q) => (q.state.data?.state === "recording" || q.state.data?.state === "playing" ? 150 : 1000),
+    refetchInterval: (q) => ((q.state.data?.state ?? "idle") === "idle" ? 1000 : 150),
   });
 }
 
-function useRecordingMutation(send: () => Promise<unknown>) {
+function useRecordingMutation<V = void>(send: (v: V) => Promise<unknown>) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: send,
@@ -176,9 +176,9 @@ function useRecordingMutation(send: () => Promise<unknown>) {
   });
 }
 
-export const useStartRecording = () => useRecordingMutation(() => api.startRecording());
+export const useStartRecording = () => useRecordingMutation((slot: Slot) => api.startRecording(slot));
 export const useStopRecording = () => useRecordingMutation(() => api.stopRecording());
-export const usePlayRecording = () => useRecordingMutation(() => api.playRecording());
+export const usePlayRecording = () => useRecordingMutation((slot: Slot) => api.playRecording(slot));
 
 export function useSetProtected() {
   return useSnapshotMutation(
