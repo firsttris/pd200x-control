@@ -181,13 +181,13 @@ fn muted_rgba(rgba: &[u8], width: u32) -> Vec<u8> {
     let height = rgba.len() / 4 / width;
     let size = width.min(height) as f32;
     let mut out = rgba.to_vec();
-    for (i, px) in out.chunks_exact_mut(4).enumerate() {
+    for (i, px) in out.as_chunks_mut::<4>().0.iter_mut().enumerate() {
         let (x, y) = ((i % width) as f32 + 0.5, (i / width) as f32 + 0.5);
         // The distance to the diagonal from the top left to the bottom right.
         let across = (x - y).abs() / std::f32::consts::SQRT_2;
         let inside = [x, y].iter().all(|v| (size * 0.1..=size * 0.9).contains(v));
         if inside && across <= size * 0.045 {
-            px.copy_from_slice(&[0xF0, 0x44, 0x44, 0xFF]);
+            *px = [0xF0, 0x44, 0x44, 0xFF];
         } else if inside && across <= size * 0.075 {
             // A gap, so the bar stands out from the icon.
             px[3] = 0;
