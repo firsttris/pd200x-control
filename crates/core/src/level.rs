@@ -3,7 +3,7 @@
 //! a stretch of values for the calibration.
 
 use serde::Serialize;
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::time::{Duration, Instant};
 
 /// Below this the meter shows silence.
@@ -40,7 +40,9 @@ impl Level {
 #[derive(Debug, Default)]
 pub struct LevelMeter {
     recent: VecDeque<(Instant, f32)>,
-    capture: Option<Vec<f32>>,
+    /// The recordings that run, by the number [`LevelMeter::start_capture`] gave them.
+    captures: HashMap<u64, Vec<f32>>,
+    next_capture: u64,
 }
 
 impl LevelMeter {
@@ -50,9 +52,7 @@ impl LevelMeter {
         while self.recent.front().is_some_and(|(t, _)| now.duration_since(*t) > PEAK_HOLD) {
             self.recent.pop_front();
         }
-        if let Some(c) = self.capture.as_mut() {
-            c.push(db);
-        }
+        self.captures.values_mut().for_each(|c| c.push(db));
     }
 
     pub fn snapshot(&self, now: Instant) -> Level {
@@ -65,13 +65,16 @@ impl LevelMeter {
         Level { current_db: current, peak_db: peak, clipping: held.into_iter().any(|db| db >= CLIPPING_DB) }
     }
 
-    /// Starts recording every value until [`LevelMeter::take_capture`].
-    pub fn start_capture(&mut self) {
-        self.capture = Some(Vec::new());
+    /// Starts recording every value until [`LevelMeter::take_capture`] gets the returned number.
+    /// Several can run: a cancelled level finder still listens when the next one starts.
+    pub fn start_capture(&mut self) -> u64 {
+        self.next_capture += 1;
+        self.captures.insert(self.next_capture, Vec::new());
+        self.next_capture
     }
 
-    pub fn take_capture(&mut self) -> Vec<f32> {
-        self.capture.take().unwrap_or_default()
+    pub fn take_capture(&mut self, capture: u64) -> Vec<f32> {
+        self.captures.remove(&capture).unwrap_or_default()
     }
 }
 
@@ -118,12 +121,12 @@ mod tests {
         let t0 = Instant::now();
         let mut m = LevelMeter::default();
         m.push(-20.0, t0);
-        m.start_capture();
+        let capture = m.start_capture();
         m.push(-12.0, t0);
         m.push(-15.0, t0);
-        assert_eq!(m.take_capture(), vec![-12.0, -15.0]);
+        assert_eq!(m.take_capture(capture), vec![-12.0, -15.0]);
         m.push(-11.0, t0);
-        assert!(m.take_capture().is_empty());
+        assert!(m.take_capture(capture).is_empty());
     }
 
     #[test]

@@ -252,9 +252,9 @@ impl Device {
     /// Records the level for `duration` and returns every value (dBFS).
     pub fn capture(&self, duration: Duration) -> Result<Vec<f32>> {
         self.ensure_alive()?;
-        self.shared.meter.lock().unwrap().start_capture();
+        let capture = self.shared.meter.lock().unwrap().start_capture();
         thread::sleep(duration);
-        let values = self.shared.meter.lock().unwrap().take_capture();
+        let values = self.shared.meter.lock().unwrap().take_capture(capture);
         self.ensure_alive()?;
         Ok(values)
     }
@@ -519,6 +519,20 @@ mod tests {
         let values = dev.capture(Duration::from_millis(250)).unwrap();
         assert!(!values.is_empty());
         assert!(values.iter().all(|v| (*v - -20.0).abs() < 0.11));
+    }
+
+    /// The level finder was cancelled and started again: the first one still listens.
+    #[test]
+    fn overlapping_captures_each_get_their_values() {
+        let (dev, sim) = open();
+        sim.speak(-20.0);
+        let (first, second) = thread::scope(|s| {
+            let first = s.spawn(|| dev.capture(Duration::from_millis(400)).unwrap());
+            thread::sleep(Duration::from_millis(200));
+            let second = s.spawn(|| dev.capture(Duration::from_millis(600)).unwrap());
+            (first.join().unwrap().len(), second.join().unwrap().len())
+        });
+        assert!(first >= 3 && second > first, "{first} and {second} values");
     }
 
     #[test]
