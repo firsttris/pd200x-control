@@ -1,5 +1,5 @@
 import { Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { api, errorMessage } from "@/lib/api";
@@ -33,6 +33,8 @@ export function CalibrateDialog({ disabled }: { disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>({ kind: "intro" });
   const apply = useApplyCalibration();
+  // Which measurement is on screen; the answer of a cancelled one does not count.
+  const run = useRef(0);
 
   useEffect(() => {
     if (step.kind !== "listening" || step.left <= 0) return;
@@ -41,18 +43,23 @@ export function CalibrateDialog({ disabled }: { disabled?: boolean }) {
   }, [step]);
 
   const start = async () => {
+    run.current += 1;
+    const mine = run.current;
+    const show = (next: Step) => mine === run.current && setStep(next);
     setStep({ kind: "listening", left: SECONDS });
     try {
       const proposal = await api.calibrate(SECONDS);
-      setStep({ kind: "result", proposal });
+      show({ kind: "result", proposal });
     } catch (e) {
-      setStep({ kind: "error", message: errorMessage(e) });
+      show({ kind: "error", message: errorMessage(e) });
     }
   };
 
   const change = (o: boolean) => {
     setOpen(o);
-    if (!o) setStep({ kind: "intro" });
+    if (o) return;
+    run.current += 1;
+    setStep({ kind: "intro" });
   };
 
   return (
