@@ -1,5 +1,6 @@
 import { Slider as SliderPrimitive } from "radix-ui";
 import type * as React from "react";
+import { useRef } from "react";
 import { cn } from "@/lib/utils";
 
 /** One thumb; `value`/`onValueChange` take a plain number. */
@@ -21,6 +22,12 @@ export function Slider({
   onValueCommit?: (value: number) => void;
   trackClassName?: string;
 }) {
+  // Radix commits a drag only when it ends elsewhere than it began, but callers wait for the end.
+  const uncommitted = useRef<number | null>(null);
+  const commit = (v: number) => {
+    uncommitted.current = null;
+    onValueCommit?.(v);
+  };
   return (
     <SliderPrimitive.Root
       className={cn(
@@ -28,8 +35,12 @@ export function Slider({
         className,
       )}
       value={[value]}
-      onValueChange={(v) => onValueChange?.(v[0])}
-      onValueCommit={(v) => onValueCommit?.(v[0])}
+      onValueChange={([v]) => {
+        uncommitted.current = v;
+        onValueChange?.(v);
+      }}
+      onValueCommit={([v]) => commit(v)}
+      onLostPointerCapture={() => uncommitted.current !== null && commit(uncommitted.current)}
       {...props}
     >
       <SliderPrimitive.Track
