@@ -1,5 +1,6 @@
 /** What the core computes, again for the mock backend. Pure. */
 import {
+  type Change,
   type Dynamics,
   type EqBand,
   type LiveState,
@@ -14,6 +15,7 @@ import {
 } from "../bindings";
 
 export const round1 = (v: number) => Math.round(v * 10) / 10;
+const EQ_BANDS = 7;
 const DB_PER_GAIN_STEP = 0.42;
 
 /** Same rules as `calibrate::propose` in the core. */
@@ -73,6 +75,22 @@ function sameEq(x: EqBand[], y: EqBand[]): boolean {
         Math.abs((a.gainDb ?? 0) - (b.gainDb ?? 0)) < 0.05 &&
         Math.abs((a.q ?? 1) - (b.q ?? 1)) < 0.011));
   return x.every((band, i) => same(band, y[i]));
+}
+
+/** The range a change leaves, if any, like `changes::validate` in the core. */
+export function outOfRange(change: Change): string | null {
+  switch (change.kind) {
+    case "gain":
+    case "headphone":
+    case "rgbBrightness":
+      return change.value > 100 ? "0–100" : null;
+    case "ncStrength":
+      return change.value > 40 ? "noise cancellation strength 0–40" : null;
+    case "eqBand":
+      return change.value.index >= EQ_BANDS ? "EQ band 0–6" : null;
+    default:
+      return null;
+  }
 }
 
 /** What is set now as a scene, like `scenes::capture` in the core. */

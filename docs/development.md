@@ -55,6 +55,9 @@ How the pieces fit is on [How it works](how-it-works.md).
   the app's hub with a fake PipeWire and fake `pw-record`/`pw-play`.
 - **Vitest**: the EQ curve against known biquad responses, number formatting, the optimistic
   snapshot updates, the mock backend, and every page clicked through against the mock backend.
+- **Shared cases** (`app/shared-cases/commands.json`): sequences of commands with what they answer. The
+  hub's tests and the mock backend's both run them, so the mock keeps behaving like the app; add a case
+  when a command changes.
 - **Playwright**: the frontend in Chromium (and WebKit in CI, like Tauri's WebKitGTK) against the
   mock backend: level meter, dragging sliders and EQ points, the level finder, profiles, light,
   the test recording, English and German. Its runner runs on Bun (`bun --bun playwright test`), as

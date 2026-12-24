@@ -3,6 +3,7 @@
 mod in_step;
 mod recording;
 mod scenes;
+mod shared_cases;
 
 use std::os::unix::fs::PermissionsExt;
 

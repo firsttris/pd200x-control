@@ -23,7 +23,7 @@ import {
 import { ALL_FEATURES, featureOf } from "../features";
 import { toneOf, withChange } from "../snapshot";
 import { parseMaonoPreset } from "./maono-preset";
-import { activeScene, captureScene, detect, fakeRecording, propose, round1, uniqueId } from "./rules";
+import { activeScene, captureScene, detect, fakeRecording, outOfRange, propose, round1, uniqueId } from "./rules";
 
 type Args = Record<string, unknown>;
 
@@ -108,6 +108,8 @@ export function createMockBackend(state: MockState = initialState()) {
       needDevice();
       const device = state.snapshot.device;
       if (device && !device.features[featureOf(change as Change)]) fail("unsupported");
+      const bad = outOfRange(change as Change);
+      if (bad) fail("invalidValue", bad);
       state.snapshot = withChange(state.snapshot, change as Change);
       return null;
     },
