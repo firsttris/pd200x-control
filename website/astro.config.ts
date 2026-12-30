@@ -29,8 +29,12 @@ export default defineConfig(
     nav,
     // The pages use the anchors pymdownx.slugs made (umlauts stay)
     anchors: "unicode",
-    // "In one minute" repeated the start page
-    movedAnchors: { overview: { "in-one-minute": "index#your-maono-microphone-at-home-on-linux" } },
+    movedAnchors: {
+      // Repeated the start page
+      overview: { "in-one-minute": "index#your-maono-microphone-at-home-on-linux" },
+      // Repeated the app page; the code says the rest (app/src-tauri/src/lib.rs)
+      "how-it-works": { "startup-visibility": "app#start-in-the-tray" },
+    },
     footer,
     // What the old site served from docs/; banner.png (README only) stays out
     files: ["screenshot-*.png", "social-preview.png", "assets/icon.svg"],
