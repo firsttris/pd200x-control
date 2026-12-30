@@ -5,7 +5,7 @@ description: >-
 
 # Command line
 
-`pd200x` does everything the app does. [Install it](installation.md#the-command-line-tool), then:
+`pd200x` does everything the app does ([install it](installation.md#the-command-line-tool)):
 
 ```console
 $ pd200x status
@@ -20,9 +20,8 @@ PD200X  connected
   Light         cyan, 70 %
 ```
 
-It shares the settings with the app (`~/.config/pd200x-control/settings.json`), so both show the same
-profiles, and a running app follows what `pd200x` changes within a second. A command changes only its own
-setting: `pd200x compressor -9` leaves the EQ on the microphone as it is.
+It shares `~/.config/pd200x-control/settings.json` with the app, which follows changes within a second. A
+command changes only its own setting: `pd200x compressor -9` leaves the EQ as it is.
 
 ## Commands
 
@@ -30,7 +29,7 @@ setting: `pd200x compressor -9` leaves the EQ on the microphone as it is.
 
 ```text
 pd200x status [--json]            what the microphone reports and has, the system volume
-pd200x level [--seconds 10]       live level meter in the terminal (before the system volume)
+pd200x level [--seconds 10]       live level meter (before the system volume)
 pd200x calibrate [--seconds 5] [--apply]
                                   measure your speech, propose gain and system volume
 ```
@@ -43,7 +42,7 @@ pd200x mute on|off|toggle
 pd200x monitor on|off             headphone monitoring
 pd200x headphone <0-100>          headphone volume
 pd200x nc on|off|<0-40>           noise cancellation, or its strength (turns it on)
-pd200x boost [<0-18>|off]         system microphone volume above 100 %, in dB; without a value shows it
+pd200x boost [<0-18>|off]         system volume above 100 %, in dB; without a value shows it
 pd200x protect [on|off]           keep apps (Teams, Slack, browsers) from changing the volume
 ```
 
@@ -81,8 +80,7 @@ $ pd200x boost 14.6        # the 175 % from the desktop's sound settings
 $ pd200x light cyan && pd200x light brightness 70
 ```
 
-For scripts, `status --json` gives the live state, the system volume in dB (0 is 100 %), whether the
-system muted the microphone and the settings:
+For scripts, `--json` adds the system volume in dB (0 is 100 %), the system mute and the settings:
 
 ```sh
 pd200x status --json | jq '.live.gain'
@@ -90,19 +88,13 @@ pd200x status --json | jq '.live.gain'
 
 ## Exit codes and errors
 
-`pd200x` exits with 0, or with 1 and a message on stderr:
-
-- no microphone
-- no permission (the [udev rule](installation.md#the-udev-rule) is missing)
-- PipeWire tools missing
-- a value out of range
+0, or 1 with a message on stderr: no microphone, no permission ([udev rule](installation.md#the-udev-rule)),
+PipeWire tools missing, a value out of range.
 
 ## Without hardware
 
-For trying it out and for the tests:
+`PD200X_SIMULATOR=1 pd200x status` runs against a simulated microphone, `PD200X_SIMULATOR=pd300x` against a
+PD300X.
 
-- `PD200X_SIMULATOR=1 pd200x status` runs against a simulated microphone.
-- `PD200X_SIMULATOR=pd300x` simulates a PD300X.
-
-On a PD300X, `pd200x status` names it and shows *unknown on this model* for what is not mapped there yet;
-commands for those settings fail without changing anything.
+On a PD300X, unsupported settings show *unknown on this model*, and their commands fail without changing
+anything.
