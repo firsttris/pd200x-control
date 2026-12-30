@@ -76,7 +76,7 @@ What is different in the sandbox:
 
 ## The udev rule
 
-Needed for the AppImage and the Flatpak. The app talks to the microphone through its `/dev/hidraw*`
+The `.deb` and `.rpm` install it; with everything else, set it up yourself. The app talks to the microphone through its `/dev/hidraw*`
 device, which many systems only let root open. The rule gives the logged-in user access to the PD200X
 and nothing else.
 
