@@ -5,23 +5,22 @@ description: >-
 
 # A quiet microphone
 
-**The PD200X and PD200XS are dynamic microphones, and over USB they are quiet, even at full gain.**
-Nothing is set wrong. Check your level, then work through the steps.
+**The PD200X and PD200XS are dynamic microphones: over USB they are quiet, even at full gain.** Nothing is
+set wrong.
 
 ## Check where you are
 
-Speak normally and watch the live level on the basics page. Speech peaks belong at **−12 to −6 dB**.
-With the gain at 100 and the system volume at 100 % many people land around −20 dB; others then hear
-you too quietly, and apps with automatic gain raise the noise with you.
+Speak normally and watch the live level on the basics page. Speech peaks belong at **−12 to −6 dB**. With
+gain and system volume at 100 many people land around −20 dB: too quiet for others, and apps with
+automatic gain raise the noise with you.
 
 ## What helps, in this order
 
-1. **Speak into the top, close.** The PD200X is end-address: speak into the top of the microphone,
-   not its side, from 3 to 8 cm. Halving the distance gives about +6 dB, more than anything else, and
-   without extra noise.
-2. **Gain up.** The hardware gain adds less noise than software amplification. Use it first.
-3. **System volume above 100 %.** Raise *Microphone volume (system)* on the basics page. It is the
-   same setting KDE shows, but KDE's slider stops at 150 % and the app goes to 200 %:
+1. **Speak into the top**, not the side, from 3 to 8 cm. Halving the distance gives about +6 dB without
+   extra noise, more than anything else.
+2. **Gain up.** It adds less noise than software amplification.
+3. **System volume above 100 %** (*Microphone volume (system)* on the basics page). KDE shows the same
+   setting but stops at 150 %; the app goes to 200 %.
 
     | Volume | Gain |
     |---|---|
@@ -29,33 +28,28 @@ you too quietly, and apps with automatic gain raise the noise with you.
     | 175 % | about +14.6 dB |
     | 200 % | +18 dB |
 
-4. **Or let the app do it.** **Find my level** measures five seconds of speech and proposes both
-   values for peaks near −9 dB.
-5. **Check with a test recording.** It contains the system volume and tells you whether the result is
-   quiet, well balanced or too loud.
+4. **Or press Find my level:** five seconds of speech, and it proposes both values for peaks near −9 dB.
+5. **Check with a test recording.**
 
 > [!WARNING]
-> **Calls turn it down again.** Teams, Slack and browser calls have an automatic gain control that turns
-> the system microphone volume down, often to about 80 %, and leaves it there. Turn on **Protect from
-> apps** next to the volume on the basics page, and the limiter as a safety net.
+> **Calls turn it down again**, often to about 80 %. Turn on **Protect from apps** next to the volume, and
+> the limiter as a safety net.
 
 > [!TIP]
-> With a raised system volume, loud laughs can clip. Turn on the **limiter** on the sound page
-> (around −3 dB). The **compressor** (around −20 dB) evens out quiet and loud passages.
+> With a raised volume, loud laughs can clip: turn on the **limiter** (around −3 dB). The **compressor**
+> (around −20 dB) evens out quiet and loud passages.
 
 ## Why the headphones do not get louder
 
-The headphone monitoring comes straight from the microphone, before the computer. The system volume
-is applied in PipeWire, after it, so you do not hear it in the monitoring. The test recording does
-contain it.
+The monitoring comes straight from the microphone, before the system volume is applied. The test recording
+contains it.
 
 ## Why it is so quiet
 
-Dynamic capsules give little signal, and the preamp in the microphone stops at about +42 dB. That is
-not a Linux problem: on Windows people raise MAONO Link's gain and their input volume the same way.
+Dynamic capsules give little signal, and the microphone's preamp stops at about +42 dB. It is the same on
+Windows.
 
 ## XLR
 
-The PD200X also has an XLR output. An audio interface with a strong preamp (60 dB or more), or an
-inline booster such as a Cloudlifter, solves the level problem in hardware. The app's settings (EQ,
-light, noise cancellation) only apply over USB.
+Over XLR, an interface with a strong preamp (60 dB or more) or a booster such as a Cloudlifter solves it in
+hardware. The app's settings only apply over USB.
