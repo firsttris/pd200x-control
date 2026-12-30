@@ -16,6 +16,8 @@ Download the file for your system from the
 | any distribution | [AppImage](#appimage-any-distribution) | set it up once |
 | any distribution | [Flatpak](#flatpak) | set it up once |
 
+On immutable systems (Bazzite, Silverblue, Kinoite), take the Flatpak or the AppImage.
+
 ## AppImage (any distribution)
 
 ```sh
@@ -57,7 +59,8 @@ What is different from the other packages:
 
 - **Settings** are in `~/.var/app/io.github.firsttris.pd200x-control/config/pd200x-control/`; those in
   `~/.config/pd200x-control/` are not taken over.
-- **Protect from apps**: restart yourself with `systemctl --user restart pipewire-pulse` (or log in again).
+- **Protect from apps**: after switching it, restart `pipewire-pulse` yourself with
+  `systemctl --user restart pipewire-pulse` (or log in again).
 - **The system microphone volume** needs WirePlumber 0.5 or newer (Fedora 40, Ubuntu 24.10, Debian 13,
   Arch, Bazzite and later). With 0.4 (Ubuntu 24.04, Debian 12) the volume
   stays unchanged; use the `.deb` there.

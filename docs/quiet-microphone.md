@@ -22,7 +22,7 @@ automatic gain raise the noise with you.
 3. **System volume above 100 %** (*Microphone volume (system)* on the basics page). KDE shows the same
    setting but stops at 150 %; the app goes to 200 %.
 
-    | Volume | Gain |
+    | Volume | Amplification |
     |---|---|
     | 150 % | about +10.6 dB |
     | 175 % | about +14.6 dB |
