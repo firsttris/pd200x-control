@@ -30,7 +30,7 @@ export default defineConfig(
     // The pages use the anchors pymdownx.slugs made (umlauts stay)
     anchors: "unicode",
     // "In one minute" repeated the start page
-    movedAnchors: { overview: { "in-one-minute": "index" } },
+    movedAnchors: { overview: { "in-one-minute": "index#your-maono-microphone-at-home-on-linux" } },
     footer,
     // What the old site served from docs/; banner.png (README only) stays out
     files: ["screenshot-*.png", "social-preview.png", "assets/icon.svg"],
