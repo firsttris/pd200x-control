@@ -7,11 +7,8 @@ description: >-
 
 ## Is there a Linux version of MAONO Link?
 
-No, MAONO Link runs on Windows only. pd200x-control is an independent open-source app that speaks the
-same USB protocol and sets the same things on Linux: gain, monitoring, noise cancellation, EQ
-profiles and bands, compressor, limiter and the ring light.
-
-It does not update the firmware; use MAONO Link on Windows for that.
+No, MAONO Link is Windows only. pd200x-control is an independent open-source app that sets the same things
+on Linux. Firmware updates still need MAONO Link on Windows.
 
 ## Can I import EQ presets from Maono's website?
 
@@ -24,52 +21,30 @@ Yes. The PD200X and PD200XS have the same USB id (`352f:0104`) and the same firm
 
 ## Does it work with the PD300X?
 
-Partly, experimentally. The PD300X (`352f:0008`) is from the same family, with the same HID interface and
-packets, but it keeps its settings in other registers.
+Partly, experimentally (`352f:0008`).
 
 | Setting | On the PD300X |
 |---|---|
-| Mute, gain, headphone volume | works |
-| Live level and **Find my level** | works; the microphone does not send its level on its own, so the app asks ten times a second |
-| Monitoring, noise cancellation, EQ, compressor, limiter, light | not mapped yet: switched off in the app, *unknown on this model* in `pd200x status` |
+| Mute, gain, headphone volume, live level, **Find my level** | works |
+| Monitoring, noise cancellation, EQ, compressor, limiter, light | not supported yet: switched off in the app, *unknown on this model* in `pd200x status` |
 
-The registers were mapped with read-only sweeps before and after using the knob and tap-to-mute (thanks
-to the tester in [issue #28](https://github.com/firsttris/pd200x-control/issues/28)). The EQ looks like
-it is stored as computed filter coefficients rather than as bands.
-
-**You have a PD300X and Windows?** A
-[USB capture of MAONO Link](development.md#a-usb-capture-of-maono-link) would settle the rest. The udev
-rule covers the PD300X.
+**You have a PD300X and Windows?** A [USB capture of MAONO Link](development.md#a-usb-capture-of-maono-link)
+would settle the rest ([issue #28](https://github.com/firsttris/pd200x-control/issues/28)). Details:
+[registers](how-it-works.md#the-pd300xs-registers).
 
 ## Does it work with the PD100X?
 
-Experimentally, like the PD300X. The PD100X (`352f:0108`, and `352f:010c`, probably the PD100X RGB) speaks
-the same protocol.
+Experimentally (`352f:0108`, and `352f:010c`, probably the PD100X RGB).
 
-- **Works:** mute, gain (0–100), light on/off, colour and *Light follows mute*, with the same packets and
-  registers as on the PD200X.
+- **Works:** mute, gain, light on/off, colour and light off while muted. Use v0.1.14 or newer: before,
+  dragging the gain slider could make the PD100X drop off USB.
+- **udev rule:** covers both ids, and the PD300X.
 - **Not confirmed yet:** monitoring, EQ and the level. Tell us in
   [issue #25](https://github.com/firsttris/pd200x-control/issues/25) what works.
 
-The udev rule covers both ids.
-
-<details>
-<summary>What is different inside</summary>
-
-- [rgbman](https://github.com/Gr0niec/rgbman) drives its light with the same packets and registers. Its
-  colours are numbered differently at the ends (0 is rainbow, 8 is white), and the app takes care of that.
-- A USB capture of MAONO Link (thanks to the tester in issue #25) shows it writing those settings, so the
-  app changes gain and mute on the PD100X again (it held back from v0.1.9 on).
-- Unlike the PD200X, it acknowledges every command, and MAONO Link waits for that before it sends the next
-  one. Since v0.1.14 the app does too, because commands crossing its state queries made the PD100X drop off
-  USB while dragging the gain slider.
-
-</details>
-
 ## Why is my microphone so quiet on Linux?
 
-Because it is a dynamic microphone; over USB it is quiet on every system, even at full gain. Speak close
-into the top, set the gain to 100 and the system volume above 100 %, or let **Find my level** do it:
+It is a dynamic microphone, quiet over USB on every system. What helps:
 [A quiet microphone](quiet-microphone.md).
 
 ## Is "Microphone volume (system)" the same as the volume in KDE or GNOME?
@@ -79,13 +54,10 @@ The app only goes further than KDE's 150 %, up to 200 %.
 
 ## Why is my microphone volume back at 80 % after a call?
 
-Teams, Slack and browsers use WebRTC's automatic gain control, which turns the system microphone volume
-down during a call and does not restore it.
+Teams, Slack and browsers turn the system volume down in a call and do not restore it.
 
-1. Turn on **Protect from apps** on the basics page (or run `pd200x protect on`): PulseAudio clients may
-   then no longer change it. Your level inside the call stays fine, the apps adjust it internally.
-2. Restart running browsers and call apps once: the restart of `pipewire-pulse` cuts their audio
-   connection.
+1. Turn on **Protect from apps** on the basics page, or run `pd200x protect on`.
+2. Restart running browsers and call apps once.
 
 ## Does the app have to keep running?
 
@@ -118,8 +90,7 @@ after installing it. Check with `ls -l /dev/hidraw*` and
 
 ### "PipeWire does not know the microphone as an input"
 
-The system volume and the test recording use the PipeWire source of the PD200X. Check that it
-appears under *Sources* in `wpctl status`. On a fresh plug-in it can take a second.
+Check that the PD200X appears under *Sources* in `wpctl status`. On a fresh plug-in it can take a second.
 
 ### "wpctl or pw-dump is missing"
 
@@ -138,8 +109,8 @@ Without one, the app runs without a tray and closing the window quits it.
 
 ### "Light off while muted" shows the wrong state
 
-The microphone reports this setting with values that do not match what was written, so the app
-remembers it itself. If you changed it in MAONO Link on Windows, set it once in the app.
+The microphone cannot report this setting reliably, so the app remembers it. If you changed it in MAONO
+Link, set it once in the app.
 
 ### Where are the settings?
 
