@@ -1,5 +1,5 @@
-# Builds docs/ with Astro Starlight (webwebsite/dist/) and publishes it on GitHub Pages: https://firsttris.github.io/pd200x-control/
-# In pull requests it only builds and checks the website (webwebsite/dist/scripts/check-dist.ts), so a
+# Builds docs/ with Astro Starlight (website/) and publishes it on GitHub Pages: https://firsttris.github.io/pd200x-control/
+# In pull requests it only builds and checks the website (website/scripts/check-dist.ts), so a
 # broken link or anchor shows before the merge.
 # One-time prerequisite: Settings → Pages → Source "GitHub Actions"
 # (configure-pages with enablement switches it on by itself on the first run).
@@ -10,12 +10,12 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
-      - 'webwebsite/dist/**'
+      - 'website/**'
       - '.github/workflows/docs.yml'
   pull_request:
     paths:
       - 'docs/**'
-      - 'webwebsite/dist/**'
+      - 'website/**'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 

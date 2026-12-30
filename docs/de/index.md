@@ -145,7 +145,7 @@ PD200X und PD200XS; PD100X und PD300X experimentell.
 
 </div>
 
-<div class="showcase-cards" markdown>
+<div class="showcase-cards showcase-cards--sechs" markdown>
 <div markdown>
 **Zeigt den echten Stand**
 
