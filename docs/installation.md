@@ -1,3 +1,8 @@
+---
+description: >-
+  Install pd200x-control on Linux: AppImage, .deb, .rpm, Flatpak or the command line tool, the udev rule for the microphone and how to uninstall.
+---
+
 # Installation
 
 pd200x-control runs on Linux with PipeWire (Fedora, Ubuntu 22.10 and later, Debian 12, Arch, openSUSE,

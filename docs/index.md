@@ -1,9 +1,9 @@
 ---
-title: Linux app for the Maono PD200X and PD200XS microphone
+title: Maono PD200X and PD200XS on Linux
+og_title: "pd200x-control: Linux app for the Maono PD200X and PD200XS microphone"
 description: >-
-  pd200x-control sets gain, monitoring, noise cancellation, EQ, compressor, limiter and the RGB ring
-  light of the Maono PD200X and PD200XS on Linux, a MAONO Link alternative with a live level meter, a
-  test recording and a level finder for quiet dynamic microphones.
+  MAONO Link alternative for Linux: gain, EQ, noise cancellation and RGB light of the Maono PD200X and
+  PD200XS, live level meter, test recording and level finder.
 hide:
   - navigation
   - toc
@@ -19,7 +19,7 @@ hide:
 
 # Your Maono microphone, at home on Linux.
 
-<p class="showcase-claim">Everything MAONO Link sets, on Linux: gain, monitoring, noise cancellation,
+<p class="showcase-claim">Everything MAONO Link sets: gain, monitoring, noise cancellation,
 EQ, compressor, limiter and the RGB ring light. With a live level meter, a test recording and the right
 level for a quiet dynamic microphone in five seconds.</p>
 
@@ -46,7 +46,7 @@ the target zone; it applies them when you agree.
 
 [A quiet microphone](quiet-microphone.md)
 </div>
-<div class="showcase-shot showcase-shot--ganz" markdown>
+<div class="showcase-shot showcase-shot--whole" markdown>
 ![Find my level: the proposal for microphone gain and system volume for speech peaks at −9 dB](screenshot-calibrate-light.png#only-light){ width="690" height="432" loading="lazy" }
 ![Find my level: the proposal for microphone gain and system volume for speech peaks at −9 dB](screenshot-calibrate.png#only-dark){ width="690" height="432" loading="lazy" }
 </div>
@@ -64,7 +64,7 @@ does not include.
 
 [Test recording](app.md#test-recording)
 </div>
-<div class="showcase-shot showcase-shot--ganz" markdown>
+<div class="showcase-shot showcase-shot--whole" markdown>
 ![A test recording playing: waveform, peak −8.9 dB, average −24.9 dB, well balanced](screenshot-recording-light.png#only-light){ width="1464" height="368" loading="lazy" }
 ![A test recording playing: waveform, peak −8.9 dB, average −24.9 dB, well balanced](screenshot-recording.png#only-dark){ width="1464" height="368" loading="lazy" }
 </div>

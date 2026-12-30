@@ -16,7 +16,7 @@ quiet dynamic microphone in five seconds. Free, open source, written in Rust; ex
 [![Release](https://img.shields.io/github/v/release/firsttris/pd200x-control?logo=github&label=release)](https://github.com/firsttris/pd200x-control/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/firsttris/pd200x-control/total?logo=github&label=downloads)](https://github.com/firsttris/pd200x-control/releases)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
-[![Docs](https://img.shields.io/badge/docs-firsttris.github.io-16181c?logo=zensical&logoColor=white)](https://firsttris.github.io/pd200x-control/)
+[![Docs](https://img.shields.io/badge/docs-firsttris.github.io-16181c?logo=astro&logoColor=white)](https://firsttris.github.io/pd200x-control/)
 [![Linux](https://img.shields.io/badge/Linux-PipeWire-4f46e5?logo=linux&logoColor=white)](https://firsttris.github.io/pd200x-control/installation.html)
 
 [Why?](#why-pd200x-control) •
@@ -30,7 +30,7 @@ quiet dynamic microphone in five seconds. Free, open source, written in Rust; ex
 
 🤖 **Let an agent set it up**: give Claude Code or another coding agent this repository and access to your Linux computer, see [Quick start](#quick-start)
 
-<sub>Deutsch: Linux-App für die USB-Mikrofone Maono PD200X und PD200XS, eine Alternative zu MAONO Link: Gain, EQ, Kompressor, Limiter, RGB-Licht, Live-Pegel und Testaufnahme. Die App gibt es auf Deutsch und Englisch, die [Dokumentation](https://firsttris.github.io/pd200x-control/) auf Englisch.</sub>
+<sub>Deutsch: Linux-App für die USB-Mikrofone Maono PD200X und PD200XS, eine Alternative zu MAONO Link: Gain, EQ, Kompressor, Limiter, RGB-Licht, Live-Pegel und Testaufnahme. Die App gibt es auf Deutsch und Englisch, die [Dokumentation](https://firsttris.github.io/pd200x-control/de/) auf Englisch, Startseite und Übersicht auch auf Deutsch.</sub>
 
 </div>
 

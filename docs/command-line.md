@@ -1,3 +1,8 @@
+---
+description: >-
+  Every command of pd200x, the command line tool for the Maono PD200X: gain, EQ, light, scenes, calibration, JSON status and exit codes.
+---
+
 # Command line
 
 `pd200x` does everything the app does. It shares the settings with the app

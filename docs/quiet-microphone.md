@@ -1,3 +1,8 @@
+---
+description: >-
+  Why the Maono PD200X is quiet over USB on Linux and how to get a good level: distance, gain, system volume and level finder.
+---
+
 # A quiet microphone
 
 **The PD200X and PD200XS are dynamic microphones, and over USB they are quiet, even at full gain.**

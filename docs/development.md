@@ -1,3 +1,8 @@
+---
+description: >-
+  Develop pd200x-control: setup, just recipes, tests, the mock backend, screenshots, Flatpak, AUR and releases.
+---
+
 # Development
 
 ## Setup
@@ -29,7 +34,7 @@ libayatana-appindicator3-dev pipewire-bin`.
 | `just test` | Rust tests, Vitest with coverage, Playwright |
 | `just bindings` | regenerate `app/src/lib/bindings.ts` after changing a Tauri command |
 | `just screenshots` | the pictures in `docs/` from the mock backend's demo data |
-| `just docs` | this documentation on http://127.0.0.1:8000, built with [Zensical](https://zensical.org/) (`index.md` is the home page with the pictures, `overview.md` lists every page) |
+| `just docs` | this documentation on http://localhost:4321/pd200x-control/, built with [Astro Starlight](https://starlight.astro.build/) (`index.md` is the home page with the pictures, `overview.md` lists every page; both also in `docs/de/`) |
 | `just build` / `just install` | CLI and AppImage; `install` puts them into `~/.local/bin` with a desktop entry |
 
 ## Layout
@@ -44,6 +49,7 @@ libayatana-appindicator3-dev pipewire-bin`.
 | `packaging` | udev rule, desktop entry, icon, toolbox script, the AppImage's AppStream metadata |
 | `flatpak` | the Flatpak manifest, its desktop entry and metainfo, the offline sources |
 | `docs` | this documentation and its pictures |
+| `website` | builds `docs/` into the website ([@speicherstadt/docs](https://github.com/Speicherstadt/bausteine)) |
 
 How the pieces fit is on [How it works](how-it-works.md).
 

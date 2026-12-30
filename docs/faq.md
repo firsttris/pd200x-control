@@ -1,3 +1,8 @@
+---
+description: >-
+  Short answers about pd200x-control and the Maono PD200X on Linux, and what to do when the microphone, PipeWire or the tray does not work.
+---
+
 # FAQ and troubleshooting
 
 ## Is there a Linux version of MAONO Link?

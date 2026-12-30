@@ -1,3 +1,8 @@
+---
+description: >-
+  How pd200x-control works: the USB HID protocol and registers of the microphone, PipeWire, the level finder and what is stored where.
+---
+
 # How it works
 
 ## The pieces

@@ -1,3 +1,8 @@
+---
+description: >-
+  Every page and control of the pd200x-control app: basics, test recording, sound and EQ, light, scenes, menu and tray.
+---
+
 # The app
 
 Three pages, switched at the top: **Basics**, **Sound** and **Light**. The chip next to the name says

@@ -58,10 +58,9 @@ bindings: _dist
 screenshots:
     bash scripts/screenshots.sh
 
-# Serve the documentation (Zensical) on http://127.0.0.1:8000 with live reload.
+# Serve the documentation (website/) on http://localhost:4321/pd200x-control/ with live reload.
 docs:
-    python3 -m venv .venv-docs && .venv-docs/bin/pip install -q -r requirements-docs.txt
-    .venv-docs/bin/zensical serve
+    cd website && bun install --frozen-lockfile && bun run dev
 
 # Release builds of the CLI and the AppImage.
 build:
