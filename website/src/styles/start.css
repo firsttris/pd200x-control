@@ -6,3 +6,16 @@
   object-fit: cover;
   object-position: top left;
 }
+
+/* Phone: the install command wraps instead of scrolling sideways */
+@media screen and (max-width: 29.99em) {
+  .sl-markdown-content .showcase-hero .expressive-code code {
+    white-space: pre-wrap;
+  }
+
+  .sl-markdown-content .showcase-hero .expressive-code .ec-line .code {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding-inline-end: 2.5rem;
+  }
+}

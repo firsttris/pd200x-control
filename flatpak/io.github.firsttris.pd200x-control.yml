@@ -83,6 +83,9 @@ modules:
           - app/node_modules
           - app/dist
           - app/src/paraglide
+          - website/node_modules
+          - website/dist
+          - website/.astro
           - target
       # Bun itself (app/package.json's packageManager), the npm package of its binary. The
       # baseline build runs on x86_64 CPUs without AVX2 too.
