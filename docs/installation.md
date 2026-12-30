@@ -5,9 +5,18 @@ description: >-
 
 # Installation
 
+Download the file for your system from the
+[latest release](https://github.com/firsttris/pd200x-control/releases/latest) and install it:
+
+| Your system | File | [udev rule](#the-udev-rule) |
+|---|---|---|
+| Debian, Ubuntu, Linux Mint | [.deb](#deb-debian-ubuntu-linux-mint) | included |
+| Fedora, openSUSE | [.rpm](#rpm-fedora-opensuse) | included |
+| any distribution | [AppImage](#appimage-any-distribution) | set it up once |
+| any distribution | [Flatpak](#flatpak) | set it up once |
+
 pd200x-control runs on Linux with PipeWire (Fedora, Ubuntu 22.10 and later, Debian 12, Arch, openSUSE,
-Bazzite, …) under KDE, GNOME or any other desktop. Download it from the
-[latest release](https://github.com/firsttris/pd200x-control/releases/latest).
+Bazzite, …) under KDE, GNOME or any other desktop.
 
 ## AppImage (any distribution)
 
@@ -16,7 +25,7 @@ chmod +x pd200x-control_*_amd64.AppImage
 ./pd200x-control_*_amd64.AppImage
 ```
 
-The AppImage needs the udev rule below once, so your user may talk to the microphone.
+Set up the [udev rule](#the-udev-rule) once, so your user may talk to the microphone.
 
 ## .deb (Debian, Ubuntu, Linux Mint)
 
@@ -24,25 +33,34 @@ The AppImage needs the udev rule below once, so your user may talk to the microp
 sudo apt install ./pd200x-control_*_amd64.deb
 ```
 
+The package installs the udev rule; plug the microphone in again afterwards.
+
 ## .rpm (Fedora, openSUSE)
 
 ```sh
 sudo dnf install ./pd200x-control-*.x86_64.rpm
 ```
 
-The `.deb` and `.rpm` packages install the udev rule for you; plug the microphone in again afterwards.
+The package installs the udev rule; plug the microphone in again afterwards.
 
 ## Flatpak
 
-```sh
-flatpak install --user ./pd200x-control_*_x86_64.flatpak
-flatpak run io.github.firsttris.pd200x-control
-```
+1. Add Flathub once, for the GNOME runtime:
 
-It needs the GNOME runtime from Flathub (`flatpak remote-add --if-not-exists --user flathub
-https://dl.flathub.org/repo/flathub.flatpakrepo` once) and, like the AppImage, the udev rule below:
-a Flatpak cannot install it. The command line tool is inside:
-`flatpak run --command=pd200x io.github.firsttris.pd200x-control status`.
+    ```sh
+    flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    ```
+
+2. Install and start:
+
+    ```sh
+    flatpak install --user ./pd200x-control_*_x86_64.flatpak
+    flatpak run io.github.firsttris.pd200x-control
+    ```
+
+3. Set up the [udev rule](#the-udev-rule): a Flatpak cannot install it.
+
+The command line tool is inside: `flatpak run --command=pd200x io.github.firsttris.pd200x-control status`.
 
 What is different in the sandbox:
 
@@ -58,26 +76,34 @@ What is different in the sandbox:
 
 ## The udev rule
 
-The app talks to the microphone through its `/dev/hidraw*` device. Many systems only let root open
-it. The rule gives the logged-in user access to the PD200X and nothing else:
+Needed for the AppImage and the Flatpak. The app talks to the microphone through its `/dev/hidraw*`
+device, which many systems only let root open. The rule gives the logged-in user access to the PD200X
+and nothing else.
 
-```sh
-curl -LO https://raw.githubusercontent.com/firsttris/pd200x-control/main/packaging/70-pd200x.rules
-sudo cp 70-pd200x.rules /etc/udev/rules.d/
-sudo udevadm control --reload-rules && sudo udevadm trigger
-```
+1. Install it:
 
-Then unplug the microphone and plug it in again. Without the rule the app shows
-"No permission for the microphone" with these commands.
+    ```sh
+    curl -LO https://raw.githubusercontent.com/firsttris/pd200x-control/main/packaging/70-pd200x.rules
+    sudo cp 70-pd200x.rules /etc/udev/rules.d/
+    sudo udevadm control --reload-rules && sudo udevadm trigger
+    ```
+
+2. Unplug the microphone and plug it in again.
+
+Without the rule the app shows "No permission for the microphone" with these commands.
+
+> [!IMPORTANT]
+> Up to v0.1.9 the rule was called `99-pd200x.rules`, which did nothing on some systems (Arch, CachyOS,
+> Ubuntu-based ones). If you installed that one, run `sudo rm /etc/udev/rules.d/99-pd200x.rules` and the
+> commands above.
 
 The rule's number has to stay below 73: `TAG+="uaccess"` only takes effect when it is set before
-`73-seat-late.rules` grants the access. Up to v0.1.9 it was called `99-pd200x.rules`, which did
-nothing on some systems (Arch, CachyOS, Ubuntu-based ones); if you installed that one, replace it:
-`sudo rm /etc/udev/rules.d/99-pd200x.rules` and the commands above.
+`73-seat-late.rules` grants the access.
 
-??? note "On immutable systems (Bazzite, Silverblue, Kinoite)"
-    `/etc/udev/rules.d/` is writable on these systems too; the commands above work as they are.
-    Use the Flatpak or the AppImage, or build in a toolbox (see [Development](development.md)).
+> [!NOTE]
+> **Immutable systems (Bazzite, Silverblue, Kinoite):** `/etc/udev/rules.d/` is writable here too; the
+> commands above work as they are. Use the Flatpak or the AppImage, or build in a toolbox
+> (see [Development](development.md)).
 
 ## The command line tool
 
@@ -107,7 +133,10 @@ and the CLI into `~/.local/bin` with a desktop entry.
 
 ## Uninstalling
 
-Delete the AppImage (or `sudo apt remove pd200x-control` / `sudo dnf remove pd200x-control` /
-`flatpak uninstall --delete-data io.github.firsttris.pd200x-control`), the settings in
-`~/.config/pd200x-control/` and, if you installed it by hand,
-`/etc/udev/rules.d/70-pd200x.rules` (`99-pd200x.rules` up to v0.1.9). The microphone keeps its settings.
+1. Remove the app: delete the AppImage, or run `sudo apt remove pd200x-control`,
+   `sudo dnf remove pd200x-control` or `flatpak uninstall --delete-data io.github.firsttris.pd200x-control`.
+2. Delete the settings in `~/.config/pd200x-control/`.
+3. If you installed the udev rule by hand, delete `/etc/udev/rules.d/70-pd200x.rules`
+   (`99-pd200x.rules` up to v0.1.9).
+
+The microphone keeps its settings.
