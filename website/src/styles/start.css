@@ -1,6 +1,6 @@
 /* The screenshots are whole pages, most of them taller than wide: the feature rows of the start page
-   show their top part at 16:10. .showcase-shot--whole is a picture that is shown completely. */
-.sl-markdown-content .showcase-feature .showcase-shot:not(.showcase-shot--whole) img {
+   show their top part at 16:10. .showcase-shot--ganz is a picture that is shown completely. */
+.sl-markdown-content .showcase-feature .showcase-shot:not(.showcase-shot--ganz) img {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;

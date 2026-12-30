@@ -1,9 +1,10 @@
 ---
-title: Maono PD200X und PD200XS unter Linux
+title: Linux-App für die Mikrofone Maono PD200X und PD200XS
 og_title: "pd200x-control: Linux-App für die Mikrofone Maono PD200X und PD200XS"
 description: >-
-  Die MAONO-Link-Alternative für Linux: Gain, EQ, Rauschunterdrückung und RGB-Licht des Maono PD200X und
-  PD200XS, Live-Pegel, Probeaufnahme und Pegel einmessen.
+  pd200x-control stellt Gain, Mithören, Rauschunterdrückung, EQ, Kompressor, Limiter und den RGB-Leuchtring
+  des Maono PD200X und PD200XS unter Linux ein, eine MAONO-Link-Alternative mit Live-Pegel, Probeaufnahme und
+  Pegel einmessen für leise dynamische Mikrofone.
 image: social-preview.png
 hide:
   - navigation
@@ -16,7 +17,7 @@ hide:
 
 # Dein Maono-Mikrofon, unter Linux zu Hause. { #your-maono-microphone-at-home-on-linux }
 
-<p class="showcase-claim">Alles, was MAONO Link einstellt: Gain, Mithören, Rauschunterdrückung, EQ,
+<p class="showcase-claim">Alles, was MAONO Link einstellt, unter Linux: Gain, Mithören, Rauschunterdrückung, EQ,
 Kompressor, Limiter und den RGB-Leuchtring. Dazu ein Live-Pegel, eine Probeaufnahme und in fünf Sekunden
 der richtige Pegel für ein leises dynamisches Mikrofon.</p>
 
@@ -43,7 +44,7 @@ Zielbereich landet. Übernommen wird erst, wenn du zustimmst.
 
 [Ein leises Mikrofon](../quiet-microphone.md)
 </div>
-<div class="showcase-shot showcase-shot--whole" markdown>
+<div class="showcase-shot showcase-shot--ganz" markdown>
 ![Pegel einmessen: der Vorschlag für Mikrofon-Gain und Systemlautstärke für Sprachspitzen bei −9 dB](../screenshot-calibrate-light.png#only-light){ width="690" height="432" loading="lazy" }
 ![Pegel einmessen: der Vorschlag für Mikrofon-Gain und Systemlautstärke für Sprachspitzen bei −9 dB](../screenshot-calibrate.png#only-dark){ width="690" height="432" loading="lazy" }
 </div>
@@ -61,7 +62,7 @@ Mikrofon selbst enthält sie nicht.
 
 [Probeaufnahme](../app.md#test-recording)
 </div>
-<div class="showcase-shot showcase-shot--whole" markdown>
+<div class="showcase-shot showcase-shot--ganz" markdown>
 ![Eine laufende Probeaufnahme: Wellenform, Spitze −8,9 dB, Durchschnitt −24,9 dB, gut ausgesteuert](../screenshot-recording-light.png#only-light){ width="1464" height="368" loading="lazy" }
 ![Eine laufende Probeaufnahme: Wellenform, Spitze −8,9 dB, Durchschnitt −24,9 dB, gut ausgesteuert](../screenshot-recording.png#only-dark){ width="1464" height="368" loading="lazy" }
 </div>
