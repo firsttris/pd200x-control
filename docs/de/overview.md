@@ -7,7 +7,7 @@ description: >-
 
 # Übersicht { #overview }
 
-pd200x-control steuert die USB-Mikrofone **Maono PD200X und PD200XS** unter Linux, experimentell auch
+pd200x-control stellt die USB-Mikrofone **Maono PD200X und PD200XS** unter Linux ein, experimentell auch
 [PD100X und PD300X](../faq.md#does-it-work-with-the-pd100x). MAONOs eigene App, MAONO Link, gibt es nur
 für Windows. Die verlinkten Seiten sind auf Englisch.
 
@@ -24,17 +24,3 @@ Auch als Website mit Suche: **https://firsttris.github.io/pd200x-control/de/**
 | [FAQ und Fehlersuche](../faq.md) | kurze Antworten und was du tust, wenn etwas nicht geht |
 | [So funktioniert es](../how-it-works.md) | USB-Protokoll, PipeWire, was wo gespeichert wird, Architektur |
 | [Entwicklung](../development.md) | Einrichtung, `just`-Rezepte, Tests, Mock-Backend, Screenshots, Releases |
-
-## In einer Minute { #in-one-minute }
-
-- **Alles, was MAONO Link einstellt:** Gain, Stummschalten, Mithören und Kopfhörerlautstärke,
-  Rauschunterdrückung, die acht EQ-Profile des Mikrofons, ein 7-Band-EQ (fünf parametrische Bänder,
-  Hochpass, Tiefpass), Kompressor, Limiter und Leuchtring.
-- **Zeigt den echten Stand:** Die App fragt beim Einstecken die Einstellungen des Mikrofons ab, auch wenn
-  du sie mit MAONO Link unter Windows oder am Drehknopf geändert hast.
-- **Für ein leises dynamisches Mikrofon:** Sie zeigt, wo deine Stimme ihre Spitzen hat, hebt die
-  Mikrofon-Lautstärke (System) über 100 % und findet aus fünf Sekunden Sprache die richtige Einstellung.
-- **Hör, was die anderen hören:** Die Probeaufnahme enthält die Systemlautstärke, das Mithören über den
-  Kopfhörer nicht.
-- **Nichts im Hintergrund:** Das Mikrofon behält seine Einstellungen selbst. Es gibt keinen Daemon und
-  keine Cloud.

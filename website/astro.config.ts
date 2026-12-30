@@ -29,6 +29,8 @@ export default defineConfig(
     nav,
     // The pages use the anchors pymdownx.slugs made (umlauts stay)
     anchors: "unicode",
+    // "In one minute" repeated the start page
+    movedAnchors: { overview: { "in-one-minute": "index" } },
     footer,
     // What the old site served from docs/; banner.png (README only) stays out
     files: ["screenshot-*.png", "social-preview.png", "assets/icon.svg"],
