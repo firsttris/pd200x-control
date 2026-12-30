@@ -7,7 +7,7 @@ description: >-
 
 ## Setup
 
-Rust (stable, 1.89 or newer), [Bun](https://bun.sh/) 1.4 (the version in `packageManager` of
+Rust (stable, 1.89 or newer), [Bun](https://bun.sh/) (the version in `packageManager` of
 `app/package.json`), `just`, and for the desktop app WebKitGTK 4.1,
 libayatana-appindicator and librsvg. On Fedora-based systems (also Bazzite and Silverblue) a toolbox
 keeps the host untouched:

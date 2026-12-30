@@ -209,7 +209,7 @@ is stored where.
 [![TanStack](https://img.shields.io/badge/TanStack-Router%20%7C%20Query-ff4154?logo=reactquery&logoColor=white)](https://tanstack.com/)
 [![Bun](https://img.shields.io/badge/Bun-000000?logo=bun&logoColor=white)](https://bun.sh/)
 
-Requirements: Rust, [Bun](https://bun.sh/) 1.4, `just` and WebKitGTK 4.1, or a toolbox with all of it:
+Requirements: Rust, [Bun](https://bun.sh/), `just` and WebKitGTK 4.1, or a toolbox with all of it:
 `bash packaging/toolbox.sh`.
 
 ```bash
