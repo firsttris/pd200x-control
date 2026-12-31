@@ -6,6 +6,9 @@ The documentation is in `docs/` (<https://firsttris.github.io/pd200x-control/>).
 touch the change before starting: `how-it-works.md` for the protocol, PipeWire and what is stored
 where, `development.md` for recipes, the mock backend, tests and releases, `app.md` for what every
 control does. Links in the README and the docs point to the GitHub Pages site, not to `docs/*.md`.
+`website/` builds `docs/` into the site. Write as much as needed and as little as possible; start page
+and overview exist in English and German (`docs/de/`), changed in the same pull request.
+Every change to Markdown gets the `docs-review` skill (`.agents/skills/`).
 
 ## Reference implementations
 
@@ -37,7 +40,7 @@ Green before every push, then check CI:
 ```sh
 just lint            # cargo fmt --check, clippy -D warnings, Biome, tsc
 just test            # cargo test --workspace, Vitest with coverage, Playwright
-mkdocs build --strict    # when docs/ or mkdocs.yml changed (just docs installs it)
+cd website && bun install --frozen-lockfile && bun run build && bun run typecheck && bun run check:dist  # docs/ or website/
 ```
 
 The Tauri crate needs WebKitGTK headers; on the user's Bazzite host build it in the toolbox

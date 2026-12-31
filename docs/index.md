@@ -1,5 +1,6 @@
 ---
 title: Linux app for the Maono PD200X and PD200XS microphone
+og_title: "pd200x-control: Linux app for the Maono PD200X and PD200XS microphone"
 description: >-
   pd200x-control sets gain, monitoring, noise cancellation, EQ, compressor, limiter and the RGB ring
   light of the Maono PD200X and PD200XS on Linux, a MAONO Link alternative with a live level meter, a
