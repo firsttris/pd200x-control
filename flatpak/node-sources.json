@@ -49,24 +49,24 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@biomejs/biome/-/biome-2.6.9.tgz",
-        "sha512": "45e942043cd35eee03054f1cdf93f888cac33bcd125235b43a08c303b093d73dd470253921c9564d9d979cc7a52387eb40bfffc60d8ad8143102170e2b174f40",
-        "dest": "flatpak-node/bun-cache/@biomejs/biome@2.6.9@@@1"
+        "url": "https://registry.npmjs.org/@biomejs/biome/-/biome-2.6.12.tgz",
+        "sha512": "80e0686e51f5c83c060c1960d2e93c95cf86c329df723dfc1735258d1451fba6c6f26f9e84af858d17f735badcc1147dd2fdffe2506cd3dfd68667f3c7ebe244",
+        "dest": "flatpak-node/bun-cache/@biomejs/biome@2.6.12@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@biomejs/cli-linux-arm64/-/cli-linux-arm64-2.6.9.tgz",
-        "sha512": "c7bdcea504ae40bbaf35fcd75848dfd262bde4dc652505f8786fe39ae4ab1963b3fbf8dc2d413837fdb5c81bb79f45fec1af1b27736c58dbe635a70b9f273609",
-        "dest": "flatpak-node/bun-cache/@biomejs/cli-linux-arm64@2.6.9@@@1",
+        "url": "https://registry.npmjs.org/@biomejs/cli-linux-arm64/-/cli-linux-arm64-2.6.12.tgz",
+        "sha512": "b2f203e1770e2bffbf507a7a834cddc68a2632cda534a14156adfff76c3de451945770167dc03a3a2fd197ca6a4fa8749143c5aa5653b5dfe84a5c97408b8805",
+        "dest": "flatpak-node/bun-cache/@biomejs/cli-linux-arm64@2.6.12@@@1",
         "only-arches": [
             "aarch64"
         ]
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@biomejs/cli-linux-x64/-/cli-linux-x64-2.6.9.tgz",
-        "sha512": "b95aea4b41c38d1cc5971f3c6697e6959bc9fb12304d4fb5d74bee9f3ad8bd94393aa5e5ff5ba031336f02ceb585e8c7ee387b89eaae289c1a81155aaeb61c49",
-        "dest": "flatpak-node/bun-cache/@biomejs/cli-linux-x64@2.6.9@@@1",
+        "url": "https://registry.npmjs.org/@biomejs/cli-linux-x64/-/cli-linux-x64-2.6.12.tgz",
+        "sha512": "11cad4d5991839e1aeea5cc0e521aab5bd95c09954de8620f6ce5ee57f2cb4ac1c3cee8a9ce4f8a599cc031aba4fd89351b3a04f5bf94c6da32e32a433775302",
+        "dest": "flatpak-node/bun-cache/@biomejs/cli-linux-x64@2.6.12@@@1",
         "only-arches": [
             "x86_64"
         ]
@@ -871,18 +871,18 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz",
-        "sha512": "421e1e538ff2df20e39df8e3c8f62284c8f9fce0c8966b7e073bb5ece23e7e24910d6e7b4265394a237addec4f44d24f294cdc73520d6b535776b27e32a1e351",
-        "dest": "flatpak-node/bun-cache/@typescript/typescript-linux-arm64@7.0.2@@@1",
+        "url": "https://registry.npmjs.org/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.1.2.tgz",
+        "sha512": "cead246047890b6dc37e01aa87c9aec4e2440213716d6a6c1e98f3d6249ec7bb0eee65f9b4666c2cf9881903bb22424f41834bc524115f8147a6f1f4f78b93d7",
+        "dest": "flatpak-node/bun-cache/@typescript/typescript-linux-arm64@7.1.2@@@1",
         "only-arches": [
             "aarch64"
         ]
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz",
-        "sha512": "11875fd9c360eeb8025899f109d27e177577f4ef2285bdfb78702ed4b2bca00162ce04d06cf38aef31c75db3edf2b5f6e023aa3835de237b087f47c25c6ec7fc",
-        "dest": "flatpak-node/bun-cache/@typescript/typescript-linux-x64@7.0.2@@@1",
+        "url": "https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.1.2.tgz",
+        "sha512": "2d2bff26d3793961426e9b51381525aa019a605d5fee817c8c30afad988621440965911f09623a40f5735772ffa3c6add0f6af3d2ceb8d585f50f76926f83472",
+        "dest": "flatpak-node/bun-cache/@typescript/typescript-linux-x64@7.1.2@@@1",
         "only-arches": [
             "x86_64"
         ]
@@ -1537,9 +1537,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz",
-        "sha512": "f0561abbdea8dcd28e85b8ca8bfa8dbc6fd6e63873c646dd9b9b23f406d9ff94f9b16aa7de12602df1b1dbbb11299593bf2cc23fc74b4414dfe6d05349155434",
-        "dest": "flatpak-node/bun-cache/typescript@7.0.2@@@1"
+        "url": "https://registry.npmjs.org/typescript/-/typescript-7.1.2.tgz",
+        "sha512": "71d420cbdcde643f7f3b7dc381e091991082d8aae775fc32dbc23f884dec9a221ef789d72315473874d60dafee545397563b1495ce8858082d9fb706015204a2",
+        "dest": "flatpak-node/bun-cache/typescript@7.1.2@@@1"
     },
     {
         "type": "archive",
