@@ -7,39 +7,39 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.7.tgz",
-        "sha512": "02ea7b69439fa5b01483644e38937a230e5ff43301973bb4988926fe66a52d014dfd84203b8f300a3d0ac5adec10726f3d5160eec891faa4489f05dddaa8502b",
-        "dest": "flatpak-node/bun-cache/@babel/code-frame@7.29.7@@@1"
+        "url": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.20.tgz",
+        "sha512": "7ed8c50cbd9ca8ccefbcaff1e7d4a28dab508d93381374f76cf744ed2c8b7ab8c42afa15c10e8a64718da9a74f33be4658221635fea81f91e117ed333f56d520",
+        "dest": "flatpak-node/bun-cache/@babel/code-frame@7.29.20@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.15.tgz",
-        "sha512": "0b616e6a94362a1d4e9d51c0a0b8b9ac3dc6049f0239bf50eb4f53e871292ea681028e7ad0f0cfe4ec4113974223f87de753013bff9b094614e5267ef19955fb",
-        "dest": "flatpak-node/bun-cache/@babel/helper-string-parser@7.29.15@@@1"
+        "url": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.20.tgz",
+        "sha512": "b0f450a9e28d3d93e4b43ec38469b2b55c87d00cb649200cc30e5d6f5f0495a1d262379000953ab03b5e05048d44af6527238c3d17950f9033b050c0136be17b",
+        "dest": "flatpak-node/bun-cache/@babel/helper-string-parser@7.29.20@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.7.tgz",
-        "sha512": "a9e8711a4463e7987f7dff0431a27e71887268a947231a980e7ebcdb0403ed1369f54ba3390b07a20dae4b4af6bf3af8a56fac5dff7435e79aca370d697ddf16",
-        "dest": "flatpak-node/bun-cache/@babel/helper-validator-identifier@7.29.7@@@1"
+        "url": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.20.tgz",
+        "sha512": "9359297bf9fe97ca505b7a60c6345941b9deb1f9350d2429555ee943df1511ed04b4ae0b0fbf5c160e7beb3e9ea7303fe56b0abf91a6f3ae930f6b641f6fa4bc",
+        "dest": "flatpak-node/bun-cache/@babel/helper-validator-identifier@7.29.20@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.15.tgz",
-        "sha512": "469296ca2b07a0ff35b70b520a0984d36894d119cf72ad433796c111ba5478fae303d437c1786e7e7089aeb6b23e9a1989ea85877cf2650ab0b522b480671c44",
-        "dest": "flatpak-node/bun-cache/@babel/parser@7.29.15@@@1"
+        "url": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.21.tgz",
+        "sha512": "3c10f8b75cffcb2b619932b1a5fa8c073a082eb8bde867d688693fa01f4de83f5d45d5fef0c460bfb496b92d89286320ab33eff0e9824634277716b4cbd926ed",
+        "dest": "flatpak-node/bun-cache/@babel/parser@7.29.21@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.16.tgz",
-        "sha512": "2ca0631a8a71ad0134685b9c34bebd3b2cb2175e3730e59450b10e7ed537a028320f7e52cbce14529567b7fb0dbd36fb6660b200b4adee89be7e88e55b7e7361",
-        "dest": "flatpak-node/bun-cache/@babel/runtime@7.29.16@@@1"
+        "url": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.20.tgz",
+        "sha512": "43bb907974765dfbaf12b559a643d047bd500c8b90ee33420e01110fc2562d6c9111c363dcc1879edf0332cb493e50a7c31e52c0d703b20ed907fe46a9c5be2d",
+        "dest": "flatpak-node/bun-cache/@babel/runtime@7.29.20@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@babel/types/-/types-7.29.15.tgz",
-        "sha512": "fd72a92836a42fffcb67ae9bab55ec64eb30baa788e4c66a3cb0eed7ca375dd914d5f349edb74fb7382773864d4be6c11875741491bc8e36fc4b0702de735541",
-        "dest": "flatpak-node/bun-cache/@babel/types@7.29.15@@@1"
+        "url": "https://registry.npmjs.org/@babel/types/-/types-7.29.20.tgz",
+        "sha512": "05affa94e7f7a303d465d3192f67b6f0cf1544227d3130bc2a78b4b087530277a286fa7e7eb3d122e54304c92d9a9c765a993be191fb39843e499abe28de7c2a",
+        "dest": "flatpak-node/bun-cache/@babel/types@7.29.20@@@1"
     },
     {
         "type": "archive",
@@ -163,51 +163,51 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@floating-ui/core/-/core-1.8.0.tgz",
-        "sha512": "d02219e62b69b3ff31ec11bc744221b39dc1bc2507d8f0a8a20b5a930453badf80ae6e7cb09a2827402e6612f0d87258211e5c30b34f0524bbdbcb0f868da485",
-        "dest": "flatpak-node/bun-cache/@floating-ui/core@1.8.0@@@1"
+        "url": "https://registry.npmjs.org/@floating-ui/core/-/core-1.8.1.tgz",
+        "sha512": "20210b1d744445a311cd6841f3fdcd6cec92fb60bf6c299bd716e56999d7a08f14bf92f5bd12edc3b64728a582dce5ecb6c59f0714104581569c96c4e2947594",
+        "dest": "flatpak-node/bun-cache/@floating-ui/core@1.8.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@floating-ui/dom/-/dom-1.8.0.tgz",
-        "sha512": "c974abcde1d905365a74b3a57f28429091cd78b2671d19d1227c1d678d0bed989a02dac1c28625b03ad7defe7307552d93b08b7f370e5675555a85c4932ec27a",
-        "dest": "flatpak-node/bun-cache/@floating-ui/dom@1.8.0@@@1"
+        "url": "https://registry.npmjs.org/@floating-ui/dom/-/dom-1.8.1.tgz",
+        "sha512": "28d9de80664224f7efb11448f047645f6895d952de520a518361fb90de1aed89582c73f56d3dcab4df4f0cc55d1d16ca552362653b72a3e7cbb9558527e46fc5",
+        "dest": "flatpak-node/bun-cache/@floating-ui/dom@1.8.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@floating-ui/react-dom/-/react-dom-2.1.9.tgz",
-        "sha512": "2438c41460a9226c43080ec924abe203433df91b6625d8f49bf35553920c8012be026668b80410efffb618b1f41975d8d18330f685cf07c84a75b3d883940b62",
-        "dest": "flatpak-node/bun-cache/@floating-ui/react-dom@2.1.9@@@1"
+        "url": "https://registry.npmjs.org/@floating-ui/react-dom/-/react-dom-2.1.10.tgz",
+        "sha512": "adb8f27e2edc04d96b650d65575bf5583cf753c0bd96271d47cb8dd1fd9cde4dce7bba30b3e6445fcc1778c01e2433daba6d34ee569310fd8fdca7ac30d39ddd",
+        "dest": "flatpak-node/bun-cache/@floating-ui/react-dom@2.1.10@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@floating-ui/utils/-/utils-0.2.12.tgz",
-        "sha512": "1e90a8f2d996ccb55a779b36775f44840cf9ceaaeb43ab3af6a77a9a83cc42f90eb92c034f562045f59256e7387a79eaae0bf7387a6988e18c43ba02d77c88c3",
-        "dest": "flatpak-node/bun-cache/@floating-ui/utils@0.2.12@@@1"
+        "url": "https://registry.npmjs.org/@floating-ui/utils/-/utils-0.2.13.tgz",
+        "sha512": "e5d4a82774d0b062ed51bbc8356b3f72942ff15233305eecddac4962c61d844ec3f02155c13eb473745312e5d95429b0948a77e9da9a7814399afcb87340368e",
+        "dest": "flatpak-node/bun-cache/@floating-ui/utils@0.2.13@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@fontsource-variable/geist-mono/-/geist-mono-5.3.0.tgz",
-        "sha512": "bc16eec03128f4092ba800cc5ceae5011dc315c262e3f2717ae538dc5a22404467370b1f5cd9efc6f45e646d367102a6ca4e0366465d0595f7a130efcb6cc103",
-        "dest": "flatpak-node/bun-cache/@fontsource-variable/geist-mono@5.3.0@@@1"
+        "url": "https://registry.npmjs.org/@fontsource-variable/geist-mono/-/geist-mono-5.3.1.tgz",
+        "sha512": "bf9e853e403078d629ffd5e57d4da94ecfbc9c300a0ee3fc546c97b72ffde410c98c4b867ed018eec590e7c0bb890176317338acbdb31a5a733c320418959e6f",
+        "dest": "flatpak-node/bun-cache/@fontsource-variable/geist-mono@5.3.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@fontsource-variable/geist/-/geist-5.3.0.tgz",
-        "sha512": "8f49bebcb42e1b95c06281ed18256ed2ca6f946ade477133a44094573905988d664d59c03b7f25fcd10f0c2160675efb271cd82422d29934226c88983e2946ac",
-        "dest": "flatpak-node/bun-cache/@fontsource-variable/geist@5.3.0@@@1"
+        "url": "https://registry.npmjs.org/@fontsource-variable/geist/-/geist-5.3.1.tgz",
+        "sha512": "b3cec73902795b40a36dc5257a8ad23c50991ecfcff22fdadcf97f39653a5342c0289018d351eec157b6251b21bb46a0642427b9ff12603643a7446e056377f3",
+        "dest": "flatpak-node/bun-cache/@fontsource-variable/geist@5.3.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@inlang/paraglide-js/-/paraglide-js-3.2.2.tgz",
-        "sha512": "6284366879b34a00bec9f5202b07097b0dc5d2515fc0b26cae21826f04078897e32863638509db46bd0e5e8c6ccb6ba5636fe02bcbd8a62a61b93bf6274c1fe5",
-        "dest": "flatpak-node/bun-cache/@inlang/paraglide-js@3.2.2@@@1"
+        "url": "https://registry.npmjs.org/@inlang/paraglide-js/-/paraglide-js-3.5.2.tgz",
+        "sha512": "ddbc8a6a8ed26d541b7ae926f87a33b9f7b525b56c6a5c94941be8089df9e8c94fad981549b19affc35584b4b60cfbb4910f6ff3292cdce9917a3270f9814f6b",
+        "dest": "flatpak-node/bun-cache/@inlang/paraglide-js@3.5.2@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@inlang/plugin-message-format/-/plugin-message-format-4.6.2.tgz",
-        "sha512": "77dd69e300a1c170f81e97831874e11134dc5b91d908b489882da2d3c4aed404217edbc4297d00622507466e40e7fccb547e9ceae968f4e88d309ae9a1ce9f06",
-        "dest": "flatpak-node/bun-cache/@inlang/plugin-message-format@4.6.2@@@1"
+        "url": "https://registry.npmjs.org/@inlang/plugin-message-format/-/plugin-message-format-4.6.4.tgz",
+        "sha512": "03f17bd7d12971fd0552ab7cb794cd3fba21b008096da74dbe0acff82e3b833db69a64441c3a20b747732589429f73a0c1a1ed7b2bd7ad5190156a62116be6e8",
+        "dest": "flatpak-node/bun-cache/@inlang/plugin-message-format@4.6.4@@@1"
     },
     {
         "type": "archive",
@@ -217,9 +217,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@inlang/sdk/-/sdk-4.3.0.tgz",
-        "sha512": "64f5fd9ea7b1f43825bcc3bd511a58e84b69c335244de02b1d92dc1f1d3784efafea3b103ceb4a81f922da76e0284cac7e1255332d090ce0226b1f733d9b85e3",
-        "dest": "flatpak-node/bun-cache/@inlang/sdk@4.3.0@@@1"
+        "url": "https://registry.npmjs.org/@inlang/sdk/-/sdk-4.3.2.tgz",
+        "sha512": "7a3a9b6f9bba10b6e455e5af3d9560a6c7cd7ebf8efb37c2180504d8744a360fe4ec799cd055752822d6610962c98a1167adde69f990bce3eac3a6768b376bf2",
+        "dest": "flatpak-node/bun-cache/@inlang/sdk@4.3.2@@@1"
     },
     {
         "type": "archive",
@@ -259,9 +259,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@napi-rs/wasm-runtime/-/wasm-runtime-1.2.7.tgz",
-        "sha512": "cc971cc2994e01b81f663bbde485076b32e7c7d4403ed3cdd981895c8e946eb81e691f507cf8c6ad02fa11191202d9d5080e10fbcdc0a46c9a5f9cdda4268a91",
-        "dest": "flatpak-node/bun-cache/@napi-rs/wasm-runtime@1.2.7@@@1"
+        "url": "https://registry.npmjs.org/@napi-rs/wasm-runtime/-/wasm-runtime-1.3.1.tgz",
+        "sha512": "1f00cc426f107dc13b6e4835b9fc9807a37e710eb07a5787714ed60f0aaf89498ee4d2ddc5009577e4d25ee2eea2be66a221a21fbe2662c254361c88db5c23cd",
+        "dest": "flatpak-node/bun-cache/@napi-rs/wasm-runtime@1.3.1@@@1"
     },
     {
         "type": "archive",
@@ -283,399 +283,381 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@oxc-project/types/-/types-0.160.0.tgz",
-        "sha512": "830e24f6cc849a77246ce830d80d855354c10dd5fd85fc15f63127fee8a8eb9a60b8fcf05a25d04b738824330486ff66d3ab63f578847ba4680f4600f8b82b78",
-        "dest": "flatpak-node/bun-cache/@oxc-project/types@0.160.0@@@1"
+        "url": "https://registry.npmjs.org/@oxc-project/types/-/types-0.164.0.tgz",
+        "sha512": "d498c470fef41dec56c2ac95729ac09639267ae3ee5f8e796b2894aea9db5c4b7735e37f374faac429259f71b2c1c73277adb94df9aba98de7c282f228eeabea",
+        "dest": "flatpak-node/bun-cache/@oxc-project/types@0.164.0@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@playwright/test/-/test-1.65.1.tgz",
-        "sha512": "cbe3422119b62ef638b255155af1a1d67ba327c445fe1122b08b2ada6b543e07500b82fbd356eae61646321ae97978c00afc2f3bdb63e5d26a86f33a4cff656f",
-        "dest": "flatpak-node/bun-cache/@playwright/test@1.65.1@@@1"
+        "url": "https://registry.npmjs.org/@playwright/test/-/test-1.66.1.tgz",
+        "sha512": "24356416f18900e1b2a1df290b0eadb3f5f3fc859a2f4ce8f5514b311c1986b1e872ada31288662c9a35bab6414c84878f6386a1d6895fdcbe3b92698bce5380",
+        "dest": "flatpak-node/bun-cache/@playwright/test@1.66.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/number/-/number-1.1.3.tgz",
-        "sha512": "46869dd9b89d0f4baeff50460ce58d74f234ea0d25211cba205f4665c22b0cad8a188b5fa2bf0843041afb23361118073353261f16b1a53ce4d3f269e3694d7c",
-        "dest": "flatpak-node/bun-cache/@radix-ui/number@1.1.3@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-accessible-icon/-/react-accessible-icon-1.2.7.tgz",
+        "sha512": "fe0f15473c3d904ecd3f7b98bacd8ae0f5550431feda7fba903d0687f2e6f4c659e72abf62941e7f2a706b3d2c7f43ebcab995be52a3d49201d4970c73828a66",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-accessible-icon@1.2.7@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/primitive/-/primitive-1.2.0.tgz",
-        "sha512": "280058f9530844f24bf95cb3bffdf7e451215d70ffc43bfc04c6f5925e3cfda5c964c1f42ed1c24f1e606b9467c5a10fde7647b664cb7f53fdbda9e6157e3a6f",
-        "dest": "flatpak-node/bun-cache/@radix-ui/primitive@1.2.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-accordion/-/react-accordion-1.3.8.tgz",
+        "sha512": "99148f1cf4bb7d32c0fba09a61bc8e6c565704860f8c7f114e1e8cb6dd6d2d829caf334da6c60c256f69bdf114d097e4dfdc0a270dbbca83a8d0572e0d65eef2",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-accordion@1.3.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-accessible-icon/-/react-accessible-icon-1.2.0.tgz",
-        "sha512": "041e3e1c79059771e2a440219bf98b86ba5757eda4457eccbd8e0068899471055e590b792a157524407236cf0d19f24e72bf7945c4068a3b7df8eac2a3af3118",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-accessible-icon@1.2.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-alert-dialog/-/react-alert-dialog-1.2.8.tgz",
+        "sha512": "d4c7f7d6b3df9e4fed6a26e5e78d5f0251622c1d43f6dfba26188865c47cb7aa39e5098be16f48d8bf7f28aa0b65f11ffaad5950c31c29a295ff9341a2fd8aab",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-alert-dialog@1.2.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-accordion/-/react-accordion-1.3.1.tgz",
-        "sha512": "94267ab1b192ffb58ed23f38cb1e2cac880e7f431127fb19d774689c00d7c6f281ca6f31af1342ab97fa0e26c672bdfcb089703e4f3fe76b9875778e3ec6c40f",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-accordion@1.3.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-arrow/-/react-arrow-1.1.23.tgz",
+        "sha512": "47b8212cf2c904a859a1cdfb26c7f66414a4e34f4db09c1e9daeda32c5705e06bce0d26d4f9b1597146a5aab899867443bf0bb82630dbdfed9db6eb284969578",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-arrow@1.1.23@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-alert-dialog/-/react-alert-dialog-1.2.1.tgz",
-        "sha512": "3160b837b458faab1b36b14da3bc90f596dda19116f81e43b695b125f527542a9c431c6aaa0dea8acdd130f4c36c235a4c87472529f95c3925f597555979272e",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-alert-dialog@1.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-aspect-ratio/-/react-aspect-ratio-1.2.6.tgz",
+        "sha512": "41dc1487a6191736ecb09deaa138975eb40916fb4775be2ad941a1666175a8cbf3aa4f4a394ddb5266afc51fa3bd0f54e1f234e423a61c38218ec8825fe9d030",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-aspect-ratio@1.2.6@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-arrow/-/react-arrow-1.1.17.tgz",
-        "sha512": "ebb8e3715bf18d70824ad9d35b767e33b8e668532e311eccd898290f31f8c3b25246b8a49b38637d880fff4f4409bf27ef0867b2087589f27e21ef7aa848fea5",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-arrow@1.1.17@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-avatar/-/react-avatar-1.3.7.tgz",
+        "sha512": "956b77b0f569a3b5f06d576c85476b64f309983ed04396f4ab1666db6a2d32cb946ca294ce36744cc05739307e6ba4d9f81e7edd45c057517186caeba50a4d02",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-avatar@1.3.7@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-aspect-ratio/-/react-aspect-ratio-1.2.0.tgz",
-        "sha512": "807114f8bc7c0e54ff158223650bef049ac54b05278174e387b15e2fd42f25a3402c32decfaa600e3d9ac425228418ed3c1cbcd8b37480d6f6e7eb137125cd98",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-aspect-ratio@1.2.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-checkbox/-/react-checkbox-1.4.8.tgz",
+        "sha512": "387bd4aaa697dc52c1e267a79bb399629d20ca2b797b8c7770ae7f7b2149546852f4fc645281d4994f9f6bddd95f2d531389c562610cb0ee1503fb5da8884f90",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-checkbox@1.4.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-avatar/-/react-avatar-1.3.1.tgz",
-        "sha512": "b2c64e91f40d905a5856608f425afdefcc52694ee6a12ac65ddc20e23d97b365a51a5ff52ac499b5fa4af969cb9f1d11c2597504087aa14ac0cbfb91df5481bd",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-avatar@1.3.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-collapsible/-/react-collapsible-1.2.8.tgz",
+        "sha512": "4617773694293d31517f5ac8c3760b6cf0d7101dbc35528812cb1db0edbfa9bd993df0baa24150194318f3d173bacf23bb94d38ee9df6933d2af27de8289d3b8",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-collapsible@1.2.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-checkbox/-/react-checkbox-1.4.1.tgz",
-        "sha512": "296b70861fbdf0c2f7b1e67dbcef72458d8ec1a406f747428830318e948d63601a6771e293707476c93a9b420bcb0a3f9e8dc0f7f4a8cda7723cc3707954fccb",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-checkbox@1.4.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.6.tgz",
+        "sha512": "74b056f2588f608d3ac12dc1228a9fb654bd1d4a66627796652d7f5283671a271387799de845be0dfef7c6c13244ac09b18e7cea8b795231895ca1578695743e",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-collection@1.2.6@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-collapsible/-/react-collapsible-1.2.1.tgz",
-        "sha512": "7d2ccb6ffab2d70b994b1401731a56d213576070cc5a22170c6c8919d038f8548b92739666c351ad30946afc5be0f23c6fc96f1e8fc2cac3ba3558b9ccba68e6",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-collapsible@1.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz",
+        "sha512": "7ba83d6a87978246668578d002011811f669f4f9fbc6efd1aae248d92911f90bc0672eab30fdb351c649397726cc02f6fdaaf042bc7af4bfb729f909b2a346ed",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-compose-refs@1.1.7@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.0.tgz",
-        "sha512": "fb2890cea71ced2cbbff9b348eb3028e93d1141df9dfc54dad73d67532d9844fd209f804c2ce1a23a94758dfefbdc9f28479dd44e581cea9aa078401ac84d9f5",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-collection@1.2.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-context-menu/-/react-context-menu-2.5.3.tgz",
+        "sha512": "7d8059c78b12a530f874175bd6997a8d91a243279d74593e888b9d14d66dae87bc90b8d036b0b9413bca6148c26da1df0c10bfd6af650879f1a46b2a1c78eeec",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-context-menu@2.5.3@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.5.tgz",
-        "sha512": "fb8f0f6c001bab77627632716be39a598d99c2000ab0d8911b27872accdb959310fa472977da40693d7570c9061227b4bec3a2dd075e4c4e9de457b71a7eb590",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-compose-refs@1.1.5@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz",
+        "sha512": "a6113ad2d6deadc1e6c0deaecbc8911294c255c21125cdde8a18f7365c1b54f38be1c74ed335a5800bb90a5f6dac5cf69664615c65b66abd483f2be435cf37db",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-context@1.3.2@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-context-menu/-/react-context-menu-2.4.1.tgz",
-        "sha512": "3dd767dd9f258a8dff0a1c725da10fde31d34e8d4b4c7096c05f3e986d5c8509568a33feb6d54704ac1eceb413895e8c8faef4a23bee9aabee1a1fa676fdf789",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-context-menu@2.4.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-dialog/-/react-dialog-1.3.8.tgz",
+        "sha512": "225b1be23ea7f8110884fdeaccf33a440d6d5a508cf43c5f8e0c3efe6b6d742e77d80d1e16831b32825e41902d567a726b2a5425e2740da4ffa335d933f5990c",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-dialog@1.3.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.0.tgz",
-        "sha512": "bf901812870c21291b27ed5f4d7cd9a6216fecd46bdc3d968986cb20a7fe164989f1590fe9de74dde5769f7e0c16eb2c1d7635a5ca2adf27c98901fbedd73832",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-context@1.3.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz",
+        "sha512": "74d88d1cd7efb764f7cabe6a38d04d8b66bd281b98a216d6dd178cf05d74567398865e260c56b6a96b9451623bd1e6ebe327af093681fbbf3b182c5df926f458",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-direction@1.2.2@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-dialog/-/react-dialog-1.3.1.tgz",
-        "sha512": "fb4138aaf553c23016adaf6c12127ef414ecbc7134d33914b8dc3554687b4be19cd7775f624f92d4f55075c8560e3f976078406a2ed9ec8a735d50c21ac0e996",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-dialog@1.3.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.3.1.tgz",
+        "sha512": "c33413ab977f579b20e65821949ada3be3b93c66c5171c2787afff3699cdc646937b50d8d6f9f676224430fcd059e5b642ef2cf76e9627c72de12aea7d2d25be",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-dismissable-layer@1.3.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.0.tgz",
-        "sha512": "16d440e766bfafe2ca4ad153fa778b526fbcbd27bbc1bce46d0186794f22c458b00bc354d7812fa2af404c40aa2f77866dc533251e1fc9f0382a42bfaba75faa",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-direction@1.2.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.3.3.tgz",
+        "sha512": "0c65b8f3edbb2c64494ba22bc1941a1db0105bbadd942992e1875668602be173c47298038f440e8aeff48b8f4b6aa3b377887ebaa276f2d8616b16dc6de65685",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-dropdown-menu@2.3.3@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.2.1.tgz",
-        "sha512": "2887c3700b31fa8572945678c6bc952aeb0952b2cb8534267e7256e24c24e0a9b99b2be11c2ae3d38867596502d7aebec43e031dd1fcb501b2970617d61ebe3e",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-dismissable-layer@1.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-focus-guards/-/react-focus-guards-1.2.4.tgz",
+        "sha512": "0a502759ca1ed5ebb5ff1adcbe5d497ed0e532eb12f0f85160ec94b82e7b1fc7b183a5e5655466f1eba4f3838f12d929c27526a297405eb895282afed23b2a01",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-focus-guards@1.2.4@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.2.1.tgz",
-        "sha512": "5ec1dc9981b601caa7bd3aab3975d670cae1aae10896ab9c8b3b831f5315fea3115be0e776904232f35e4d15cec6a986d47e63f3d33ff88d3fdf865d77ecc371",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-dropdown-menu@2.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-focus-scope/-/react-focus-scope-1.4.1.tgz",
+        "sha512": "6724fde56d924ee29b26fb669e28d9588239742e4e195734bf0079386c173475039e3a694b82e78ef037d23ea842b52e4b8049de255a75c04a5b995371717f4e",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-focus-scope@1.4.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-focus-guards/-/react-focus-guards-1.2.0.tgz",
-        "sha512": "30f9b94748911940eb0e73cdc662c192ff97ee93785cacedf8c6d6244b8942c1f73451f8a26adba57a6e73260208a4d2b7e9dafd9c46844590ad64d9d36f3970",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-focus-guards@1.2.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-form/-/react-form-0.3.7.tgz",
+        "sha512": "105c04e582868b8cf6a8b8d8c8c1613c8f8510cc571ccfc45c1249f690a6dc1735c14b522de06bd294b7d994b823802e99e770e00dde4763a5c7e0880c982127",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-form@0.3.7@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-focus-scope/-/react-focus-scope-1.3.1.tgz",
-        "sha512": "ba078c85b5ede32e52d93d469c8a9b58328437deb63c3c275f57cdd1e28e3a07f97fadc38769a7f05d455324a5816d2217a1a256c445df60f3b832164d4c9026",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-focus-scope@1.3.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-hover-card/-/react-hover-card-1.3.3.tgz",
+        "sha512": "9d0860d095c6a923a56a6a72a6fbd365c9d9594fb7cb0b40066696cdd8ab096ce30ef5cad34ef89257ef4d1029b5883e80e64356ca2444162f89a035d0c778ce",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-hover-card@1.3.3@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-form/-/react-form-0.3.0.tgz",
-        "sha512": "2a79ab08cdbb9bb268d51f12e9c1433eb11eab6d097e7e5da9d7b4499ac9af69555e58fafd0652502c85a1887577cb62d2e52b30d2b92f1e9d503b88353f9fe1",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-form@0.3.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.9.tgz",
+        "sha512": "ed767c4fd70ea538d08e5cd554fac3439e24f3b9beb8031d720b463bed015cdf163c6908dffb274cc342490517867d1c519073d6c4b0ccada614ec47fb95dc26",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-id@1.1.9@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-hover-card/-/react-hover-card-1.2.1.tgz",
-        "sha512": "e10a281f1826a422918e3d4f7edfa11132a275872b6cf29c570306b64d8e6b90dc598d881f57c7b90b7d2c6eaae615100415763214314afb71e81fc2d717e24f",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-hover-card@1.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-label/-/react-label-2.1.23.tgz",
+        "sha512": "f9a25b340705e28b16f28f0717c06dc0d30805eb703b954bf469d72d84151b47e74c4002722845b00763f83bed42ae3bf3b0784c55371083af7cb1e3426fc193",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-label@2.1.23@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.4.tgz",
-        "sha512": "4cc429da5940f91627ec97239eb327cfbc0de29715b6d3d99d1668e763cb42ca0b54accd955c1478799f78f81381196e5c5be50f7183e60e4c3955532423b4a8",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-id@1.1.4@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-menu/-/react-menu-2.3.3.tgz",
+        "sha512": "fd230db34a003c6b1bdb40c6dd64c3c3811f3bbc32f0a1eff902cb1472704609a9402201aec7982e851cbb336934c19e5b6f03db5613a4b5774a361b4af452d4",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-menu@2.3.3@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-label/-/react-label-2.1.17.tgz",
-        "sha512": "c668fb30dfddaf1d685005e47e2148bf20e618d50837fa261a86ef039a00a0daaef733b632421260664e90172a4b3b3f5195d7c15fbfdc009113babb98672690",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-label@2.1.17@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-menubar/-/react-menubar-1.3.3.tgz",
+        "sha512": "d45e1b0a8b861ca2e2fb29841583cf87d30dc1245c7ede72c5c3bb6ce53b34fa26b2e7e82be3cbd20f1c3e4639cf8e96c363307367968d010fd73e4ced87677b",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-menubar@1.3.3@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-menu/-/react-menu-2.2.1.tgz",
-        "sha512": "1b7e01b14f744818f97e8629cfca50aaafd0d0395fcb297a2a2b5611f4705c2d10bdfc2158d0304b8f4358fdbead12748b0bf6d19d90c7b4a4f93d376c6a3924",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-menu@2.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-navigation-menu/-/react-navigation-menu-1.4.8.tgz",
+        "sha512": "28df01b9da955075f4f8d33016e45f132702e605016d479c641fc28099170c9deb484d54f929ecc02e243dcfe376ef2aaa2790a2077e55c0a84d391facb7fb26",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-navigation-menu@1.4.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-menubar/-/react-menubar-1.2.1.tgz",
-        "sha512": "6d14d8b52f4921357675462a6196fbf8de52a28401919acd45e8df9b2ad229edd8e7b69784a831fff90150fd2463ba44a6c591fd4d401ec0094738f00ab2b73c",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-menubar@1.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-one-time-password-field/-/react-one-time-password-field-0.3.1.tgz",
+        "sha512": "6f627113f0ebda3415233f2985704fdeefad176c4af871f4388f5a8f2f72b61e1f282557bfc4d39f821b36ef85257d22929def88efea5d20799f4ebc200e2780",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-one-time-password-field@0.3.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-navigation-menu/-/react-navigation-menu-1.4.1.tgz",
-        "sha512": "5cf3d98e47b209230d36fb741720effcf51ab86ecec381b01d0fd7652c16dfa17f4d2eeb4781c54ec5c7f1ec0b9d74ce2e7df1f7afe99933cd4085684d7ffcea",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-navigation-menu@1.4.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-password-toggle-field/-/react-password-toggle-field-0.2.8.tgz",
+        "sha512": "12e623cfee1d19aa253c693ba35376cf35de31fdf2e4fee03f0eacfd8614f98c839b539101b6cd7b870274126eddb2c636e29ac6b99b935aedd3eeca64bb4fa3",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-password-toggle-field@0.2.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-one-time-password-field/-/react-one-time-password-field-0.2.1.tgz",
-        "sha512": "2ad1dd7209da00aeaba2143f30c26819871b812449b08b8605d1eb15e4c1d7ff5268a943b35e2848e9e25ba04be8ce371eabe008edeee16b957452e4b9ceacab",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-one-time-password-field@0.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-popover/-/react-popover-1.5.1.tgz",
+        "sha512": "cba87b9c2c7da3997e3137d2166c72accc3d93d6354ed0258d0258e9c352baf3f886bebaee0f7d80a482ec794958a05004e0c58684272cfcf0812768409112ef",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-popover@1.5.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-password-toggle-field/-/react-password-toggle-field-0.2.1.tgz",
-        "sha512": "beee3e6682406858dd23b97594349946cfb8744bfcdc99aeee5cb36a33eb01e4335fbe32f389f4ad43566d64a037d5c1e4d13c218f3a674da4187ea846bcd1fb",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-password-toggle-field@0.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-popper/-/react-popper-1.5.3.tgz",
+        "sha512": "68573e763b19bfbf78d692970d00613129989edd77d1160b3884b6b78927712bbcff2b9253e5e6df7a02c41144119e3caf76c7cd3298682f394a284c223a5580",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-popper@1.5.3@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-popover/-/react-popover-1.3.1.tgz",
-        "sha512": "64dc6f5d1c795b65a8b387d70976f996976a3746797217fe992b4e50e4ebe2293b77eeb6311be87bdaf3080fde18d837ea5c57a92aca10a9b0b9911c52b22cb7",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-popover@1.3.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-portal/-/react-portal-1.3.3.tgz",
+        "sha512": "fbcdbd74c17f2bcd1d7f2d7f13fbdae60813daf5c3032bc7523ec4d405135465d7d91cbca05ea22871cb599b371e273dd8cd286dcf447e461452bc2c2d131275",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-portal@1.3.3@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-popper/-/react-popper-1.4.0.tgz",
-        "sha512": "c82591bcb786bfd3f3dfe79fc07a863e9ef4999e7aaf791f220415179e8e8f66806b8b8ffd36fe204e7dc0d71cfbbe7cadcb6a6c22b1e0b6caf0823fafb067d1",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-popper@1.4.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.17.tgz",
+        "sha512": "31d6c7f75e8a395d6b69f24a4ccf6ff3ad8172fd5a966080aab658a08191ba56b69cba39afd7ca4848b84516a6fe54a1848337309d108757ee3ed52fb6e6e6f9",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-presence@1.1.17@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-portal/-/react-portal-1.2.0.tgz",
-        "sha512": "4ad5fbc579da454e3556f16d326f73961546cfc5c5e869965935dfb6441a63eb6a5646ecfd1f54980a7998bcc71daa64e6133d44c650bceff7bacc883ff838da",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-portal@1.2.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.6.tgz",
+        "sha512": "829c835cc5d89e44efdeb4bc942eba2b183401ebacc3a355e9f5c21bb4c6c9c4f67ccf10bc8639773bcaddc35e4e181ef99f3a2742007bff644e3c17e83605cc",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-primitive@2.2.6@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.11.tgz",
-        "sha512": "67bfdab6591a6f7e99f219be57ccd873bf6bd16fad88e075a34b6e9f5072f7827269d91e90b426b440270523fd5ca5c1350b12b684ad4b8fa05f5d09a52e5a90",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-presence@1.1.11@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-progress/-/react-progress-1.2.7.tgz",
+        "sha512": "18864a5f856f8cb12155b5fa0f0b1521c67bcdf384919714d5bf086e7a8cfb552e5ad465a7c1345779c9da9fba9adc8dff08702881541c1157bb63067b719264",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-progress@1.2.7@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.0.tgz",
-        "sha512": "1c24d23cc36abf9e50934217e207896e9c976b39aaba57229b0bb28f14e42a2dbdbfe4196c6d99868f419db06ae184b63c5f8a94d6f6097a0bcfaeae5266e592",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-primitive@2.2.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-radio-group/-/react-radio-group-1.5.8.tgz",
+        "sha512": "9627835782f093ba6f68c9455a0be810cc491aaa1051474596ab04762d96722a43d316ebad4362604f8e64b5e9fddd78b2fbe073ac6906adb013482d01a85287",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-radio-group@1.5.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-progress/-/react-progress-1.2.1.tgz",
-        "sha512": "c9006233a27760cf149acd68ae4105a5bce72b8ee078ac5ad2282293371a4b5c4781d6dadc3740401b066c24ede4155f47cce112f831434a6819c20d683de5bf",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-progress@1.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-roving-focus/-/react-roving-focus-1.3.1.tgz",
+        "sha512": "1539dbe32f03abcff6def2426d03392963fd49fce6fa118945527cdf3a5d951495463b0ee0800ca90bb740f160d656e2de8bd9ce2618a9d1df22b2651a3aaa9d",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-roving-focus@1.3.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-radio-group/-/react-radio-group-1.5.1.tgz",
-        "sha512": "41bc954f575d9e3a81f47f825182a4356754f5f20add01c262d8dfee64ba7a44aa8ae5e45ad5a7e54656f66840f2ab65defad5c88b2647d81e3ecb40b4aaea93",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-radio-group@1.5.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-scroll-area/-/react-scroll-area-1.4.7.tgz",
+        "sha512": "3d36619f61ce0aaec3ea6a500acc553d874b9ec161f4efc9bffbaac0ae357b7d3a6d3520c97cfafe59e3dfa97b0caecac760fb22b71710c8de83e2ddec6bca23",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-scroll-area@1.4.7@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-roving-focus/-/react-roving-focus-1.2.1.tgz",
-        "sha512": "530ada391cd551e10f31c9613b5a74bf3d2a23e4db7432cef62f8588eaa12721cac1da42442724f72544b1c52700c2330a2b8da106bc0f803d6c8a4e3d71ade9",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-roving-focus@1.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-select/-/react-select-2.5.3.tgz",
+        "sha512": "208069d130e2186586700e77236d7e2af59c181b385bfc9f5f978cf28727e08f2ffc00d6498bb0a490094d9e8625f2911fffe8ff0fc32acb216f52e0107f1461",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-select@2.5.3@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-scroll-area/-/react-scroll-area-1.4.0.tgz",
-        "sha512": "085acba8735e8d6ab9161280723f55fd63c646ca25efa1c142da3cd4d74e0551443aa20490990a209b7467cdb803ff611cb0ada2247f2b0ddeb918335cfda9c6",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-scroll-area@1.4.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-separator/-/react-separator-1.2.6.tgz",
+        "sha512": "ab8c7bc4bdc045ff1e5f7ea3945d057d7ec6463c1d014b498861a4637a46152481b07358127dd22b3dc72f200d028febe90974d1322ac87c0d01aea5c5030482",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-separator@1.2.6@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-select/-/react-select-2.4.1.tgz",
-        "sha512": "f3cf19c16d0c77a1b2a6dbaa6000515fd9cb2a0a187dca280b2041bd5697e49a777bef09a768b8668fd4cb9d079be62c9f625f968417b2d5b8537eb0f2d795b6",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-select@2.4.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-slider/-/react-slider-1.7.3.tgz",
+        "sha512": "34f398dd7a854dbf3090030f46b2b1d17b8dae8506fcfa63f4cdab5a6f87afa742ac2648ed95ba019880101d3600f4b729d3bf695418a6029c3c54ecb4144d7f",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-slider@1.7.3@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-separator/-/react-separator-1.2.0.tgz",
-        "sha512": "d635006a9d30644a953f4e4ebbb909811c5efd6f907ed9e0fab50d5866b4aa429bbfdaf9a564c6dc4edadc42caa36789a0728c1029f3b98ad9a52c8ed5881c61",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-separator@1.2.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.6.tgz",
+        "sha512": "fb9b7632d6013bbb68123779a8cf956d8751263eead690599b442e3f07867b0f33b863471bc5648f1e872235044906362300fcecc16ab78e623c90d84d1bd58a",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-slot@1.5.6@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-slider/-/react-slider-1.6.1.tgz",
-        "sha512": "21135147dd26a0fab17f0089d176cc248c68ef45b4ff5644c53fec342c441cc68fc74485f47a10adc3c40bbe7e1f6f1c14a6b46fe287eb76a77cb6099b029a73",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-slider@1.6.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-switch/-/react-switch-1.4.8.tgz",
+        "sha512": "ee6a36356709e4525572b0ae1654ed2ea81332621b09fdf336f097cb4a0b6886541c9121f848079278a3c1f4f74295d2d4fa358855c71a96f85ca623e1d8304f",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-switch@1.4.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.0.tgz",
-        "sha512": "b7261df5d74f5c0cac01b75b0fd798c60c29092bfa7f73e772a55234a405491e6570954bcf771bfe900d0e862b2e21c1a57bfbb24a2bb725201945ac62e3cf15",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-slot@1.5.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-tabs/-/react-tabs-1.2.8.tgz",
+        "sha512": "ea2389f9beb4e8514c104c30a5792d767f22de9666a98325853128f6891c6f7ed944d51a5c236e84dbbdbc6c8e1c406c42e9068e8f1990449a8253a6b4651702",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-tabs@1.2.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-switch/-/react-switch-1.4.1.tgz",
-        "sha512": "369046c1ce34ad8d366664afbb278a93406f73c66c35e4cc8b8a87bc9f991f8122602bf4cc85c481d096e1b55dce021478ff71c5b2c94b128e51fa884d836690",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-switch@1.4.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-toast/-/react-toast-1.3.8.tgz",
+        "sha512": "c58195d94f261cdbd33c2c20010c1fbbd22da3b89c349bb76b0cb0891879a5fd05df94e4897a456edf51ca051460946c5177bfc629da47497a96a2f25e7a2a7d",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-toast@1.3.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-tabs/-/react-tabs-1.2.1.tgz",
-        "sha512": "851a0996875efa183964d951fb7b647e4525888c9b753a43e65900bc743dc9a5ec7867fb5d53bd21bd863c420eb9a2496e8ed85986cda430d17e8f0385febfc4",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-tabs@1.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-toggle-group/-/react-toggle-group-1.2.8.tgz",
+        "sha512": "039200b2e9b3b3a9f8796e2ee434cb9b7fb328ac938eb8e58ae99cc683b94ca1db41d28d92432e6e249f651b834a33543179de3cd3be47695b5de6c04bb3472d",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-toggle-group@1.2.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-toast/-/react-toast-1.3.1.tgz",
-        "sha512": "890bcbd09ed72b81ed24d1a491633262b6e836c788eefb68b457949089e8f18371540f6833b07afff7e1d0c73a4d2288f7afb38a82d68bdf2540bb28f3cc8999",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-toast@1.3.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-toggle/-/react-toggle-1.2.7.tgz",
+        "sha512": "421eb32fef7d32bc79c0228c1386dd1e5389a01e70e47d58af8fcec35ed98960b0a961b7f4d2d9ab687cb81ce45ab0b62b00099eedcd6e151e2e382e84ceb5a0",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-toggle@1.2.7@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-toggle-group/-/react-toggle-group-1.2.1.tgz",
-        "sha512": "3bc2ddc796a8e29e0aa16f833bcfcf9a439ee6674a362dc5d92b1eaa3563f3cc2f0c60c77bad1c5263b4666fee1ec2abbcd810195f047e9ba1f794e1b7f878bf",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-toggle-group@1.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-toolbar/-/react-toolbar-1.2.8.tgz",
+        "sha512": "d3d60aa40b6b0e6a69c52a255f4c4092a1d92d1a5cfaa47e62c47ce311e81d9b8f83c9a63aa18650cae41bd3f106a8d7d54072ff2a17dc2e6a417cf643600ba1",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-toolbar@1.2.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-toggle/-/react-toggle-1.2.1.tgz",
-        "sha512": "fb7314abe5b2881a655d8a90d0421896af11e2c2d0d13e4d6ce2bb0cc7432c228ef77a5edae1340d42535967d3069ae92495f17e817778c5b4c696a4559ad8b2",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-toggle@1.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-tooltip/-/react-tooltip-1.5.3.tgz",
+        "sha512": "17fa6f8b635f20232d1328232116f46d158c5dd2421a16d235423e8add6265331f351c0ba1dc7238dc42625e6e335ae27a4fbaccd01c2553e9e4d3dcd18e1d06",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-tooltip@1.5.3@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-toolbar/-/react-toolbar-1.2.1.tgz",
-        "sha512": "0a6f26ec94c479475b7c0e93f71832bbc1df3a9caf4b1f2907fc23d03944b966897bd162948b38033f70722fe553d45bb6157f52496db33330e569e70fe9bf52",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-toolbar@1.2.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.9.tgz",
+        "sha512": "fa7dfe0ef4c30e3785d9e8a3ba5ba13767681c806ce6158df2191173915fb6d74b57350cc098ca0f3e331ab6c084444704493643020a464b1715658b9668f516",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-callback-ref@1.1.9@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-tooltip/-/react-tooltip-1.4.1.tgz",
-        "sha512": "3712c519216d67bf3355f7283a14f0475c70aa8e6ac75261f0fc3a14c67d31c09aa9f473cfbfe02116a1b363b2e5794f810fbc42451c29b379074538e09fe40a",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-tooltip@1.4.1@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.6.tgz",
+        "sha512": "d85f5d2aed3f414bea6fc48da5bc547311ac7ec420663e22f7c1f4ff3c0399d6f61015586f0b9e638641ed29c98de9dc4d14d07734fcca9d3d9c5debf486ba7b",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-controllable-state@1.3.6@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.5.tgz",
-        "sha512": "6391817f834a7800e85c8d607a232532e3285114f793d322cf3cca8466ff9b9e47f786868a0674d4f22992fb0eea530bd77040e976005d227a8336bbbd39f99f",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-callback-ref@1.1.5@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.9.tgz",
+        "sha512": "e7ea1e013155174a83aa71d82cc34759495a1c17249f2900ca282fe3efb6dcfa49f5ee63d56185a7379886846d245317a2435f4ce6de839525ab6a3bcbefc73f",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-effect-event@0.0.9@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.0.tgz",
-        "sha512": "4c070123b6f0da58d809bbf8fb3b9349deb3202bbca51b7a483376bc9fd9d3a2b631787a23d59815efc0f68be5143b51e475471a6e620f10e80019bffbe75b2a",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-controllable-state@1.3.0@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-use-escape-keydown/-/react-use-escape-keydown-1.1.10.tgz",
+        "sha512": "5d277029e3a350b694a320de7849a540a0a815b6105593a840c3021b92af47376473e56d51f1fba5fece57aee21d5208c785bf287d02f594021fff6301325b68",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-escape-keydown@1.1.10@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.5.tgz",
-        "sha512": "edcb2114bf07192ffb1c48871fef642fd1c1c29dac6bdc97d7c2a7c1e93a2985a65f033ba5e80c82d6b6017310288fabab72677d28fdc7cc18a85313746d4982",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-effect-event@0.0.5@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-use-is-hydrated/-/react-use-is-hydrated-0.1.5.tgz",
+        "sha512": "49689fba7015c7e46d1e215eb782ccbb7ec1e894c7e27005c4e2ecc343fb9defe8fced179b5ee31718e79e38cac6df05c3d2b649ce798d2cb1bb1fda57344f5d",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-is-hydrated@0.1.5@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-use-escape-keydown/-/react-use-escape-keydown-1.1.6.tgz",
-        "sha512": "f5c46e9659d046ffa4aa74661659a1d160b79003ee1a61e243d570b1776b624fffb0186008a12db5ca4f10f80841bcb1e931949a8a15107613ca8870cff95226",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-escape-keydown@1.1.6@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.8.tgz",
+        "sha512": "3675ab6e73a28352309a155819cb04b90b5a32dddce2e8c3d0b7fc2cefcf5e8e8c428f265af3e8089f5d14aacff8277dc1c505fbbbfbedf1b8adf930cb43567f",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-layout-effect@1.1.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-use-is-hydrated/-/react-use-is-hydrated-0.1.3.tgz",
-        "sha512": "ba63bf689fbcd82a4e9e10d95136c82c241fee453f8348affa81acfd0f23c3b2248560736843f8b00dbaf0f8450094c57ad6f0a7720273a92da48e13aadc5c23",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-is-hydrated@0.1.3@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-use-previous/-/react-use-previous-1.1.6.tgz",
+        "sha512": "2e82cfceb58c3ef5d5c907560e6a4d8d46c9be67fcd1d87ead9243f312f5ad45c8a23ab77ba41f1df6488c4670249af584f0666938e92ef8b386c3b186fd9a70",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-previous@1.1.6@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.4.tgz",
-        "sha512": "2b6d03911914c039f11183013dc83763abe82e4132e69e50426b336602e780a2a20bb773051fda12e2b7c35aa5c762560d4347e8596e6a161d811dc13fe41b63",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-layout-effect@1.1.4@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-use-size/-/react-use-size-1.1.10.tgz",
+        "sha512": "dad0968500ecc8b2afaec91deaca6c26bf95e363e0e67eb3ecc5e14b7ee94fc6e35b85157bd1b385bda610afe65950157053e8fedfbde3c5f1b58751450f6f5f",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-size@1.1.10@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-use-previous/-/react-use-previous-1.1.4.tgz",
-        "sha512": "5e848b85b45bab116d809a22d9f3470370baa43958df8c79d3cbd4a541a81597ef78f7c75c76c4d650b815814c9c95a088246ba124f0e9f3ac5d0a154bd47066",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-previous@1.1.4@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/react-visually-hidden/-/react-visually-hidden-1.2.19.tgz",
+        "sha512": "724501e43fdd2b80efc622e5708923eddade85abd20304dd546afc45837e109ab54f0a7b49432c80987a7fb3c0908a5efa863490e417e19b01186b61aa043f47",
+        "dest": "flatpak-node/bun-cache/@radix-ui/react-visually-hidden@1.2.19@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-use-rect/-/react-use-rect-1.1.4.tgz",
-        "sha512": "71238287a2659267e32f235c2e2bb69c1e2ffa79be76467e4392875a4feca28e14ed92e211014a1caf7f626b411e37c211a538dc804a40e738fee26609a8824d",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-rect@1.1.4@@@1"
+        "url": "https://registry.npmjs.org/@radix-ui/utils/-/utils-0.0.8.tgz",
+        "sha512": "80f477ce9dcd1ccba8e3766b7018a5daee66e95680dc5c00eda76efac5f5f1958088fd035caab422661b82990ff200fae3cde45975ea469afea203312d68e7b4",
+        "dest": "flatpak-node/bun-cache/@radix-ui/utils@0.0.8@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-use-size/-/react-use-size-1.1.5.tgz",
-        "sha512": "57531c0d090c1b3822bf0a9dbbbbbde803ecee88b426f8fd2d3ce0ab7596ac366ac56740a94f72667650aa4e4e8b318547c6da75443066cae56a8ecc3a559838",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-use-size@1.1.5@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/react-visually-hidden/-/react-visually-hidden-1.2.13.tgz",
-        "sha512": "7de8a388dd683e4e2b724e2ef439bdb6c538993e96a7da1e10485acf559412cd55baa2dff31cec146f9093eb96aba4e7307f4ef9644409183435fb723fd13817",
-        "dest": "flatpak-node/bun-cache/@radix-ui/react-visually-hidden@1.2.13@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/@radix-ui/rect/-/rect-1.1.3.tgz",
-        "sha512": "26dc9947e9aa80189b4e8f3179adc1e99466cd988cfd879506d5246aceb332e5e30257c81485b6160a9e33d78bcaf11a617ebabebe8324c2bee14e8b5742a137",
-        "dest": "flatpak-node/bun-cache/@radix-ui/rect@1.1.3@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.3.4.tgz",
-        "sha512": "9f01ea7654594ba19605e7f7746e7fa4c63a44d4c10548e3eecd036be9bac6c1697bb8f1e880b8e922d9702bbc7f8e8939f0a8bd99b09ebcf9d44cc613eec5cb",
-        "dest": "flatpak-node/bun-cache/@rolldown/binding-linux-arm64-gnu@1.3.4@@@1",
+        "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.6.0.tgz",
+        "sha512": "52a414e7e49bd4fcfaf4ec25d1a3963c5cb47759f71c028ce5a5404f0da71f7229a1991f322f7aa79bc946d8c9c443df3d1680defe4a764bb51316de33b946d0",
+        "dest": "flatpak-node/bun-cache/@rolldown/binding-linux-arm64-gnu@1.6.0@@@1",
         "only-arches": [
             "aarch64"
         ]
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.3.4.tgz",
-        "sha512": "5bd986b536b4c387d687c44b30d3f268486172ea947ced3b4382356c17383c330d83b8104b0d323d0350dc3d2ac1b917c316f22f862b23373c9fa935bee144c5",
-        "dest": "flatpak-node/bun-cache/@rolldown/binding-linux-x64-gnu@1.3.4@@@1",
+        "url": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.6.0.tgz",
+        "sha512": "63d45eedee1a55f03f95f81531b6cc6fdf83d9de24673aa7233d44a5f337f1a9c8bb3d9f1354e426dfb5e37a1763baaf3a4fa5c9507196305759a5917546650a",
+        "dest": "flatpak-node/bun-cache/@rolldown/binding-linux-x64-gnu@1.6.0@@@1",
         "only-arches": [
             "x86_64"
         ]
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.1.tgz",
-        "sha512": "825148243bcb343b49853f6aacc1562cf6ef4beb24c60b782f42bc122d98b6784fcac0099ec23b9f2c522712a3e000de297d0e2e30b89ed464c292cea12debc0",
-        "dest": "flatpak-node/bun-cache/@rolldown/pluginutils@1.1.1@@@1"
+        "url": "https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.2.tgz",
+        "sha512": "f6bd5c0ed0f44f134117d955a16dd78f6f71cbe2beeb9f35c3848dfbec29a820e9f8f1bb8ba84bd6253a1f7a71cb450b900a402da867e2cf2ebcdfc0b0a00858",
+        "dest": "flatpak-node/bun-cache/@rolldown/pluginutils@1.1.2@@@1"
     },
     {
         "type": "archive",
@@ -727,27 +709,27 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@tanstack/history/-/history-1.162.5.tgz",
-        "sha512": "c35f98bf0993930b799fcc94a841f721667d0ec9a8ac2656fc44372981e7a8480890e6691f9e0dbd6ebf129ab70f36fc1f489f21e617f0f131beb34b207e4520",
-        "dest": "flatpak-node/bun-cache/@tanstack/history@1.162.5@@@1"
+        "url": "https://registry.npmjs.org/@tanstack/history/-/history-1.162.6.tgz",
+        "sha512": "d8e85f6c8ad3778a29db9c0cba78c022a741a53cdc239681332f79c7ee5775125db6a29c3f6fccfc0d0e0ca99c7c2cfb1ab88db0e5f6e1462ddb32b7a8963ed0",
+        "dest": "flatpak-node/bun-cache/@tanstack/history@1.162.6@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@tanstack/query-core/-/query-core-5.108.4.tgz",
-        "sha512": "d8ab397652d6cf879726bb613b21b4a96dd22eddf1c7446b426026374ae79a882269a398b968807ba1c09bd284d9bdaff278a0fafada373f1fb1f67a7c5eb316",
-        "dest": "flatpak-node/bun-cache/@tanstack/query-core@5.108.4@@@1"
+        "url": "https://registry.npmjs.org/@tanstack/query-core/-/query-core-5.109.0.tgz",
+        "sha512": "0f81d4eaea9bdbe3d07dec34b2bda73c936b377af5d0336886bae5468a9a3d7bbc5339c8b745652297d544096285f9e6b7727472521cfe29c3e6a8dae5cd967a",
+        "dest": "flatpak-node/bun-cache/@tanstack/query-core@5.109.0@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@tanstack/react-query/-/react-query-5.108.4.tgz",
-        "sha512": "1a54daf7891f10a4d5b1bcd77b9f2b140dc6674644ecdd5a16d6d901f392dd7c4cbfc60d9f80bef2bb33e342e8ac72dacdd9b93eca82ae859a60047e66431731",
-        "dest": "flatpak-node/bun-cache/@tanstack/react-query@5.108.4@@@1"
+        "url": "https://registry.npmjs.org/@tanstack/react-query/-/react-query-5.109.0.tgz",
+        "sha512": "aa3c912cc7b69009b6c9fa0a763f9ea4a710fce705820543bc302bd4c1f1ace9e844a4f1f681ea7729e75578ee206f0db0ff3ad6d77542fc03e0e4deb1449dc2",
+        "dest": "flatpak-node/bun-cache/@tanstack/react-query@5.109.0@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@tanstack/react-router/-/react-router-1.170.46.tgz",
-        "sha512": "7b3d6234886c3e31a56831e0dc15d6b3aec4595218cc1dad6e8a441d80c449d90eee8c209066f975ee76fb92afdafd5fc5d92081c373a37e5b764e1aad354643",
-        "dest": "flatpak-node/bun-cache/@tanstack/react-router@1.170.46@@@1"
+        "url": "https://registry.npmjs.org/@tanstack/react-router/-/react-router-1.172.1.tgz",
+        "sha512": "71163480c733fc58269444f34cc710c06d140d14a8dd48dd72dd26985c58972dea27b0552d7b0b4ddf0d04498ef92c1fce24b5a977152a53042104a10fd169b8",
+        "dest": "flatpak-node/bun-cache/@tanstack/react-router@1.172.1@@@1"
     },
     {
         "type": "archive",
@@ -757,9 +739,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@tanstack/router-core/-/router-core-1.171.39.tgz",
-        "sha512": "a9486827499eb9252a19841b1db70961d012af4e98b4af9bba56e3eafb6b84a60590b8244ac67ab5798ccb29bbb05c6248948f6206ac828ceb2f4d4bcb247fe8",
-        "dest": "flatpak-node/bun-cache/@tanstack/router-core@1.171.39@@@1"
+        "url": "https://registry.npmjs.org/@tanstack/router-core/-/router-core-1.173.1.tgz",
+        "sha512": "b8940e761aa021718d16bd99ddfe86ad6e2f38f22a8e23caa249fca075cddeb111b1e7421d4c540d490a602dba4fbdf20baf99377300814819046bcc205d239e",
+        "dest": "flatpak-node/bun-cache/@tanstack/router-core@1.173.1@@@1"
     },
     {
         "type": "archive",
@@ -775,27 +757,27 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm64-gnu/-/cli-linux-arm64-gnu-2.13.0.tgz",
-        "sha512": "6595a21dccabb4b082a1475f3815566b32b00ed73f734f415ebc7389770bda55129d404e5a9cddf513a8d04ccd0c60c910507c4b87101f1fb0446e862f633214",
-        "dest": "flatpak-node/bun-cache/@tauri-apps/cli-linux-arm64-gnu@2.13.0@@@1",
+        "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm64-gnu/-/cli-linux-arm64-gnu-2.13.1.tgz",
+        "sha512": "911ed6ee510b3b1e8511877f71166e20ed6a2b56b05e8167e34af8f24a137d02d26f6d6f2eef4fa1997f5fe4796000c2074014f846f52837c0a48079fac0876f",
+        "dest": "flatpak-node/bun-cache/@tauri-apps/cli-linux-arm64-gnu@2.13.1@@@1",
         "only-arches": [
             "aarch64"
         ]
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-x64-gnu/-/cli-linux-x64-gnu-2.13.0.tgz",
-        "sha512": "462abeeb86cf1801682e3827a9cb251486f44628e79b9a028cb097eb16444d60a534f3000e61df942c8dc0b3bb5cedecf7b52fe995f6c939e9c142c0c88234f0",
-        "dest": "flatpak-node/bun-cache/@tauri-apps/cli-linux-x64-gnu@2.13.0@@@1",
+        "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-x64-gnu/-/cli-linux-x64-gnu-2.13.1.tgz",
+        "sha512": "cf08c58ce8a9773d97e96f47efbc824063d53eb1f2eea4217982b35575d7a10477f485ac4aaca582380867e6adabf1cea1a10cca7e4ec6786080782307b36052",
+        "dest": "flatpak-node/bun-cache/@tauri-apps/cli-linux-x64-gnu@2.13.1@@@1",
         "only-arches": [
             "x86_64"
         ]
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@tauri-apps/cli/-/cli-2.13.0.tgz",
-        "sha512": "3613d4536e019cf7e87e17cf94f08914f1d51bdb15abb07857dcc60915c51215c578d9cbb63c271d20e8891dc85e8254ba6b0a77fabab0d2ec32bfebafcf0605",
-        "dest": "flatpak-node/bun-cache/@tauri-apps/cli@2.13.0@@@1"
+        "url": "https://registry.npmjs.org/@tauri-apps/cli/-/cli-2.13.1.tgz",
+        "sha512": "bd667058a4289d8563f36296c4b5d77d8e2feb06a8e77b7ec85683bf07bec2276ca31ed4276c8997333f44a3c54728cd001920f514c6ea6ed0a6b999bb21e4ee",
+        "dest": "flatpak-node/bun-cache/@tauri-apps/cli@2.13.1@@@1"
     },
     {
         "type": "archive",
@@ -817,15 +799,21 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@testing-library/user-event/-/user-event-14.6.13.tgz",
-        "sha512": "d8b5591a9b6e079ba7d42bbfbb7d68f5a7640b06ec513329e01e29d38c6ea48eeea1bbd322980a89d49d4a1a998917a8fe6426bd1f718e07604e081ee2801b60",
-        "dest": "flatpak-node/bun-cache/@testing-library/user-event@14.6.13@@@1"
+        "url": "https://registry.npmjs.org/@testing-library/user-event/-/user-event-14.6.15.tgz",
+        "sha512": "7f8515edac3e17ee498d43d0fac19e36687a0c7e4dd0ea764691a435f909b330bfb162ce23008d6a271dcd1d31cf971bd465db430cff7163e6f1706600b91c1d",
+        "dest": "flatpak-node/bun-cache/@testing-library/user-event@14.6.15@@@1"
     },
     {
         "type": "archive",
         "url": "https://registry.npmjs.org/@tybys/wasm-util/-/wasm-util-0.10.5.tgz",
         "sha512": "74e18e3f195a355f86d38ea667337ef42d1d01c41979229c5e255a3344d8cbf2cce2db539a04810f161fa2f71823c126dfe7806e2018a6f58b3aff3e65544928",
         "dest": "flatpak-node/bun-cache/@tybys/wasm-util@0.10.5@@@1"
+    },
+    {
+        "type": "archive",
+        "url": "https://registry.npmjs.org/@tybys/wasm-util/-/wasm-util-0.11.3.tgz",
+        "sha512": "5c7d9a4c04e42d631d392bc2977dcdb6996aa3be56413846b6c635428ec5c3bb4c561e078a60b4e9f5589599c4ad165b05436f98ae5c6b1a37099271c874ec89",
+        "dest": "flatpak-node/bun-cache/@tybys/wasm-util@0.11.3@@@1"
     },
     {
         "type": "archive",
@@ -853,9 +841,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz",
-        "sha512": "b94c90d972c4cfe117877e25992dc684aae4aa7ffc154eca522291a64df8ec0b766e69cc556b2ce39cb3f1be051bfb54b66575b55ffe4d59084c8b4f44ec9e79",
-        "dest": "flatpak-node/bun-cache/@types/node@26.6.11@@@1"
+        "url": "https://registry.npmjs.org/@types/node/-/node-26.6.12.tgz",
+        "sha512": "87aeacd1e04e5377edd74887e38e6fcf9c6420dafba714ada98530aca0ec4cf952157f1ca6bf7936f3cbefffc45d1652587012e65850329fac4563b96b7b5e5e",
+        "dest": "flatpak-node/bun-cache/@types/node@26.6.12@@@1"
     },
     {
         "type": "archive",
@@ -865,9 +853,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz",
-        "sha512": "2bcb96a49738b5e8ae38f7623f5ba68de03dac632054f897ba82fae9f712d50970053d5632a63c3ce466b9bf4569da2922cf91096eac89812cecba6afaf0e5a2",
-        "dest": "flatpak-node/bun-cache/@types/react@19.3.3@@@1"
+        "url": "https://registry.npmjs.org/@types/react/-/react-19.3.4.tgz",
+        "sha512": "4fec994e180d4d9ddf6dd8fcdaf51964c3bc26d1dde988875c785deb92e42328bcc2b5a6737acc5e042c14cd0cec0a8daa4afe03462fbe0f7e0e8e8c94ae466c",
+        "dest": "flatpak-node/bun-cache/@types/react@19.3.4@@@1"
     },
     {
         "type": "archive",
@@ -889,9 +877,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-6.3.0.tgz",
-        "sha512": "1fd13de79695bc3d85e333470b0e1e2196c87c5eb12a576587b30dbbe85253bc7043387ae6523f37e0895aa99f862d0f1230d722dfc7ed3ec9ff8c14eb72898b",
-        "dest": "flatpak-node/bun-cache/@vitejs/plugin-react@6.3.0@@@1"
+        "url": "https://registry.npmjs.org/@vitejs/plugin-react/-/plugin-react-6.4.0.tgz",
+        "sha512": "5363a7d6411bbe5e8bf6892bf26e45313c189b0fc55914ad9e88830c9d0bad0157ecc970962c1a6ae0fcc6507009119cf8672aa8d77299c29dd1f743a409db7f",
+        "dest": "flatpak-node/bun-cache/@vitejs/plugin-react@6.4.0@@@1"
     },
     {
         "type": "archive",
@@ -901,15 +889,15 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@vitest/istanbul-lib-coverage/-/istanbul-lib-coverage-2.1.1.tgz",
-        "sha512": "a45f673071eec90cf2117764597ddde3012510a8f299f2f94c4a287de8099ff8cad968e64cb39c24a7c9eff63060661d6d97fc11baede150d4a013e24ee3bdce",
-        "dest": "flatpak-node/bun-cache/@vitest/istanbul-lib-coverage@2.1.1@@@1"
+        "url": "https://registry.npmjs.org/@vitest/istanbul-lib-coverage/-/istanbul-lib-coverage-2.2.0.tgz",
+        "sha512": "104f4ae1f29ef4337312ab507e3650ad6b2cbfc3db66f38f63894f8e61bd6813e251f72a073513aafcb5fe1a97eb9c7f7026b9a37f6d007470ec10df896673e3",
+        "dest": "flatpak-node/bun-cache/@vitest/istanbul-lib-coverage@2.2.0@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/@vitest/istanbul-lib-report/-/istanbul-lib-report-2.1.1.tgz",
-        "sha512": "41b6bef0ea504006d6ae6ab7bb5a2587a8ea13fbf25b839825ee932ebad30695e18c985b63b3acebdc3256f31098d03ae0a26119de6743f73b9788a8f2d3c21d",
-        "dest": "flatpak-node/bun-cache/@vitest/istanbul-lib-report@2.1.1@@@1"
+        "url": "https://registry.npmjs.org/@vitest/istanbul-lib-report/-/istanbul-lib-report-2.2.0.tgz",
+        "sha512": "370b080dd04c74e44321a5fc057b9cfa4e5a88f839e102ad87559a86c89fcb6f6b820635a240dd1e00004f0eb82eecc415c0c805fef8b90c75c81d710de55b4d",
+        "dest": "flatpak-node/bun-cache/@vitest/istanbul-lib-report@2.2.0@@@1"
     },
     {
         "type": "archive",
@@ -925,9 +913,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/acorn/-/acorn-8.19.0.tgz",
-        "sha512": "a09940dd78919bb0b293aa850f6267f1a93d07b8d2cb4ab2d340033b7fbc7694f42d28c58a1418bf80b4d8b142498255dd0dfbc58c30472e66f88a48894cea5b",
-        "dest": "flatpak-node/bun-cache/acorn@8.19.0@@@1"
+        "url": "https://registry.npmjs.org/acorn/-/acorn-8.19.2.tgz",
+        "sha512": "5255f3d5b9bee63af9f3eeb06c86e9d9da147855bc8fe690ccb42374fe68de3ca6609e06cd071882a10aacc5c6fb8192690dd407aa45e939adc50c0b98baba80",
+        "dest": "flatpak-node/bun-cache/acorn@8.19.2@@@1"
     },
     {
         "type": "archive",
@@ -940,12 +928,6 @@
         "url": "https://registry.npmjs.org/ansi-styles/-/ansi-styles-5.2.0.tgz",
         "sha512": "0b1c29b7649f4f34ed5dc7ce97318479ef0ef9cf8c994806acd8817179ee5b1b852477ba6b91f3eeac21c1ee4e81a498234209be42ea597d40486f9c24e90488",
         "dest": "flatpak-node/bun-cache/ansi-styles@5.2.0@@@1"
-    },
-    {
-        "type": "archive",
-        "url": "https://registry.npmjs.org/aria-hidden/-/aria-hidden-1.2.6.tgz",
-        "sha512": "8a4dd9802f5d63f95855533ef8e212b1a6037a0d6d6f456d3f9b8bde8ba1d64a0639a50c0cfa5b1487a2e099058a659414f9fdd2c6cc34c5d000854e96760a24",
-        "dest": "flatpak-node/bun-cache/aria-hidden@1.2.6@@@1"
     },
     {
         "type": "archive",
@@ -967,21 +949,21 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/ast-v8-to-istanbul/-/ast-v8-to-istanbul-1.0.8.tgz",
-        "sha512": "94f7696a0935dc035757e1c294912909933b914b25e5772f82a2b36616a3e957b5645202718dac1a100dd67d6f4f4b4c2fa11c953edb7d5813c6a2f9ec6929a3",
-        "dest": "flatpak-node/bun-cache/ast-v8-to-istanbul@1.0.8@@@1"
+        "url": "https://registry.npmjs.org/ast-v8-to-istanbul/-/ast-v8-to-istanbul-1.1.1.tgz",
+        "sha512": "426cce6bcc699d58e4d9ba2d30c8d14f1ccbec4a6c22f67bb158a8a5634d2510eb043e4cf9aca33e7ef392ac25639605ed6ae7d6704764885987601a7843de5e",
+        "dest": "flatpak-node/bun-cache/ast-v8-to-istanbul@1.1.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/bcp-47-match/-/bcp-47-match-2.0.3.tgz",
-        "sha512": "26d4decf36c089bbbc1b447da29f736f7bdc59977d245e8cd3139818f9f47cd09def03a9441d66536987f53f2068119b000c88215801d86ef11b418ff7cccc01",
-        "dest": "flatpak-node/bun-cache/bcp-47-match@2.0.3@@@1"
+        "url": "https://registry.npmjs.org/bcp-47-match/-/bcp-47-match-3.0.0.tgz",
+        "sha512": "bb03f1735f83e004596571512f93c352fe10c145d54d7339f056ab57d94bd08d623a6481a9611a4728f1607b4301be629def9c3a65f65b1a89033d49450f32c9",
+        "dest": "flatpak-node/bun-cache/bcp-47-match@3.0.0@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/bcp-47/-/bcp-47-2.1.2.tgz",
-        "sha512": "c2cbfce94b8d16e3e756278a2f21024d3f823f55920077a8220e4fdf1bb6900f59fbb7d53e82adeddc7349e121b497a5d0023e356ddf216dcab532902940a782",
-        "dest": "flatpak-node/bun-cache/bcp-47@2.1.2@@@1"
+        "url": "https://registry.npmjs.org/bcp-47/-/bcp-47-3.0.1.tgz",
+        "sha512": "c907e7c14dfb646a0ff33fa0e2b282a7d26db2b156956c48df1257a3f338ec75f960189b073163958514868ee0b5a39d67e9ad12a1296c96f0ebc9c8e96a0aa8",
+        "dest": "flatpak-node/bun-cache/bcp-47@3.0.1@@@1"
     },
     {
         "type": "archive",
@@ -994,6 +976,12 @@
         "url": "https://registry.npmjs.org/chai/-/chai-6.3.0.tgz",
         "sha512": "5d602dc09e8e1cefad8f410a0acd18d946a69f23b1b1e65696d538c76536c21f20e008a0763c2fb548ef2cfdadaa403f6afc4712dcf135aa86abf6063707242a",
         "dest": "flatpak-node/bun-cache/chai@6.3.0@@@1"
+    },
+    {
+        "type": "archive",
+        "url": "https://registry.npmjs.org/character-entities/-/character-entities-2.0.2.tgz",
+        "sha512": "b21c7ba10d00c1e9ff05121d92392fcf9e0f9c4108fc48f05c3488669f3afca29d6da7c78750dffd16060619f885b7b6fae282f459d3e540847723f3dda8bd85",
+        "dest": "flatpak-node/bun-cache/character-entities@2.0.2@@@1"
     },
     {
         "type": "archive",
@@ -1087,9 +1075,15 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.1.tgz",
-        "sha512": "4274f78a85e6e3b8826d4678cb3f88d385d2b48354f61b25bddd17ba27c5aa9f558e410fded38086685f6d10a7e16e6e165a4fefa5eacc5878790f3044645631",
-        "dest": "flatpak-node/bun-cache/enhanced-resolve@5.27.1@@@1"
+        "url": "https://registry.npmjs.org/dotenv/-/dotenv-16.6.1.tgz",
+        "sha512": "b81ab87a05874dc4eddf76bbdafa521b4cf71e73ee225e8da98713aca120d9ace81329768695b4cea971cacab6a4af47943207c87c9a91e61a627480c1df1ba3",
+        "dest": "flatpak-node/bun-cache/dotenv@16.6.1@@@1"
+    },
+    {
+        "type": "archive",
+        "url": "https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.3.tgz",
+        "sha512": "d8d8df8846fdae741dc1846b89b32c38acbe5d5ee90ace2d330dc8aea99d7f0eab7b8747c4675392b6dd5c7e7891d90ecb648e3cdd7dd4e44f0e958de0af7341",
+        "dest": "flatpak-node/bun-cache/enhanced-resolve@5.27.3@@@1"
     },
     {
         "type": "archive",
@@ -1129,9 +1123,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/fflate/-/fflate-0.8.3.tgz",
-        "sha512": "b5b64db89acbc06529df3b2106d772e16f8e47166e221f1ae629722044030b9ad8d5fdd4db424caf2d0b977581cd4e7c1192ac12e2455e16f9830bfc0ac3ef80",
-        "dest": "flatpak-node/bun-cache/fflate@0.8.3@@@1"
+        "url": "https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz",
+        "sha512": "df5ccb8ce79426ab0fbc56de1f8d87b496d6b03d72ba8aa6c7caa406bdf8ac2ec56d66cdf11f30745c9da172dc4f6cccf8b8ce757671510e9eee572e6f9beea1",
+        "dest": "flatpak-node/bun-cache/fflate@0.8.4@@@1"
     },
     {
         "type": "archive",
@@ -1183,9 +1177,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/isbot/-/isbot-5.2.5.tgz",
-        "sha512": "82ca4c6bf34b89162a8f08aa6efb6751da8d4e478446b10b6372fc666566a6a897d24dbccf2bbd9ab31834d40009b85484855a0f89159539a80886f4ffd15414",
-        "dest": "flatpak-node/bun-cache/isbot@5.2.5@@@1"
+        "url": "https://registry.npmjs.org/isbot/-/isbot-5.2.11.tgz",
+        "sha512": "db62e0eae2f07d03cdaa3ba5be3b2454b0a1be8f9315225f2e7a20c327645afb19b82fb4d883d89f7e504566a40b9bcb7b5da5b2c73451ade50ad8f0cf1b8de7",
+        "dest": "flatpak-node/bun-cache/isbot@5.2.11@@@1"
     },
     {
         "type": "archive",
@@ -1195,9 +1189,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/js-tokens/-/js-tokens-10.0.2.tgz",
-        "sha512": "0d72fdf05e4db050700f3ee471be14525ae0f5e3c380108f8cae229d4622e606a1c6c4eb28d5bc3a1e85dd602e87b867b5b3f8d442ff0e451871c46c0df2d02d",
-        "dest": "flatpak-node/bun-cache/js-tokens@10.0.2@@@1"
+        "url": "https://registry.npmjs.org/js-tokens/-/js-tokens-10.0.3.tgz",
+        "sha512": "867c42e09a85185bf55712bf4796fb8fed08aebc1095a1a4324fd00dee85b77279f3fe443ebb0832ebe3c28c46c2d7a61bdf08287d17b601359c13b17c89a080",
+        "dest": "flatpak-node/bun-cache/js-tokens@10.0.3@@@1"
     },
     {
         "type": "archive",
@@ -1207,9 +1201,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/jsdom/-/jsdom-31.0.1.tgz",
-        "sha512": "09b8492fc65083778ab30c5266d87840ef6d5b48cf221991d2fb525d049b2927d66f0213ea1a11735ef07472154d0e37288d26755e624c9af7dbcd480e0559e6",
-        "dest": "flatpak-node/bun-cache/jsdom@31.0.1@@@1"
+        "url": "https://registry.npmjs.org/jsdom/-/jsdom-31.3.0.tgz",
+        "sha512": "8727f61c057b7a98521031499890c480da8f6f7d3775350b7008122569db34ccd277545c6a3fc2359e8d50a9c0ddbe7d5af94c9eae23b9f4c9d71f53358d5f99",
+        "dest": "flatpak-node/bun-cache/jsdom@31.3.0@@@1"
     },
     {
         "type": "archive",
@@ -1219,9 +1213,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/kysely/-/kysely-0.28.20.tgz",
-        "sha512": "0fbad70acd0fb31ab686a8e0d793c6ce4fe4d9bb16635a214fda3f5f397c4b38161314fa1a21c2cf867434fd73e6e384dd6046ee0278ea461d80b6023a568ba0",
-        "dest": "flatpak-node/bun-cache/kysely@0.28.20@@@1"
+        "url": "https://registry.npmjs.org/kysely/-/kysely-0.28.21.tgz",
+        "sha512": "5b6e26125b2885eeac29c26b4d71b29e3471fe632d44b4c64bb16221824eb9ed4e0d2526bbf5a3f07690984a3df7855744af92ee46910552acee77c0b460625d",
+        "dest": "flatpak-node/bun-cache/kysely@0.28.21@@@1"
     },
     {
         "type": "archive",
@@ -1249,15 +1243,15 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.4.tgz",
-        "sha512": "07c9c90938bc26e49a0c1834b4176722657a8f93b60976aa29f763db86530856f28af37c299d99f912f76878f02407cbbad0fd70d9ce6c6e122205b880cb9f8b",
-        "dest": "flatpak-node/bun-cache/lru-cache@11.5.4@@@1"
+        "url": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.6.9.tgz",
+        "sha512": "4bd4a2ea479900fdfe2429abf922b61a742549ab68cd594f0ae8997e8e7f69f0620ca5417e7d5fee6e56d957009392207b3b73bec7cced07bc9dd1787f917e8d",
+        "dest": "flatpak-node/bun-cache/lru-cache@11.6.9@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.84.0.tgz",
-        "sha512": "91320afd25713075bf77b8698e095eb9f44e377b3a8963afbfbc3d0bc01e1900d8338b43c96a79f3196d0c7ce587bfb1daec9d35ebebafb160880bf4fddca72c",
-        "dest": "flatpak-node/bun-cache/lucide-react@1.84.0@@@1"
+        "url": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.98.0.tgz",
+        "sha512": "8ea8178b23ef464cd4debb9b5a22e451dc4a9e96ea20d20bec2105255824cbfb97946b560f028d916b03805174e99acb98e4920e8428c4392dfd5b4cb67935c5",
+        "dest": "flatpak-node/bun-cache/lucide-react@1.98.0@@@1"
     },
     {
         "type": "archive",
@@ -1273,9 +1267,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz",
-        "sha512": "a0b2c2dbe62f4147c06bebf1a2e7c4ff273589c6fceccf625c846a02847fd84844ffc71bdd217ff868b4736072d41fb9573d9edaf42d52f1e2bb5fbadd99e1fb",
-        "dest": "flatpak-node/bun-cache/magic-string@1.4.5@@@1"
+        "url": "https://registry.npmjs.org/magic-string/-/magic-string-1.5.4.tgz",
+        "sha512": "877861f78b36837efa16fcf9f049b2428a6eeb2fa5c33945b75ea23127e19bc598f4d302c5b06ccd2fe7eafac553c1f065939cf8835ac8bfa4a938bac1c3ad3f",
+        "dest": "flatpak-node/bun-cache/magic-string@1.5.4@@@1"
     },
     {
         "type": "archive",
@@ -1333,21 +1327,21 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.1.tgz",
-        "sha512": "86a3e9cfb6e548c3f1595768784d728814b35ec2a254e77693e9230af994cb00f618f3b60ddf477dc5a7abd34dd061db3590c5819f497c116bf97e7f04ba34ab",
-        "dest": "flatpak-node/bun-cache/playwright-core@1.65.1@@@1"
+        "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.1.tgz",
+        "sha512": "94fe5e7c097e8185a29c0c58e7bc3d366af1f38286e714f1c0d90ca7ec328041555c72cb8d222856a46a5b40e02652dc4ddaf8a8e2a3ca2c8c6f7b4b1f124102",
+        "dest": "flatpak-node/bun-cache/playwright-core@1.66.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/playwright/-/playwright-1.65.1.tgz",
-        "sha512": "bc9d45ba83ab37038a1d421512f4adde34f52fec238c3a7087022cb4ab5fbd387c5c81b8146e1b205baf35d3318bcd4b19f02152051995e54568e2d8e1121453",
-        "dest": "flatpak-node/bun-cache/playwright@1.65.1@@@1"
+        "url": "https://registry.npmjs.org/playwright/-/playwright-1.66.1.tgz",
+        "sha512": "75cf49322d6650f4e7d2534a9312d940115b155de9536c498e308ac7a98d8b6d22a48237e968d61ac7fe621fc9ec7acbe5dc65e10b51dc6f3dd8afc52da6cc3f",
+        "dest": "flatpak-node/bun-cache/playwright@1.66.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz",
-        "sha512": "3f54338f45d766331d6bbe02eea8959c11bdd1428d6f235400e7904415bc5fadd1b08315e7b81ebd1aa39e410b770b59fd2dbfb90164b09866c2e37cc5284b3f",
-        "dest": "flatpak-node/bun-cache/postcss@8.5.34@@@1"
+        "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.35.tgz",
+        "sha512": "05c3b60084eb99c2cc4fd13a78f31e3c5d9bf3320eddb0d0af07288e7099167709d15e5c7484d2d3d4ce493ee68f5c26fe508230f9b0918517de4639cdd2e27c",
+        "dest": "flatpak-node/bun-cache/postcss@8.5.35@@@1"
     },
     {
         "type": "archive",
@@ -1363,9 +1357,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/radix-ui/-/radix-ui-1.8.1.tgz",
-        "sha512": "1cf7e95468b33bdc40365b0549ababb8b8517bfdfe88eb77bcf5f43176257bf5108b7828ad0ad262d05c762bf405961ec1c976aef2f9f6aac8b8b14c180994af",
-        "dest": "flatpak-node/bun-cache/radix-ui@1.8.1@@@1"
+        "url": "https://registry.npmjs.org/radix-ui/-/radix-ui-1.10.1.tgz",
+        "sha512": "819f80a361f9dc2a62e88b8c61f944b11783cc02037120ed099d24e26db8b8cf3a7be57e6766d0196d59ef65594717e890d646e63573ef7cd76d47705b96bc0e",
+        "dest": "flatpak-node/bun-cache/radix-ui@1.10.1@@@1"
     },
     {
         "type": "archive",
@@ -1381,9 +1375,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/react-remove-scroll-bar/-/react-remove-scroll-bar-2.3.8.tgz",
-        "sha512": "f6bfb28bdfa6814df700a723e886d3f684423bbf16ae24a3eadfdc17c0d605927d68e18f393103bdd503cf51702a29bb4175b0987aad7479d125f840c441b8e9",
-        "dest": "flatpak-node/bun-cache/react-remove-scroll-bar@2.3.8@@@1"
+        "url": "https://registry.npmjs.org/react-remove-scroll-bar/-/react-remove-scroll-bar-2.3.9.tgz",
+        "sha512": "53a6f0e35cbec047d0d1c224a00b103a3261d57ef73b8400f47ba40d4637c05785c8559f28c1ede0fee5e3885f33a59eb1678e1f7811df31f22271cdbca29c5e",
+        "dest": "flatpak-node/bun-cache/react-remove-scroll-bar@2.3.9@@@1"
     },
     {
         "type": "archive",
@@ -1411,9 +1405,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/rolldown/-/rolldown-1.3.4.tgz",
-        "sha512": "a76aeae1b7c1985d0ceb2691f3e03cf5f6e4050ca7648d9fc545b81b4edeabd92972d024a68eeae416785f8328e1767b1c744ebb7ddc5fd3dea2950537abbed9",
-        "dest": "flatpak-node/bun-cache/rolldown@1.3.4@@@1"
+        "url": "https://registry.npmjs.org/rolldown/-/rolldown-1.6.0.tgz",
+        "sha512": "1f40b9bc450a36749ff91136640c7854730e5fcb5a5955f04da4135d5be5b8ac49c9ec3f2017b22be5b3008a1b9380a457b4469316f8dd2567820a6c9383b731",
+        "dest": "flatpak-node/bun-cache/rolldown@1.6.0@@@1"
     },
     {
         "type": "archive",
@@ -1429,15 +1423,21 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/seroval-plugins/-/seroval-plugins-1.8.0.tgz",
-        "sha512": "f7abc16f5dab0ef3cfc1d294816c35a29ddf1aaf0054114eaf422595b9ccef6c91e49f56597175f1c4388355df0ceec70b287676def43f75ddb7245ac8ff055a",
-        "dest": "flatpak-node/bun-cache/seroval-plugins@1.8.0@@@1"
+        "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+        "sha512": "f65a52494e0c972de6aedaeec0bb3578b2bafa0cdbcea78117044d8c88c4fbd2ee0e959d61cb6b4254377a3d489608bb8249e9b134673e82cff03a421ea1c827",
+        "dest": "flatpak-node/bun-cache/semver@7.8.6@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/seroval/-/seroval-1.8.2.tgz",
-        "sha512": "ce63318bff4c74b2b530a6b32e620fe91937f51b8ad17c9d77e40778e627b52dfba2525e4e3077fa7c158f871efd95a264979185c3b986d7f1b74994cd006c71",
-        "dest": "flatpak-node/bun-cache/seroval@1.8.2@@@1"
+        "url": "https://registry.npmjs.org/seroval-plugins/-/seroval-plugins-1.9.4.tgz",
+        "sha512": "fa302bbfd4a314e990f33b3ee371eae11272e0823abe9df2f7f7602ce9fa2a8d8bc49644e550650c22fe085fee41df933a4724a8bcbe79768832e55103a8b778",
+        "dest": "flatpak-node/bun-cache/seroval-plugins@1.9.4@@@1"
+    },
+    {
+        "type": "archive",
+        "url": "https://registry.npmjs.org/seroval/-/seroval-1.9.13.tgz",
+        "sha512": "a1f73ff618af134cafd1c1d2cdaa73bcd50ff8473f97333399e69485a802b480046e2d9b2dc3a210ae04ed98f72012d5a6e937b4b219979a9ce41701eb2ca347",
+        "dest": "flatpak-node/bun-cache/seroval@1.9.13@@@1"
     },
     {
         "type": "archive",
@@ -1465,9 +1465,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/tailwind-merge/-/tailwind-merge-3.7.2.tgz",
-        "sha512": "882844a442aa7e3a01497cafe46b245e027a29a5ea47278e4e99cfd94f8a8e3d893c4029db0e5529a1ed57657388774ebc52579c4a55d2b4e1fee32c67104082",
-        "dest": "flatpak-node/bun-cache/tailwind-merge@3.7.2@@@1"
+        "url": "https://registry.npmjs.org/tailwind-merge/-/tailwind-merge-3.7.3.tgz",
+        "sha512": "9aca359c919e8698bee81f2f8f2db52aa4814621f4eceda04e885269fed38db353611b53f021ea289fba2329031217c4f1ed54a4a5fb0b1e568cbdd023b8dbad",
+        "dest": "flatpak-node/bun-cache/tailwind-merge@3.7.3@@@1"
     },
     {
         "type": "archive",
@@ -1477,21 +1477,21 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/tapable/-/tapable-2.3.4.tgz",
-        "sha512": "3471625a701b309c4d36907088eee3255183baa3314fdfe857cbf9ed147e7e00504a19098a5e629c60fcff15b2d218cbc874325f5b6edbb400361973dca06a0a",
-        "dest": "flatpak-node/bun-cache/tapable@2.3.4@@@1"
+        "url": "https://registry.npmjs.org/tapable/-/tapable-2.3.6.tgz",
+        "sha512": "3cbbf00551ce913f88de8d37b3cf194cd7fdc62775fbb912e6a18ac485d4b02f2211fa66bd1602ce9b4b89a8c37296d2f2d56631494015093d35d805d5451058",
+        "dest": "flatpak-node/bun-cache/tapable@2.3.6@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/tinybench/-/tinybench-6.2.5.tgz",
-        "sha512": "6fff0644c76763872a91f08bc9a1694c622fd6ac1f8b7a13d2659a7a9c13fbee99fd9ad87a135f659d890ca54b28684da04912dc8201d442ed093d174b90ed38",
-        "dest": "flatpak-node/bun-cache/tinybench@6.2.5@@@1"
+        "url": "https://registry.npmjs.org/tinybench/-/tinybench-6.2.6.tgz",
+        "sha512": "d154eec0b0a78609673dcacdd4de10004d8e22360fdb9609cbafe8e581181ba23dbeb27ecfad165f8b4b828ccecb1a383393f45f02cefd29f03df1fe9a547f62",
+        "dest": "flatpak-node/bun-cache/tinybench@6.2.6@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/tinyexec/-/tinyexec-1.4.0.tgz",
-        "sha512": "3d5ea521c250879eda15e243c31d7a24d1e6805461e7182ecda965ac35b5a9ef2702085882be4c2b3d8ae64ef013257fca06617672003fcf876526ab1cf042b2",
-        "dest": "flatpak-node/bun-cache/tinyexec@1.4.0@@@1"
+        "url": "https://registry.npmjs.org/tinyexec/-/tinyexec-1.6.0.tgz",
+        "sha512": "d0d5655f3d0c1d0d9ce949021206ac8f7c3433c84c8f72811751b2df9c87d3226d3a8c1f728463de97a2f63658273e5ae19e0c30b2ff4bbff97764e0d1f5f80b",
+        "dest": "flatpak-node/bun-cache/tinyexec@1.6.0@@@1"
     },
     {
         "type": "archive",
@@ -1501,27 +1501,27 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/tinyrainbow/-/tinyrainbow-3.2.0.tgz",
-        "sha512": "2e03b70fdc99263029522b947e5f62140c2bb5a5f8fa5a24df0248aadb46a0a08795652a1ea6d0a67c427fcd8bf058e02ac878886a3bf21a89c202fc17a4e8d8",
-        "dest": "flatpak-node/bun-cache/tinyrainbow@3.2.0@@@1"
+        "url": "https://registry.npmjs.org/tinyrainbow/-/tinyrainbow-3.2.1.tgz",
+        "sha512": "af7c9497258ad98f78db118fc28ece39bd10b1bebf5ed15f7326716c26ef1e3860e41b328db5b069622bb9b9cea6bcd3db6689428e49802e02851960e80b1c80",
+        "dest": "flatpak-node/bun-cache/tinyrainbow@3.2.1@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.4.tgz",
-        "sha512": "432c10f65810c9932e73735596a9aec473a19708ab49dbe00ffbc32ef5fc75961c620cb571dae2e6b63f4d70c7705e09dd50527492dc24d20923acc627b8c4fb",
-        "dest": "flatpak-node/bun-cache/tldts-core@7.6.4@@@1"
+        "url": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.10.tgz",
+        "sha512": "bf3831d7fc5f24f5cf7aaf42b109f5896bc0025c1188cbb2eb611750da3c4b181be53d811ca852b74b852e6c743824c8102652e6ac1a473d4876894ce149de44",
+        "dest": "flatpak-node/bun-cache/tldts-core@7.6.10@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/tldts/-/tldts-7.6.4.tgz",
-        "sha512": "c29f9976f432a2fe34e31ca735c8db5e8272786336f16fda0b0326af2feb27e6344ac39bba4258916c2ec5619b3692237aa31a11b354b573cdb4f3df23971314",
-        "dest": "flatpak-node/bun-cache/tldts@7.6.4@@@1"
+        "url": "https://registry.npmjs.org/tldts/-/tldts-7.6.10.tgz",
+        "sha512": "c2d17c7d5b6874e843fd5fc9983204f47ac4d72ead4da2d69424171e22770bb74c10c42a77a40f54c9d8e331e561a2f01d9dbbbeb3523246f61c01a03e86c7ed",
+        "dest": "flatpak-node/bun-cache/tldts@7.6.10@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/tough-cookie/-/tough-cookie-6.1.0.tgz",
-        "sha512": "153c5cf2ef0a976b73d0b6add6ef24b2f732f1bc0747210c6b0c135b26e8e7526a682e8eed2bdfba100a83e2dde95ab221ed9044907363d1c0ef2d96c85453db",
-        "dest": "flatpak-node/bun-cache/tough-cookie@6.1.0@@@1"
+        "url": "https://registry.npmjs.org/tough-cookie/-/tough-cookie-6.1.1.tgz",
+        "sha512": "adcd655b90034f3d25e6f0d7733ffd494f6e7769f973778dc831ce6908dfd50c62bba178b3f0dcc820d1b114351368eb831ad2f628375a12b9d2766dba84340f",
+        "dest": "flatpak-node/bun-cache/tough-cookie@6.1.1@@@1"
     },
     {
         "type": "archive",
@@ -1549,9 +1549,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/undici/-/undici-8.14.0.tgz",
-        "sha512": "32a33ac2a391628d236f558553014a653156173e9578130f8fda29e47abe46f96b423212402c8b11fc79fbf8aa38b582fcb2f51e5889e6dd0d3f50606295de55",
-        "dest": "flatpak-node/bun-cache/undici@8.14.0@@@1"
+        "url": "https://registry.npmjs.org/undici/-/undici-8.14.1.tgz",
+        "sha512": "999f1e65e911c350aff78c408a0997370649aaf2f3f154ade30eb54d891feb5b70aa34cca20f35f2f3733886e79ee51ec9613956b2901c6dfad3b595c111c419",
+        "dest": "flatpak-node/bun-cache/undici@8.14.1@@@1"
     },
     {
         "type": "archive",
@@ -1591,15 +1591,15 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/valibot/-/valibot-1.5.0.tgz",
-        "sha512": "9e297a0243f64c28562f8dd9e6e27a193c57d3509403e83c2d650cf8dfeb07d3416e450c694b22f4f50dce550f8282804a09b1f5fede18e629274e3f7d26ba15",
-        "dest": "flatpak-node/bun-cache/valibot@1.5.0@@@1"
+        "url": "https://registry.npmjs.org/valibot/-/valibot-1.6.0.tgz",
+        "sha512": "afc0a9bb7f337a175f38da7c29bb560c30054774b7b249664a6d21027eb5c82e5650a26f32be0b4ddb3e737910aa48f0e1b2a5887968dbd768a9993499b8935d",
+        "dest": "flatpak-node/bun-cache/valibot@1.6.0@@@1"
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/vite/-/vite-8.4.0.tgz",
-        "sha512": "5f69d4260fbd72eb65cf7873ab23baa7e593c24f47db9ec38f00047fd11061416b41b0c8b667ad69d8bd81899bfa5ed50f2e2bdd55cb52798b4f0b8f9b37a30f",
-        "dest": "flatpak-node/bun-cache/vite@8.4.0@@@1"
+        "url": "https://registry.npmjs.org/vite/-/vite-8.4.6.tgz",
+        "sha512": "6f5cf4cc425b901d3765ec39881d490611038dfba4b7f5bca523327defa7917b7a1f912dc2cf1030daeea67bb6fac6efcbccf01e65bb1dee3b0eb6174a0a5d03",
+        "dest": "flatpak-node/bun-cache/vite@8.4.6@@@1"
     },
     {
         "type": "archive",
@@ -1633,9 +1633,9 @@
     },
     {
         "type": "archive",
-        "url": "https://registry.npmjs.org/whatwg-url/-/whatwg-url-17.3.0.tgz",
-        "sha512": "2b038026ba5ff864e006f70140970fdfcb0c1740ec40a770b46f93c4cda95b8e0fe84e64d210db5ab0e6cae243205d1479fd1a42ad19a09b3ee6823e93c75d86",
-        "dest": "flatpak-node/bun-cache/whatwg-url@17.3.0@@@1"
+        "url": "https://registry.npmjs.org/whatwg-url/-/whatwg-url-17.3.2.tgz",
+        "sha512": "81e2a49704f02c09e2e5ab51b8fa08c9f10ce149ca8abf3fb4ae94ba5a05c1db6c6737ffec01f3aa52a0d0202e63ea1f85ebeadba584b9beba456567f534c002",
+        "dest": "flatpak-node/bun-cache/whatwg-url@17.3.2@@@1"
     },
     {
         "type": "archive",
